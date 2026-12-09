@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modélisation de Denavit-Hartenberg · Mémo ingénieur</title>
+<meta name="description" content="Cours interactif sur la convention de Denavit-Hartenberg : matrices homogènes, matrice DH, animation 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+:root{--bg: #f3f4f1;
+  --surface: #ffffff;
+  --ink: #1e2328;
+  --muted: #5b636b;
+  --line: #d5d9d4;
+  --accent: #2f4a7a;
+  --accent-soft: #e3e9f3;
+  --x: #d62728; --y: #1a9e3a; --z: #1f5fd6;
+  --angle: #d9770b; --dist: #7b3fbf;
+  
+  --plate: #fbfbf8; --plate-ink: #2a2f33; --plate-line: #d9dcd6;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;}
+.mod *{box-sizing: border-box}
+.mod{background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px}
+.mod .wrap{max-width: 1240px; margin: 0 auto; display: grid; gap: 28px}
+.mod header h1{font-family: var(--f-math); font-weight: 600; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; margin: 0; text-wrap: balance}
+.mod header p{margin: 6px 0 0; color: var(--muted); max-width: 70ch}
+.mod .m{font-family: var(--f-math); font-style: italic; font-size: 1.08em}
+.mod .cx{color: var(--x)}
+.mod .cy{color: var(--y)}
+.mod .cz{color: var(--z)}
+.mod .ca{color: var(--angle)}
+.mod .cd{color: var(--dist)}
+.mod .main{display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start}
+@media (max-width: 900px){.mod .main{grid-template-columns: minmax(0, 1fr)}}
+.mod .stage{display: grid; gap: 10px; min-width: 0}
+.mod .plate{position: relative; background: var(--plate); border: 1px solid var(--plate-line); border-radius: 6px; overflow: hidden; aspect-ratio: 4 / 3; max-width: 100%}
+.mod .plate canvas{display: block; width: 100%; height: 100%; cursor: grab}
+.mod .plate canvas:active{cursor: grabbing}
+.mod .hud{position: absolute; left: 12px; top: 10px; right: 12px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; color: var(--plate-ink)}
+.mod .hud .now{font-family: var(--f-math); font-size: 19px; background: rgba(251,251,248,.88); padding: 2px 8px; border-radius: 4px}
+.mod .hud .hint{font-size: 12px; color: #6b7177; background: rgba(251,251,248,.88); padding: 3px 8px; border-radius: 4px; align-self: start}
+.mod .legend{position: absolute; left: 12px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: #4a5056; background: rgba(251,251,248,.88); padding: 4px 8px; border-radius: 4px; pointer-events: none}
+.mod .legend i{display: inline-block; width: 18px; height: 0; border-top: 3px solid #444b52; vertical-align: middle; margin-right: 5px}
+.mod .legend i.dash{border-top: 2px dashed #8d9399}
+.mod .legend i.sq{width: 10px; height: 10px; border: 2px solid #222; border-left: 0; border-bottom: 0; margin-right: 6px}
+.mod .controls{display: flex; flex-wrap: wrap; gap: 8px; align-items: center}
+.mod button,.mod select{font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 6px 12px; cursor: pointer}
+.mod button:hover{border-color: var(--accent)}
+.mod button.primary{background: var(--accent); color: var(--bg); border-color: var(--accent); min-width: 110px; font-weight: 600}
+.mod button:focus-visible,.mod select:focus-visible,.mod input:focus-visible{outline: 2px solid var(--accent); outline-offset: 2px}
+.mod .timeline{flex: 1 1 200px; min-width: 0; accent-color: var(--accent)}
+.mod .controls .t{font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 72px}
+.mod .panel{background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 18px; min-width: 0}
+.mod .panel h2{font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; font-weight: 600}
+.mod .steps{list-style: none; margin: 0; padding: 0; display: grid; gap: 4px}
+.mod .steps li{border-radius: 5px; padding: 8px 10px; cursor: pointer; border: 1px solid transparent}
+.mod .steps li:hover{border-color: var(--line)}
+.mod .steps li.on{background: var(--accent-soft); border-color: var(--accent)}
+.mod .steps .h{display: flex; gap: 8px; align-items: baseline; font-weight: 600}
+.mod .steps .n{font-family: var(--f-mono); font-size: 12px; color: var(--muted); min-width: 16px}
+.mod .steps .d{display: none; margin-top: 6px; color: var(--ink); font-size: 14px}
+.mod .steps li.on .d{display: block}
+.mod .steps math{font-size: 16px; margin-top: 6px}
+.mod .mx{overflow-x: auto}
+.mod .params{display: grid; gap: 10px}
+.mod .param{display: grid; grid-template-columns: 34px minmax(0, 1fr) 64px; gap: 8px; align-items: center}
+.mod .param label{font-family: var(--f-math); font-style: italic; font-size: 18px}
+.mod .param input[type=range]{width: 100%; accent-color: var(--accent)}
+.mod .param output{font-family: var(--f-mono); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums}
+.mod .small{font-size: 12.5px; color: var(--muted); margin: 0}
+.mod mtable.bk{padding: 3px 9px; margin: 0 4px; --b: 1.6px; --t: 6px;
+  background:
+    linear-gradient(currentColor,currentColor) left top / var(--b) 100% no-repeat,
+    linear-gradient(currentColor,currentColor) left top / var(--t) var(--b) no-repeat,
+    linear-gradient(currentColor,currentColor) left bottom / var(--t) var(--b) no-repeat,
+    linear-gradient(currentColor,currentColor) right top / var(--b) 100% no-repeat,
+    linear-gradient(currentColor,currentColor) right top / var(--t) var(--b) no-repeat,
+    linear-gradient(currentColor,currentColor) right bottom / var(--t) var(--b) no-repeat}
+.mod mtable.bk mtd{padding: 2px 6px}
+.mod .num{font-family: var(--f-mono); font-size: 12.5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 10px; text-align: right; font-variant-numeric: tabular-nums; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); padding: 4px 10px; position: relative}
+.mod .num::before,.mod .num::after{content: ""; position: absolute; top: 0; bottom: 0; width: 7px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink)}
+.mod .num::before{left: 0}
+.mod .num::after{right: 0}
+.mod h3.sub{font-family: var(--f-math); font-weight: 600; font-size: 20px; margin: 22px 0 6px}
+.mod p.lead{margin: 0 0 12px; color: var(--muted); max-width: 75ch}
+.mod .controls .lbl{font-size: 13px; color: var(--muted)}
+.mod .controls .chk{font-size: 13px; display: inline-flex; gap: 5px; align-items: center; color: var(--ink)}
+.mod .legend i.dot{width: 8px; height: 8px; border: 0; border-radius: 50%; background: #1f5fd6; opacity: .5}
+.mod .legend i.trace{border-top: 2px solid #d9770b}
+.mod .legend i.ghost{border-top: 3px solid rgba(31,95,214,.5)}
+.mod .xyz{display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px 10px; font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums}
+.mod .xyz span{font-family: var(--f-math); font-style: italic; font-size: 16px; color: var(--muted)}
+.mod table.dht{width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums}
+.mod table.dht th{font-family: var(--f-math); font-style: italic; font-weight: 600; font-size: 16px; border-bottom: 2px solid var(--ink); padding: 4px}
+.mod table.dht td{text-align: center; padding: 6px 4px; border-bottom: 1px solid var(--line); transition: opacity .3s, background .3s}
+.mod table.dht td.var{color: var(--accent); font-weight: 600}
+.mod table.dht tr.pend td{opacity: .22}
+.mod table.dht tr.on td{background: var(--accent-soft)}
+.mod table.dht td.act{outline: 2px solid var(--angle); outline-offset: -2px; font-weight: 600}
+.mod section.sec .panel h2{font-family: var(--f-body); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; font-weight: 600}
+.mod .calc math{font-size: 17px}
+.mod .calc .note ul{margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px}
+.mod section.sec h2{font-family: var(--f-math); font-weight: 600; font-size: 24px; margin: 0 0 4px}
+.mod section.sec > p{margin: 0 0 14px; color: var(--muted); max-width: 75ch}
+.mod .cards{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px}
+@media (max-width: 760px){.mod .cards{grid-template-columns: minmax(0, 1fr)}}
+.mod .card{background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; min-width: 0}
+.mod .card .img{background: var(--plate); aspect-ratio: 8 / 7; display: grid; place-items: center}
+.mod .card img{width: 100%; height: 100%; object-fit: contain; display: block}
+.mod .card .txt{padding: 12px 14px 14px; display: grid; gap: 6px; align-content: start}
+.mod .card h3{margin: 0; font-size: 16px; font-weight: 600}
+.mod .card h3 .k{font-family: var(--f-mono); color: var(--muted); font-weight: 500; margin-right: 6px}
+.mod .card p{margin: 0; font-size: 14px}
+.mod .card math{font-size: 15px}
+.mod .rules{display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px}
+.mod .rules > div{background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; min-width: 0}
+.mod .rules h3{margin: 0 0 6px; font-size: 15px}
+.mod .rules ul{margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px}
+.mod .rules > .full{grid-column: 1 / -1; overflow-x: auto}
+.mod .full math{font-size: 20px; margin: 8px 0}
+.mod .full mtable.bk mtd{padding: 4px 10px}
+.mod .hm{grid-template-columns: repeat(auto-fit, minmax(280px, 1fr))}
+.mod .hm math{font-size: 17px; margin: 6px 0}
+.mod #rots math{font-size: 15px}
+@media (prefers-reduced-motion: reduce){.mod *{scroll-behavior: auto}}
+:root{--bg:#f7f8fa;--surface:#fff;--ink:#1b2430;--muted:#5d6b7c;--line:#e3e7ec;--accent:#1f5fa8;--accent-soft:#e8f0fa;
+--plate:#fbfcfd;--plate-line:#e3e7ec;
+--f-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--f-mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",monospace;
+--f-math:"STIX Two Text","Cambria Math","Times New Roman",serif}
+/* --- Harmonisation avec le site --- */
+.mod{max-width:1180px;margin:0 auto;padding:36px 24px 72px;background:none;font-size:17px;line-height:1.65}
+.mod .wrap{max-width:none;padding:0}
+.mod h1,.mod h2{font-family:var(--font)!important;font-weight:700;color:var(--ink);letter-spacing:0}
+.mod section>h2{font-size:1.65rem;margin:0 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+.mod section:first-of-type>h2{border-top:0;padding-top:0}
+.mod h3{color:#16324f}
+.mod .card,.mod .panel,.mod .fig,.mod .plate{border-radius:var(--radius)}
+.mod .card,.mod .panel{box-shadow:0 6px 20px rgba(20,40,70,.06)}
+.mod header>p:first-of-type{margin-top:0}
+
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">M</span>Mémo ingénieur</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html" class="active">Robotique</a></nav>
+</div></div>
+<main>
+<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg')"></div>
+  <div class="page-head-text"><p class="kicker"><a href="robotique.html">Robotique industrielle</a> · module interactif</p>
+  <h1>Modélisation de Denavit-Hartenberg</h1><p class="lead">Matrices homogènes, matrice DH et animation 3D des quatre changements de repère, avec paramètres θ, d, a, α réglables.</p>
+  <nav class="subnav" aria-label="Robotique"><a href="robotique.html">Mémo robotique</a><a href="denavit-hartenberg.html" class="active">Denavit-Hartenberg</a><a href="jacobien.html">Jacobien</a><a href="securite.html">Sécurité 3D</a></nav></div>
+</header>
+<div class="mod">
+<div class="wrap">
+  <header>
+    <p>Le repère <span class="m">R</span><sub>i−1</sub> lié à l'axe de la liaison <span class="m">i</span> est amené sur le repère <span class="m">R</span><sub>i</sub> lié à l'axe de la liaison <span class="m">i</span>+1 par quatre mouvements élémentaires, toujours dans le même ordre. On commence par les matrices homogènes de rotation et de translation, puis on les enchaîne pour obtenir la matrice DH complète, et on suit l'animation des changements de repère successifs.</p>
+    <p class="small" style="margin-top:6px">Suite du cours : <a href="jacobien.html">le jacobien, la cinématique inverse, les couples et les singularités</a>.</p>
+  </header>
+
+
+  <section class="sec" id="homogenes">
+    <h2>1. Matrices homogènes</h2>
+    <p>Une matrice homogène 4 × 4 regroupe dans un seul objet l'orientation (matrice de rotation R, 3 × 3) et la position (vecteur p) d'un repère par rapport à un autre. Elle sert à la fois à décrire un repère et à transformer les coordonnées d'un point.</p>
+    <div class="rules hm">
+      <div>
+        <h3>Forme générale</h3>
+        <div class="mx"><math display="block"><mmultiscripts><mi>T</mi><mi>j</mi><none></none><mprescripts></mprescripts><none></none><mi>i</mi></mmultiscripts><mo>=</mo><mrow><mtable class="bk"><mtr><mtd><msub><mi>R</mi><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></msub></mtd><mtd><msub><mi>p</mi><mrow><mn>3</mn><mo>×</mo><mn>1</mn></mrow></msub></mtd></mtr><mtr><mtd><mn>0 0 0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable></mrow></math></div>
+        <ul>
+          <li>Colonnes de <span class="m">R</span> : les vecteurs <span class="m cx">x</span><sub>j</sub>, <span class="m cy">y</span><sub>j</sub>, <span class="m cz">z</span><sub>j</sub> exprimés dans <span class="m">R</span><sub>i</sub>.</li>
+          <li><span class="m">p</span> : position de l'origine <span class="m">O</span><sub>j</sub> dans <span class="m">R</span><sub>i</sub>.</li>
+          <li>Point : <sup>i</sup><span class="m">P</span> = <sup>i</sup><span class="m">T</span><sub>j</sub> · <sup>j</sup><span class="m">P</span>, en coordonnées homogènes (x, y, z, 1).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Translation</h3>
+        <div class="mx"><math display="block"><mrow><mi>Trans</mi><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mtable class="bk"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mi>a</mi></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mi>c</mi></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable></mrow></math></div>
+        <p class="small">Les directions ne changent pas (R = I), seule l'origine se déplace. Trans(z, d) et Trans(x, a) de la méthode DH en sont deux cas particuliers.</p>
+      </div>
+      <div>
+        <h3>Rotations autour des axes</h3>
+        <div class="mx" id="rots"></div>
+        <p class="small">Pour en faire une matrice 4 × 4, on place R en haut à gauche, p = 0 et la dernière ligne (0 0 0 1).</p>
+      </div>
+      <div>
+        <h3>Composer et inverser</h3>
+        <ul>
+          <li><b>Mouvement exprimé dans le repère mobile</b> (cas de DH) : on multiplie <b>à droite</b>, T ← T · M.</li>
+          <li><b>Mouvement exprimé dans le repère fixe</b> : on multiplie à gauche, T ← M · T.</li>
+          <li>Chaîne de repères : <span class="m">⁰T<sub>n</sub></span> = <span class="m">⁰T₁ · ¹T₂ ⋯ ⁿ⁻¹Tₙ</span>.</li>
+          <li>Le produit n'est pas commutatif : tourner puis translater ≠ translater puis tourner.</li>
+        </ul>
+        <div class="mx"><math display="block"><msup><mi>T</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mrow><mtable class="bk"><mtr><mtd><msup><mi>R</mi><mi>T</mi></msup></mtd><mtd><mo>−</mo><msup><mi>R</mi><mi>T</mi></msup><mi>p</mi></mtd></mtr><mtr><mtd><mn>0 0 0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable></mrow></math></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="dh">
+    <h2>2. Les quatre changements de repère de Denavit-Hartenberg</h2>
+    <p>Pour passer de <span class="m">R</span><sub>i−1</sub> à <span class="m">R</span><sub>i</sub>, on enchaîne toujours, dans le repère mobile : Rot(z, θ<sub>i</sub>) · Trans(z, d<sub>i</sub>) · Trans(x, a<sub>i</sub>) · Rot(x, α<sub>i</sub>). L'animation montre chaque mouvement ; le panneau donne la matrice de l'étape et la matrice cumulée.</p>
+  </section>
+  <div class="main">
+    <div class="stage">
+      <div class="plate" id="plate">
+        <canvas id="c" aria-label="Vue 3D de la construction des repères DH"></canvas>
+        <div class="hud"><span class="now" id="now">Construction des axes</span><span class="hint">Glisser : tourner · Molette : zoom</span></div>
+        <div class="legend"><span><i></i>perpendiculaire commune</span><span><i class="dash"></i>axes des liaisons</span><span><i class="sq"></i>angle droit</span></div>
+      </div>
+      <div class="controls">
+        <button id="restart" type="button">Recommencer</button>
+        <button id="prev" type="button">◀ Étape</button>
+        <button id="play" type="button" class="primary">Lecture</button>
+        <button id="next" type="button">Étape ▶</button>
+        <input id="time" class="timeline" type="range" min="0" max="19" step="0.01" value="0" aria-label="Position dans l'animation">
+        <span class="t" id="tlabel">0,0 / 19 s</span>
+        <select id="speed" aria-label="Vitesse"><option value="0.5">× 0,5</option><option value="1" selected>× 1</option><option value="1.5">× 1,5</option></select>
+        <button id="view" type="button">Vue initiale</button>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div>
+        <h2>Déroulé</h2>
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div>
+        <h2>Paramètres de la liaison</h2>
+        <div class="params">
+          <div class="param"><label for="p-th" class="ca">θ<sub>i</sub></label><input id="p-th" type="range" min="-180" max="180" step="1" value="50"><output id="o-th">50°</output></div>
+          <div class="param"><label for="p-d" class="cd">d<sub>i</sub></label><input id="p-d" type="range" min="-0.4" max="1.4" step="0.05" value="0.9"><output id="o-d">0,90 m</output></div>
+          <div class="param"><label for="p-a" class="cd">a<sub>i</sub></label><input id="p-a" type="range" min="0" max="1.8" step="0.05" value="1.3"><output id="o-a">1,30 m</output></div>
+          <div class="param"><label for="p-al" class="ca">α<sub>i</sub></label><input id="p-al" type="range" min="-180" max="180" step="1" value="-60"><output id="o-al">−60°</output></div>
+        </div>
+        <p class="small" style="margin-top:8px">Essayez α<sub>i</sub> = 0 (axes parallèles) ou a<sub>i</sub> = 0 (axes concourants).</p>
+      </div>
+      <div>
+        <h2>Transformation cumulée</h2>
+        <div class="num" id="num"></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="sec">
+    <h2>3. Les quatre transformations, étape par étape</h2>
+    <p>Chaque planche montre le repère avant le mouvement (en transparence) et après (en traits pleins). Les images sont recalculées quand les paramètres changent.</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="sec">
+    <h2>4. Règles de construction et matrice complète</h2>
+    <div class="rules">
+      <div>
+        <h3>Placer les axes</h3>
+        <ul>
+          <li><span class="m cz">z</span><sub>i−1</sub> porte l'axe de la <b>liaison i</b>, <span class="m cz">z</span><sub>i</sub> celui de la <b>liaison i+1</b>.</li>
+          <li><span class="m cx">x</span><sub>i</sub> est porté par la <b>perpendiculaire commune</b> aux deux axes, orienté de <span class="m">z</span><sub>i−1</sub> vers <span class="m">z</span><sub>i</sub>.</li>
+          <li>La perpendiculaire commune fait un <b>angle droit</b> avec chacun des deux axes : c'est le symbole ⌐ dessiné à ses deux extrémités.</li>
+          <li><span class="m cy">y</span><sub>i</sub> = <span class="m">z</span><sub>i</sub> × <span class="m">x</span><sub>i</sub> complète le trièdre direct.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Lire les quatre paramètres</h3>
+        <ul>
+          <li><span class="m ca">θ</span><sub>i</sub> : angle de <span class="m">x</span><sub>i−1</sub> à <span class="m">x</span><sub>i</sub> autour de <span class="m">z</span><sub>i−1</sub>.</li>
+          <li><span class="m cd">d</span><sub>i</sub> : distance le long de <span class="m">z</span><sub>i−1</sub>, de <span class="m">O</span><sub>i−1</sub> au pied de la perpendiculaire commune.</li>
+          <li><span class="m cd">a</span><sub>i</sub> : longueur de la perpendiculaire commune, le long de <span class="m">x</span><sub>i</sub>.</li>
+          <li><span class="m ca">α</span><sub>i</sub> : angle de <span class="m">z</span><sub>i−1</sub> à <span class="m">z</span><sub>i</sub> autour de <span class="m">x</span><sub>i</sub>.</li>
+        </ul>
+      </div>
+      <div class="full">
+        <h3>Matrice de passage</h3>
+        <div class="mx" id="full"></div>
+        <p class="small">Liaison rotoïde : θ<sub>i</sub> variable. Liaison prismatique : d<sub>i</sub> variable. Pour un robot à n liaisons, le modèle géométrique direct est ⁰Tₙ = A₁ · A₂ ⋯ Aₙ.</p>
+      </div>
+    </div>
+  </section>
+  <section class="sec" id="scara">
+    <h2>5. Exemple : robot SCARA (RRPR)</h2>
+    <p>Le SCARA enchaîne deux liaisons rotoïdes d'axes verticaux (θ<sub>1</sub>, θ<sub>2</sub>), une liaison prismatique verticale (d<sub>3</sub>) et une rotation du poignet (θ<sub>4</sub>). Les quatre axes sont parallèles. Les dimensions utilisées sont : d<sub>1</sub> = 0,40 m, L<sub>1</sub> = 0,35 m, L<sub>2</sub> = 0,30 m et d<sub>4</sub> = 0,10 m. Elles servent à l'illustration et ne viennent pas d'un modèle du commerce.</p>
+
+    <h3 class="sub">5.1 Mouvements possibles</h3>
+    <div class="main">
+      <div class="stage">
+        <div class="plate" id="sc1plate">
+          <canvas id="sc1" aria-label="Robot SCARA en 3D"></canvas>
+          <div class="hud"><span class="now" id="sc1now">Pilotage manuel</span><span class="hint">Glisser : tourner · Molette : zoom</span></div>
+          <div class="legend"><span><i class="dot"></i>espace de travail (projection au sol)</span><span><i class="trace"></i>trajectoire de l'outil</span></div>
+        </div>
+        <div class="controls">
+          <span class="lbl">Animer :</span>
+          <button type="button" data-anim="0">θ<sub>1</sub></button>
+          <button type="button" data-anim="1">θ<sub>2</sub></button>
+          <button type="button" data-anim="2">d<sub>3</sub></button>
+          <button type="button" data-anim="3">θ<sub>4</sub></button>
+          <button type="button" data-anim="cycle" class="primary">Cycle prise-dépose</button>
+          <button type="button" id="sc1stop">Arrêt</button>
+          <label class="chk"><input type="checkbox" id="sc1frames" checked> repères DH</label>
+          <label class="chk"><input type="checkbox" id="sc1trace" checked> trace</label>
+          <button type="button" id="sc1view">Vue initiale</button>
+        </div>
+      </div>
+      <aside class="panel">
+        <div>
+          <h2>Variables articulaires</h2>
+          <div class="params">
+            <div class="param"><label for="sc-q0" class="ca">θ<sub>1</sub></label><input id="sc-q0" type="range" min="-150" max="150" step="1" value="30"><output id="sc-o0">30°</output></div>
+            <div class="param"><label for="sc-q1" class="ca">θ<sub>2</sub></label><input id="sc-q1" type="range" min="-140" max="140" step="1" value="45"><output id="sc-o1">45°</output></div>
+            <div class="param"><label for="sc-q2" class="cd">d<sub>3</sub></label><input id="sc-q2" type="range" min="0" max="0.25" step="0.005" value="0.1"><output id="sc-o2">0,10 m</output></div>
+            <div class="param"><label for="sc-q3" class="ca">θ<sub>4</sub></label><input id="sc-q3" type="range" min="-180" max="180" step="1" value="20"><output id="sc-o3">20°</output></div>
+          </div>
+          <p class="small" style="margin-top:8px">Butées retenues : θ<sub>1</sub> ±150°, θ<sub>2</sub> ±140°, d<sub>3</sub> de 0 à 0,25 m.</p>
+        </div>
+        <div>
+          <h2>Position de l'outil (repère R<sub>0</sub>)</h2>
+          <div class="xyz" id="sc-xyz"></div>
+        </div>
+        <div>
+          <h2>Matrice <sup>0</sup>T<sub>4</sub> calculée</h2>
+          <div class="num" id="sc-num"></div>
+        </div>
+      </aside>
+    </div>
+
+    <h3 class="sub">5.2 Placement des repères et tableau de DH</h3>
+    <p class="lead">L'animation construit chaque repère R<sub>i</sub> à partir de R<sub>i−1</sub> avec les quatre mouvements DH, comme dans la partie 2, puis reporte le paramètre dans le tableau. Configuration affichée : θ<sub>1</sub> = 30°, θ<sub>2</sub> = 45°, d<sub>3</sub> = 0,12 m, θ<sub>4</sub> = 60°.</p>
+    <div class="main">
+      <div class="stage">
+        <div class="plate" id="sc2plate">
+          <canvas id="sc2" aria-label="Placement des repères DH sur le SCARA"></canvas>
+          <div class="hud"><span class="now" id="sc2now">Axes des liaisons</span><span class="hint">Glisser : tourner · Molette : zoom</span></div>
+          <div class="legend"><span><i class="dash"></i>axes des liaisons</span><span><i class="ghost"></i>repère en cours de construction</span></div>
+        </div>
+        <div class="controls">
+          <button id="sc2restart" type="button">Recommencer</button>
+          <button id="sc2prev" type="button">◀ Repère</button>
+          <button id="sc2play" type="button" class="primary">Lecture</button>
+          <button id="sc2next" type="button">Repère ▶</button>
+          <input id="sc2time" class="timeline" type="range" min="0" max="1" step="0.01" value="0" aria-label="Position dans l'animation">
+          <span class="t" id="sc2tlabel"></span>
+          <button id="sc2view" type="button">Vue initiale</button>
+        </div>
+      </div>
+      <aside class="panel">
+        <div>
+          <h2>Tableau de Denavit-Hartenberg</h2>
+          <table class="dht" id="sc-tab">
+            <thead><tr><th>i</th><th>θ<sub>i</sub></th><th>d<sub>i</sub> (m)</th><th>a<sub>i</sub> (m)</th><th>α<sub>i</sub></th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="var">θ<sub>1</sub></td><td>d<sub>1</sub> = 0,40</td><td>L<sub>1</sub> = 0,35</td><td>0</td></tr>
+              <tr><td>2</td><td class="var">θ<sub>2</sub></td><td>0</td><td>L<sub>2</sub> = 0,30</td><td>180°</td></tr>
+              <tr><td>3</td><td>0</td><td class="var">d<sub>3</sub></td><td>0</td><td>0</td></tr>
+              <tr><td>4</td><td class="var">θ<sub>4</sub></td><td>d<sub>4</sub> = 0,10</td><td>0</td><td>0</td></tr>
+            </tbody>
+          </table>
+          <p class="small" style="margin-top:6px">En couleur : variables articulaires. Pendant l'animation, la case du paramètre en cours est encadrée.</p>
+        </div>
+        <div>
+          <h2>Déroulé</h2>
+          <ol class="steps" id="sc-steps"></ol>
+        </div>
+      </aside>
+    </div>
+
+    <h3 class="sub">5.3 Calcul de la matrice de passage complète <sup>0</sup>T<sub>4</sub></h3>
+    <p class="lead">Notations : c<sub>i</sub> = cos θ<sub>i</sub>, s<sub>i</sub> = sin θ<sub>i</sub>, c<sub>12</sub> = cos(θ<sub>1</sub> + θ<sub>2</sub>), s<sub>12</sub> = sin(θ<sub>1</sub> + θ<sub>2</sub>). Chaque A<sub>i</sub> s'obtient en reportant la ligne i du tableau dans la matrice de passage A<sub>i</sub> de la partie 4.</p>
+    <div class="rules calc" id="sc-calc"></div>
+  </section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+"use strict";
+const COL = { x: "#d62728", y: "#1a9e3a", z: "#1f5fd6", ang: "#d9770b", dist: "#7b3fbf", ink: "#2a2f33", grey: "#8d9399", dark: "#454b52" };
+const S = [2.0, 5.6, 9.2, 12.8], DUR = 2.4, END = 16.4, T = 19;
+const P = { th: 50, d: 0.9, a: 1.3, al: -60 };
+const R = Math.PI / 180;
+const fmt = (v, n = 2) => v.toFixed(n).replace(".", ",").replace("-", "−");
+
+/* ---------- MathML ---------- */
+const v = s => `<msub><mi>${s}</mi><mi>i</mi></msub>`;
+const TH = v("θ"), AL = v("α"), D = v("d"), A = v("a");
+const cs = x => `<mi>cos</mi><mo>&#x2061;</mo>${x}`, sn = x => `<mi>sin</mi><mo>&#x2061;</mo>${x}`;
+const neg = x => `<mo>−</mo>${x}`, n = k => `<mn>${k}</mn>`;
+const mat = rows => `<mrow><mtable class="bk">${rows.map(r => "<mtr>" + r.map(c => `<mtd>${c}</mtd>`).join("") + "</mtr>").join("")}</mtable></mrow>`;
+const eq = (lhs, rows) => `<math display="block">${lhs}<mo>=</mo>${mat(rows)}</math>`;
+const o = n(0), l = n(1);
+const op = (name, ax, p) => `<mrow><mi>${name}</mi><mo stretchy="false">(</mo><mi>${ax}</mi><mo>,</mo>${p}<mo stretchy="false">)</mo></mrow>`;
+const MROT_Z = eq(op("Rot", "z", TH), [[cs(TH), neg(sn(TH)), o, o], [sn(TH), cs(TH), o, o], [o, o, l, o], [o, o, o, l]]);
+const MTR_Z = eq(op("Trans", "z", D), [[l, o, o, o], [o, l, o, o], [o, o, l, D], [o, o, o, l]]);
+const MTR_X = eq(op("Trans", "x", A), [[l, o, o, A], [o, l, o, o], [o, o, l, o], [o, o, o, l]]);
+const MROT_X = eq(op("Rot", "x", AL), [[l, o, o, o], [o, cs(AL), neg(sn(AL)), o], [o, sn(AL), cs(AL), o], [o, o, o, l]]);
+const sp = '<mspace width="0.2em"></mspace>';
+const ct = cs(TH), st = sn(TH), ca = sp + cs(AL), sa = sp + sn(AL);
+const FULL = `<math display="block"><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo>${op("Rot", "z", TH)}<mo>·</mo>${op("Trans", "z", D)}<mo>·</mo>${op("Trans", "x", A)}<mo>·</mo>${op("Rot", "x", AL)}</math>` +
+  `<math display="block"><mo>=</mo>${mat([[ct, neg(st + ca), st + sa, A + sp + ct], [st, ct + ca, neg(ct + sa), A + sp + st], [o, sn(AL), cs(AL), D], [o, o, o, l]])}</math>`;
+
+const STEPS = [
+  { t: "Placer les axes", h: "Construction des axes", d: `<p style="margin:0"><span class="m cz">z</span><sub>i−1</sub> sur l'axe de la liaison <i>i</i>, <span class="m cz">z</span><sub>i</sub> sur celui de la liaison <i>i</i>+1. La perpendiculaire commune, à angle droit sur les deux axes, donne la direction de <span class="m cx">x</span><sub>i</sub>.</p>` },
+  { t: "Rotation θᵢ autour de zᵢ₋₁", h: "① Rot(z<sub>i−1</sub>, θ<sub>i</sub>)", d: `<p style="margin:0">On tourne autour de <span class="m">z</span><sub>i−1</sub> jusqu'à ce que <span class="m cx">x</span> soit parallèle à la perpendiculaire commune.</p>${MROT_Z}` },
+  { t: "Translation dᵢ le long de zᵢ₋₁", h: "② Trans(z<sub>i−1</sub>, d<sub>i</sub>)", d: `<p style="margin:0">On glisse le long de <span class="m">z</span><sub>i−1</sub> jusqu'au pied de la perpendiculaire commune.</p>${MTR_Z}` },
+  { t: "Translation aᵢ le long de xᵢ", h: "③ Trans(x<sub>i</sub>, a<sub>i</sub>)", d: `<p style="margin:0">On parcourt la perpendiculaire commune jusqu'à l'axe de la liaison <i>i</i>+1 : l'origine arrive en <span class="m">O</span><sub>i</sub>.</p>${MTR_X}` },
+  { t: "Rotation αᵢ autour de xᵢ", h: "④ Rot(x<sub>i</sub>, α<sub>i</sub>)", d: `<p style="margin:0">On tourne autour de <span class="m">x</span><sub>i</sub> jusqu'à ce que <span class="m cz">z</span> se couche sur l'axe de la liaison <i>i</i>+1.</p>${MROT_X}` },
+  { t: "Repère Rᵢ obtenu", h: "Repère R<sub>i</sub> obtenu", d: `<p style="margin:0">Le produit des quatre matrices, dans cet ordre, donne la matrice de passage A<sub>i</sub>.</p>` }
+];
+const CARD = [
+  { k: "①", t: "Rotation θᵢ autour de zᵢ₋₁", p: "x tourne dans le plan perpendiculaire à zᵢ₋₁ jusqu'à la direction de la perpendiculaire commune. L'origine ne bouge pas.", m: MROT_Z },
+  { k: "②", t: "Translation dᵢ le long de zᵢ₋₁", p: "Le repère monte le long de l'axe de la liaison i jusqu'au pied de la perpendiculaire commune. Les directions ne changent pas.", m: MTR_Z },
+  { k: "③", t: "Translation aᵢ le long de xᵢ", p: "Le repère suit la perpendiculaire commune, sur toute sa longueur aᵢ, jusqu'à l'axe de la liaison i+1.", m: MTR_X },
+  { k: "④", t: "Rotation αᵢ autour de xᵢ", p: "z tourne autour de xᵢ et se couche sur l'axe de la liaison i+1 : le repère final est Rᵢ.", m: MROT_X }
+];
+
+/* ---------- DOM ---------- */
+const $ = id => document.getElementById(id);
+const stepsEl = $("steps");
+STEPS.forEach((s, i) => {
+  const li = document.createElement("li");
+  li.tabIndex = 0; li.dataset.k = i;
+  li.innerHTML = `<div class="h"><span class="n">${i === 0 ? "0" : i === 5 ? "✓" : i}</span><span>${s.t}</span></div><div class="d mx">${s.d}</div>`;
+  const go = () => jump(i);
+  li.addEventListener("click", go);
+  li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  stepsEl.appendChild(li);
+});
+$("full").innerHTML = FULL;
+{ const q = `<mi>θ</mi>`, c = cs(q), s_ = sn(q);
+  const R3 = (ax, rows) => `<math display="block">${`<msub><mi>R</mi><mi>${ax}</mi></msub><mo stretchy="false">(</mo>${q}<mo stretchy="false">)</mo>`}<mo>=</mo>${mat(rows)}</math>`;
+  $("rots").innerHTML = R3("x", [[l, o, o], [o, c, neg(s_)], [o, s_, c]]) + R3("y", [[c, o, s_], [o, l, o], [neg(s_), o, c]]) + R3("z", [[c, neg(s_), o], [s_, c, o], [o, o, l]]); }
+const cardsEl = $("cards"), cardImgs = [];
+CARD.forEach((c, i) => {
+  const el = document.createElement("figure");
+  el.className = "card"; el.style.margin = "0";
+  el.innerHTML = `<div class="img"><img alt="Transformation ${i + 1} : ${c.t}"></div><figcaption class="txt"><h3><span class="k">${c.k}</span>${c.t}</h3><p>${c.p}</p><div class="mx">${c.m}</div></figcaption>`;
+  cardsEl.appendChild(el); cardImgs.push(el.querySelector("img"));
+});
+
+if (!window.THREE) { $("now").textContent = "La bibliothèque 3D n'a pas pu se charger."; return; }
+
+/* ---------- three.js ---------- */
+const canvas = $("c"), plate = $("plate");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setClearColor(0xfbfbf8, 1);
+const scene = new THREE.Scene();
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(3, -4, 6); scene.add(dl);
+const camera = new THREE.PerspectiveCamera(32, 4 / 3, 0.1, 100);
+camera.up.set(0, 0, 1);
+const TARGET = new THREE.Vector3(0.45, 0.45, 0.45);
+function homeView(cam) {
+  const az = -80 * R, el = 30 * R, dist = 5.6;
+  cam.position.set(TARGET.x + dist * Math.cos(el) * Math.cos(az), TARGET.y + dist * Math.cos(el) * Math.sin(az), TARGET.z + dist * Math.sin(el));
+  cam.lookAt(TARGET);
+}
+homeView(camera);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.target.copy(TARGET); controls.enableDamping = true; controls.update();
+
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const UPY = V3(0, 1, 0);
+
+function basic(color, opacity = 1) {
+  return new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
+}
+function arrow(dir, len, color, r = 0.02, opacity = 1) {
+  const g = new THREE.Group(), m = basic(color, opacity), head = Math.min(0.15, len * 0.3);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len - head, 12), m); shaft.position.y = (len - head) / 2;
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(r * 2.8, head, 18), m); cone.position.y = len - head / 2;
+  g.add(shaft, cone);
+  g.quaternion.setFromUnitVectors(UPY, dir.clone().normalize());
+  g.userData.mat = m;
+  return g;
+}
+function tube(points, color, r = 0.012, opacity = 1) {
+  if (points.length < 2) return new THREE.Group();
+  const curve = new THREE.CatmullRomCurve3(points, false, "catmullrom", 0);
+  return new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(2, points.length * 2), r, 8, false), basic(color, opacity));
+}
+function seg(a, b, color, r, opacity) { return tube([a, b], color, r, opacity); }
+function dashed(a, b, color = COL.grey, dash = 0.09, gap = 0.06) {
+  const g = new THREE.BufferGeometry().setFromPoints([a, b]);
+  const line = new THREE.Line(g, new THREE.LineDashedMaterial({ color, dashSize: dash, gapSize: gap }));
+  line.computeLineDistances(); return line;
+}
+function cylinderAlong(center, dir, rad, h, color = 0xb9bdc0, opacity = 0.55) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, h, 32, 1, false),
+    new THREE.MeshPhongMaterial({ color, transparent: true, opacity, shininess: 40, depthWrite: false }));
+  m.position.copy(center); m.quaternion.setFromUnitVectors(UPY, dir.clone().normalize());
+  return m;
+}
+
+/* ---------- étiquettes (texte dessiné sur canvas) ---------- */
+const labelCache = new Map();
+function label(parts, color, h = 0.15) {
+  // parts : [{t, f:'math'|'sans', sub, prime}]
+  const key = JSON.stringify([parts, color, h]);
+  const S = 96, pad = 12;
+  const c = document.createElement("canvas"), ctx = c.getContext("2d");
+  const font = (f, s) => (f === "sans" ? `500 ${s}px "IBM Plex Sans", sans-serif` : `italic 500 ${s}px "STIX Two Text", "Times New Roman", serif`);
+  let w = pad;
+  const runs = [];
+  for (const p of parts) {
+    ctx.font = font(p.f || "math", S); const mw = ctx.measureText(p.t).width;
+    runs.push({ ...p, x: w, w: mw }); w += mw;
+    if (p.prime) { ctx.font = font("math", S); w += ctx.measureText("′").width * 0.9; }
+    if (p.sub) { ctx.font = font("sub", S * 0.62); const sw = ctx.measureText(p.sub).width; runs[runs.length - 1].subx = w + 2; w += sw + 6; }
+  }
+  w += pad;
+  c.width = Math.ceil(w); c.height = Math.ceil(S * 1.45);
+  const base = S * 1.02;
+  for (const r of runs) {
+    ctx.fillStyle = color; ctx.font = font(r.f || "math", S); ctx.lineWidth = 10; ctx.strokeStyle = "rgba(251,251,248,0.85)"; ctx.lineJoin = "round";
+    ctx.strokeText(r.t, r.x, base); ctx.fillText(r.t, r.x, base);
+    let x = r.x + r.w;
+    if (r.prime) { ctx.strokeText("′", x, base); ctx.fillText("′", x, base); x += ctx.measureText("′").width * 0.9; }
+    if (r.sub) { ctx.font = `italic 500 ${S * 0.62}px "STIX Two Text", serif`; ctx.strokeText(r.sub, r.subx, base + S * 0.24); ctx.fillText(r.sub, r.subx, base + S * 0.24); }
+  }
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; tex.minFilter = THREE.LinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+  sp.scale.set(h * c.width / c.height, h, 1); sp.renderOrder = 10;
+  return sp;
+}
+const L = {
+  vec: (n, sub, prime, col) => [{ t: n, sub, prime }],
+};
+
+/* ---------- repères ---------- */
+function makeFrame(names, opacity = 1, len = 0.62, r = 0.022) {
+  const g = new THREE.Group(); g.matrixAutoUpdate = false;
+  const axes = [V3(1, 0, 0), V3(0, 1, 0), V3(0, 0, 1)], cols = [COL.x, COL.y, COL.z];
+  g.userData.arrows = []; g.userData.labels = [];
+  axes.forEach((ax, k) => {
+    const a = arrow(ax, len, cols[k], r, opacity); g.add(a); g.userData.arrows.push(a);
+    if (names && names[k]) { const s = label(names[k], cols[k], 0.17); s.position.copy(ax.clone().multiplyScalar(len + 0.13)); g.add(s); g.userData.labels.push(s); }
+    else g.userData.labels.push(null);
+  });
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(r * 1.6, 16, 12), basic("#111111", opacity)); g.add(dot);
+  return g;
+}
+function setFrameOpacity(f, op) { f.traverse(o => { if (o.material && !(o.isSprite)) { o.material.transparent = op < 1; o.material.opacity = op; o.material.depthWrite = op >= 1; } if (o.isSprite) o.material.opacity = Math.min(1, op * 1.3); }); }
+const nm = (t, sub, prime) => [{ t, sub, prime }];
+const N_PREV = [nm("x", "i−1"), nm("y", "i−1"), nm("z", "i−1")];
+const N_MOVE = [nm("x", "", true), nm("y", "", true), nm("z", "", true)];
+const N_FIN = [nm("x", "i"), nm("y", "i"), nm("z", "i")];
+
+let world = null; // groupe reconstruit à chaque changement de paramètres
+const fixedF = makeFrame(N_PREV), fixedFz = fixedF.userData.labels[2];
+const moveF = makeFrame(N_MOVE, 1, 0.66, 0.026), finF = makeFrame(N_FIN, 1, 0.66, 0.026);
+const targetF = makeFrame(null, 0.22, 0.66, 0.02), ghostF = makeFrame(null, 0.28, 0.66, 0.022);
+scene.add(fixedF, moveF, finF, targetF, ghostF);
+const aids = new THREE.Group(); scene.add(aids);
+
+function M4(p) { // p : avancement des 4 transformations
+  const th = P.th * R * p[0], d = P.d * p[1], a = P.a * p[2], al = P.al * R * p[3];
+  const m = new THREE.Matrix4().makeRotationZ(th);
+  m.multiply(new THREE.Matrix4().makeTranslation(0, 0, d));
+  m.multiply(new THREE.Matrix4().makeTranslation(a, 0, 0));
+  m.multiply(new THREE.Matrix4().makeRotationX(al));
+  return m;
+}
+function geo() {
+  const th = P.th * R, al = P.al * R;
+  const xi = V3(Math.cos(th), Math.sin(th), 0), yp = V3(-Math.sin(th), Math.cos(th), 0), Z = V3(0, 0, 1);
+  const H = V3(0, 0, P.d), Oi = H.clone().addScaledVector(xi, P.a);
+  const zi = Z.clone().multiplyScalar(Math.cos(al)).addScaledVector(yp, -Math.sin(al));
+  return { th, al, xi, yp, Z, H, Oi, zi };
+}
+
+function buildWorld() {
+  if (world) { scene.remove(world); dispose(world); }
+  world = new THREE.Group();
+  const G = geo();
+  const lo = Math.min(0, P.d) - 0.75, hi = Math.max(P.d, 0) + 1.25;
+  world.add(dashed(V3(0, 0, lo), V3(0, 0, hi)));
+  world.add(cylinderAlong(V3(0, 0, lo + 0.32), G.Z, 0.11, 0.4));
+  const li = label([{ t: "liaison ", f: "sans" }, { t: "i" }], COL.ink, 0.17); li.position.set(0, 0, hi + 0.12); world.add(li);
+  world.add(dashed(G.Oi.clone().addScaledVector(G.zi, -1.5), G.Oi.clone().addScaledVector(G.zi, 1.2)));
+  world.add(cylinderAlong(G.Oi.clone().addScaledVector(G.zi, -0.95), G.zi, 0.11, 0.4));
+  const lj = label([{ t: "liaison ", f: "sans" }, { t: "i" }, { t: "+1", f: "sans" }], COL.ink, 0.17);
+  lj.position.copy(G.Oi.clone().addScaledVector(G.zi, -1.68)); world.add(lj);
+  if (P.a > 0.04) {
+    world.add(seg(G.H, G.Oi, COL.dark, 0.03));
+    const s = 0.13;
+    const sq = (p, u, w) => tube([p.clone().addScaledVector(u, s), p.clone().addScaledVector(u, s).addScaledVector(w, s), p.clone().addScaledVector(w, s)], "#151515", 0.009);
+    world.add(sq(G.H, G.Z, G.xi));
+    world.add(sq(G.Oi, G.xi.clone().negate(), G.zi));
+  } else {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 12), basic("#151515")); m.position.copy(G.H); world.add(m);
+  }
+  const oi = label([{ t: "O", sub: "i" }], COL.ink, 0.15); oi.position.copy(G.Oi.clone().add(V3(0, 0, -0.17)).addScaledVector(G.xi, 0.1)); world.add(oi);
+  const o0 = label([{ t: "O", sub: "i−1" }], COL.ink, 0.15); o0.position.set(-0.18, -0.12, -0.12); world.add(o0);
+  scene.add(world);
+  targetF.matrix.copy(M4([1, 1, 1, 1]));
+}
+function dispose(g) { g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
+
+function clearAids() { while (aids.children.length) { const c = aids.children.pop(); dispose(c); } }
+function arcPts(c, u, w, ang, rad, n = 40) {
+  const pts = []; for (let k = 0; k <= n; k++) { const t = ang * k / n; pts.push(c.clone().addScaledVector(u, rad * Math.cos(t)).addScaledVector(w, rad * Math.sin(t))); } return pts;
+}
+function dim(p, q, off, color, txt, lpos) {
+  const a = p.clone().add(off), b = q.clone().add(off);
+  aids.add(dashed(p, a, color, 0.03, 0.03)); aids.add(dashed(q, b, color, 0.03, 0.03));
+  if (a.distanceTo(b) > 0.02) {
+    aids.add(seg(a, b, color, 0.012));
+    const dir = b.clone().sub(a).normalize();
+    const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.1, 14), basic(color)); c1.position.copy(b.clone().addScaledVector(dir, -0.05)); c1.quaternion.setFromUnitVectors(UPY, dir); aids.add(c1);
+    const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.1, 14), basic(color)); c2.position.copy(a.clone().addScaledVector(dir, 0.05)); c2.quaternion.setFromUnitVectors(UPY, dir.clone().negate()); aids.add(c2);
+  }
+  const s = label(txt, color, 0.2); s.position.copy(lpos); aids.add(s);
+}
+function drawAids(mask, prog) {
+  clearAids();
+  const G = geo();
+  if (mask[0]) {
+    const ang = G.th * prog[0];
+    aids.add(tube(arcPts(V3(0, 0, 0), V3(1, 0, 0), V3(0, 1, 0), ang, 0.48), COL.ang, 0.014));
+    const m = ang / 2, s = label([{ t: "θ", sub: "i" }], COL.ang, 0.22);
+    s.position.set(0.66 * Math.cos(m), 0.66 * Math.sin(m), 0.04); aids.add(s);
+  }
+  if (mask[1]) {
+    const off = G.xi.clone().multiplyScalar(-0.4);
+    dim(V3(0, 0, 0), V3(0, 0, P.d * prog[1]), off, COL.dist, [{ t: "d", sub: "i" }], V3(0, 0, P.d * prog[1] / 2).addScaledVector(G.xi, -0.58));
+  }
+  if (mask[2]) {
+    const off = V3(0, 0, 0.3);
+    const b = G.H.clone().addScaledVector(G.xi, P.a * prog[2]);
+    dim(G.H, b, off, COL.dist, [{ t: "a", sub: "i" }], G.H.clone().addScaledVector(G.xi, P.a * prog[2] / 2).add(V3(0, 0, 0.47)));
+  }
+  if (mask[3]) {
+    aids.add(dashed(G.Oi, G.Oi.clone().add(V3(0, 0, 0.8)), COL.z, 0.05, 0.04));
+    const ang = G.al * prog[3];
+    aids.add(tube(arcPts(G.Oi, G.Z, G.yp.clone().negate(), ang, 0.5), COL.ang, 0.014));
+    const m = ang / 2, s = label([{ t: "α", sub: "i" }], COL.ang, 0.22);
+    s.position.copy(G.Oi.clone().addScaledVector(G.Z, 0.7 * Math.cos(m)).addScaledVector(G.yp, -0.7 * Math.sin(m))); aids.add(s);
+  }
+}
+
+/* ---------- état en fonction du temps ---------- */
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+function progAt(t) { return S.map(s => ease((t - s) / DUR)); }
+function stepAt(t) { let k = 0; S.forEach((s, i) => { if (t >= s) k = i + 1; }); if (t >= END + 0.2) k = 5; return k; }
+let t = 0, playing = false, stopAt = T, speed = 1, lastStep = -1;
+
+function applyTime(tt) {
+  const p = progAt(tt), k = stepAt(tt);
+  moveF.matrix.copy(M4(p)); moveF.visible = tt >= S[0] - 0.01 && k < 5;
+  finF.visible = k === 5; finF.matrix.copy(M4([1, 1, 1, 1]));
+  ghostF.visible = false;
+  targetF.visible = k < 5 && k >= 1;
+  setFrameOpacity(fixedF, k === 0 ? 1 : 0.35);
+  fixedFz.visible = k === 0;
+  drawAids(S.map(s => tt >= s), p);
+  if (k !== lastStep) { lastStep = k; setStepUI(k); }
+  $("time").value = tt.toFixed(2);
+  $("tlabel").textContent = `${fmt(tt, 1)} / ${T} s`;
+  showNum(M4(p));
+}
+function applySnap(k) { // planche k (0..3)
+  const before = [0, 1, 2, 3].map(j => (j < k ? 1 : 0)), after = [0, 1, 2, 3].map(j => (j <= k ? 1 : 0));
+  moveF.visible = k < 3; moveF.matrix.copy(M4(after));
+  finF.visible = k === 3; finF.matrix.copy(M4(after));
+  ghostF.visible = k > 0; ghostF.matrix.copy(M4(before));
+  targetF.visible = false;
+  setFrameOpacity(fixedF, k === 0 ? 0.45 : 0.25); fixedFz.visible = false;
+  drawAids([0, 1, 2, 3].map(j => j === k), [1, 1, 1, 1]);
+}
+function setStepUI(k) {
+  [...stepsEl.children].forEach((li, i) => li.classList.toggle("on", i === k));
+  $("now").innerHTML = STEPS[k].h;
+}
+function showNum(m) {
+  const e = m.elements, rows = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) rows.push(`<span>${fmt(Math.abs(e[c * 4 + r]) < 5e-4 ? 0 : e[c * 4 + r], 3)}</span>`);
+  $("num").innerHTML = rows.join("");
+}
+
+/* ---------- planches ---------- */
+const snapR = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
+snapR.setPixelRatio(1); snapR.setSize(1120, 980, false); snapR.setClearColor(0xfbfbf8, 1);
+const snapCam = new THREE.PerspectiveCamera(32, 1120 / 980, 0.1, 100); snapCam.up.set(0, 0, 1);
+let snapTimer = null;
+function renderCards() {
+  homeView(snapCam); snapCam.position.sub(TARGET).multiplyScalar(1.16).add(TARGET); snapCam.position.z -= 0.15; snapCam.lookAt(TARGET.clone().add(new THREE.Vector3(0, 0, 0.12)));
+  for (let k = 0; k < 4; k++) { applySnap(k); snapR.render(scene, snapCam); cardImgs[k].src = snapR.domElement.toDataURL("image/png"); }
+  lastStep = -1; applyTime(t);
+}
+function scheduleCards() { clearTimeout(snapTimer); snapTimer = setTimeout(renderCards, 250); }
+window.__dhTime = tt => { setPlaying(false); t = tt; applyTime(t); };
+window.__dhSnap = k => { applySnap(k); snapR.render(scene, snapCam); return snapR.domElement.toDataURL("image/png"); };
+
+/* ---------- contrôles ---------- */
+function setPlaying(on) { playing = on; $("play").textContent = on ? "Pause" : "Lecture"; }
+function jump(k) { // affiche l'étape k
+  if (k === 0) { t = 0; setPlaying(false); }
+  else if (k === 5) { t = T; setPlaying(false); }
+  else { t = S[k - 1]; stopAt = S[k - 1] + DUR + 0.05; setPlaying(true); }
+  applyTime(t);
+}
+$("play").addEventListener("click", () => { if (playing) setPlaying(false); else { if (t >= T - 0.01) t = 0; stopAt = T; setPlaying(true); } });
+$("restart").addEventListener("click", () => { t = 0; stopAt = T; setPlaying(true); applyTime(t); });
+$("next").addEventListener("click", () => jump(Math.min(5, stepAt(t) + 1)));
+$("prev").addEventListener("click", () => { const k = stepAt(t); const j = Math.max(0, (playing ? k : k) - 1); setPlaying(false); t = j === 0 ? 0 : j === 5 ? T : S[j - 1] + DUR; applyTime(t); });
+$("time").addEventListener("input", e => { setPlaying(false); t = +e.target.value; applyTime(t); });
+$("speed").addEventListener("change", e => { speed = +e.target.value; });
+$("view").addEventListener("click", () => { homeView(camera); controls.target.copy(TARGET); controls.update(); });
+document.addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input, select, textarea")) return;
+  if (e.key === " ") { e.preventDefault(); $("play").click(); }
+  if (e.key === "ArrowRight") $("next").click();
+  if (e.key === "ArrowLeft") $("prev").click();
+});
+const PARAMS = [["th", "o-th", v => `${String(v).replace("-", "−")}°`], ["d", "o-d", v => `${fmt(+v)} m`], ["a", "o-a", v => `${fmt(+v)} m`], ["al", "o-al", v => `${String(v).replace("-", "−")}°`]];
+PARAMS.forEach(([k, out, f]) => {
+  const inp = $("p-" + k);
+  inp.addEventListener("input", () => { P[k] = +inp.value; $(out).textContent = f(inp.value); buildWorld(); lastStep = -1; applyTime(t); scheduleCards(); });
+});
+
+/* ---------- boucle ---------- */
+function resize() {
+  const w = plate.clientWidth, h = plate.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(plate);
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) { t = Math.min(stopAt, t + dt * speed); applyTime(t); if (t >= stopAt) setPlaying(false); }
+  controls.update(); renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+const start = () => {
+  buildWorld(); resize(); applyTime(0); renderCards();
+  requestAnimationFrame(loop);
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) { t = T; applyTime(t); } else setTimeout(() => { if (!playing && t === 0) { stopAt = T; setPlaying(true); } }, 900);
+};
+(document.fonts && document.fonts.load ? Promise.all([document.fonts.load('italic 500 40px "STIX Two Text"'), document.fonts.load('500 40px "IBM Plex Sans"')]).catch(() => {}) : Promise.resolve()).then(start);
+})();
+</script>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const R = Math.PI / 180;
+const G = { d1: 0.40, L1: 0.35, L2: 0.30, d4: 0.10 };
+const fmt = (v, n = 2) => (Math.abs(v) < 5 * Math.pow(10, -n - 1) ? 0 : v).toFixed(n).replace(".", ",").replace("-", "−");
+
+/* ================= 5.3 calcul (MathML) ================= */
+{
+  const mi = s => `<mi>${s}</mi>`, mn = s => `<mn>${s}</mn>`, mo = s => `<mo>${s}</mo>`;
+  const sb = (b, i) => `<msub><mi>${b}</mi><mn>${i}</mn></msub>`;
+  const c = i => sb("c", i), s = i => sb("s", i), L = i => sb("L", i), d = i => sb("d", i), A = i => sb("A", i), th = i => sb("θ", i);
+  const neg = x => `<mo>−</mo>${x}`, o = mn(0), l = mn(1);
+  const pre = (a, b) => `<mmultiscripts><mi>T</mi><mn>${b}</mn><none></none><mprescripts></mprescripts><none></none><mn>${a}</mn></mmultiscripts>`;
+  const mat = rows => `<mtable class="bk">${rows.map(r => "<mtr>" + r.map(x => `<mtd>${x}</mtd>`).join("") + "</mtr>").join("")}</mtable>`;
+  const M = (...parts) => `<math display="block">${parts.join("")}</math>`;
+  const sp = '<mspace width="0.15em"></mspace>';
+  const cphi = `<mi>cos</mi><mo>&#x2061;</mo><mi>φ</mi>`, sphi = `<mi>sin</mi><mo>&#x2061;</mo><mi>φ</mi>`;
+  const px = `${L(1)}${sp}${c(1)}<mo>+</mo>${L(2)}${sp}${c(12)}`, py = `${L(1)}${sp}${s(1)}<mo>+</mo>${L(2)}${sp}${s(12)}`;
+
+  const A1 = M(A(1), mo("="), mat([[c(1), neg(s(1)), o, L(1) + sp + c(1)], [s(1), c(1), o, L(1) + sp + s(1)], [o, o, l, d(1)], [o, o, o, l]]));
+  const A2 = M(A(2), mo("="), mat([[c(2), s(2), o, L(2) + sp + c(2)], [s(2), neg(c(2)), o, L(2) + sp + s(2)], [o, o, neg(l), o], [o, o, o, l]]));
+  const A3 = M(A(3), mo("="), mat([[l, o, o, o], [o, l, o, o], [o, o, l, d(3)], [o, o, o, l]]));
+  const A4 = M(A(4), mo("="), mat([[c(4), neg(s(4)), o, o], [s(4), c(4), o, o], [o, o, l, d(4)], [o, o, o, l]]));
+  const T02 = M(pre(0, 2), mo("="), A(1), mo("·"), A(2), mo("="), mat([[c(12), s(12), o, px], [s(12), neg(c(12)), o, py], [o, o, neg(l), d(1)], [o, o, o, l]]));
+  const T03 = M(pre(0, 3), mo("="), pre(0, 2), mo("·"), A(3), mo("="), mat([[c(12), s(12), o, px], [s(12), neg(c(12)), o, py], [o, o, neg(l), `${d(1)}<mo>−</mo>${d(3)}`], [o, o, o, l]]));
+  const T04 = M(pre(0, 4), mo("="), pre(0, 3), mo("·"), A(4), mo("="), mat([[cphi, sphi, o, px], [sphi, neg(cphi), o, py], [o, o, neg(l), `${d(1)}<mo>−</mo>${d(3)}<mo>−</mo>${d(4)}`], [o, o, o, l]]));
+  const PHI = M(mi("φ"), mo("="), th(1), mo("+"), th(2), mo("−"), th(4));
+  const MGD = M(`<mtable columnalign="right left"><mtr><mtd>${mi("x")}</mtd><mtd>${mo("=")}${px}</mtd></mtr><mtr><mtd>${mi("y")}</mtd><mtd>${mo("=")}${py}</mtd></mtr><mtr><mtd>${mi("z")}</mtd><mtd>${mo("=")}${d(1)}<mo>−</mo>${d(3)}<mo>−</mo>${d(4)}</mtd></mtr><mtr><mtd>${mi("φ")}</mtd><mtd>${mo("=")}${th(1)}<mo>+</mo>${th(2)}<mo>−</mo>${th(4)}</mtd></mtr></mtable>`);
+  const trig1 = M(c(1), c(2), mo("−"), s(1), s(2), mo("="), c(12), `<mspace width="1.2em"></mspace>`, c(1), s(2), mo("+"), s(1), c(2), mo("="), s(12));
+  const trig2 = M(c(12), c(4), mo("+"), s(12), s(4), mo("="), `<mi>cos</mi><mo stretchy="false">(</mo>${th(1)}<mo>+</mo>${th(2)}<mo>−</mo>${th(4)}<mo stretchy="false">)</mo>`);
+
+  const cards = [
+    ["① A₁ : ligne 1 du tableau", "θ₁ variable, d₁ = hauteur du bras 1, a₁ = L₁, α₁ = 0. Le bloc rotation est une simple rotation autour de z.", A1],
+    ["② A₂ : ligne 2 du tableau", "α₂ = 180°, donc cos α₂ = −1 et sin α₂ = 0. Les colonnes y et z changent de signe : le repère est retourné, z₂ pointe vers le bas.", A2],
+    ["③ A₃ : ligne 3 du tableau", "Liaison prismatique : seule la translation d₃ le long de z₂ subsiste, et z₂ pointe vers le bas.", A3],
+    ["④ A₄ : ligne 4 du tableau", "Rotation θ₄ du poignet autour de z₃, puis translation d₄ jusqu'à l'extrémité de l'outil.", A4],
+    ["⑤ Produit ⁰T₂ = A₁ · A₂", "On multiplie lignes par colonnes et on regroupe les termes avec les formules d'addition. La position du poignet ne dépend que de θ₁ et θ₂.", T02 + trig1, true],
+    ["⑥ Produit ⁰T₃ = ⁰T₂ · A₃", "A₃ est une translation pure : la rotation ne change pas, et l'origine avance de d₃ le long de z₂ = (0, 0, −1). Seul le terme z de la 4ᵉ colonne change.", T03, true],
+    ["⑦ Produit ⁰T₄ = ⁰T₃ · A₄ : matrice de passage complète", "Les deux premières colonnes se combinent avec c₄ et s₄. On note φ = θ₁ + θ₂ − θ₄ l'orientation de l'outil autour de la verticale. L'origine descend encore de d₄.", T04 + trig2 + PHI, true],
+    ["⑧ Modèle géométrique direct", "On lit la 4ᵉ colonne (position) et l'angle φ (orientation). Le mouvement horizontal (θ₁, θ₂) est découplé du mouvement vertical (d₃). Vous pouvez vérifier avec les curseurs de la partie 5.1 : la matrice numérique suit ces formules.", MGD, true]
+  ];
+  $("sc-calc").innerHTML = cards.map(([h, p, m, full]) => `<div class="${full ? "full" : ""}"><h3>${h}</h3><p class="small" style="color:var(--ink);font-size:14px">${p}</p><div class="mx">${m}</div></div>`).join("") +
+    `<div class="full note"><h3>À noter : conventions et choix</h3><ul>
+      <li><b>Signe de θ₄.</b> z₄ pointe vers le bas, donc une rotation θ₄ positive tourne l'outil dans le sens horaire vu de dessus. C'est l'origine du signe moins dans φ.</li>
+      <li><b>Choix de α₂.</b> On peut aussi garder z₂ vers le haut (α₂ = 0). Il faut alors un d₃ négatif pour descendre, et on obtient φ = θ₁ + θ₂ + θ₄. Les deux modèles sont justes. Le bon est celui qui respecte les sens positifs du contrôleur du robot.</li>
+      <li><b>Paramètres non uniques.</b> Les axes 1 et 2 sont parallèles, donc la perpendiculaire commune n'est pas unique : d₁ dépend de la hauteur choisie pour R₀. De même, les axes 3 et 4 sont confondus et x₃ est choisi librement, ici parallèle à x₂ pour avoir θ₃ = 0.</li>
+    </ul></div>`;
+}
+
+if (!window.THREE) return;
+const COL = { x: "#d62728", y: "#1a9e3a", z: "#1f5fd6", ang: "#d9770b", dist: "#7b3fbf", ink: "#2a2f33", grey: "#8d9399" };
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z), UPY = V3(0, 1, 0);
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+
+function dh(t, d, a, al) {
+  const m = new THREE.Matrix4().makeRotationZ(t);
+  m.multiply(new THREE.Matrix4().makeTranslation(0, 0, d));
+  m.multiply(new THREE.Matrix4().makeTranslation(a, 0, 0));
+  m.multiply(new THREE.Matrix4().makeRotationX(al));
+  return m;
+}
+const rows = q => [[q[0] * R, G.d1, G.L1, 0], [q[1] * R, 0, G.L2, Math.PI], [0, q[2], 0, 0], [q[3] * R, G.d4, 0, 0]];
+function chain(q) { const out = [new THREE.Matrix4()]; rows(q).forEach(r => out.push(out[out.length - 1].clone().multiply(dh(...r)))); return out; }
+
+/* ---------- briques ---------- */
+const basic = (color, op = 1) => new THREE.MeshBasicMaterial({ color, transparent: op < 1, opacity: op, depthWrite: op >= 1 });
+const phong = (color, op = 1) => new THREE.MeshPhongMaterial({ color, shininess: 50, transparent: op < 1, opacity: op, depthWrite: op >= 1 });
+function arrow(dir, len, color, r, op = 1) {
+  const g = new THREE.Group(), m = basic(color, op), head = len * 0.28;
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len - head, 10), m); sh.position.y = (len - head) / 2;
+  const co = new THREE.Mesh(new THREE.ConeGeometry(r * 2.6, head, 16), m); co.position.y = len - head / 2;
+  g.add(sh, co); g.quaternion.setFromUnitVectors(UPY, dir); return g;
+}
+function label(t, sub, color, h) {
+  const S = 96, c = document.createElement("canvas"), ctx = c.getContext("2d");
+  const f1 = `italic 500 ${S}px "STIX Two Text", "Times New Roman", serif`, f2 = `500 ${S * 0.66}px "STIX Two Text", serif`, fs = `500 ${S * 0.8}px "IBM Plex Sans", sans-serif`;
+  const sans = /^[A-Za-zéè ]{3,}/.test(t) && t.length > 2;
+  ctx.font = sans ? fs : f1; const w1 = ctx.measureText(t).width; ctx.font = f2; const w2 = sub ? ctx.measureText(sub).width + 6 : 0;
+  c.width = Math.ceil(w1 + w2 + 24); c.height = Math.ceil(S * 1.45);
+  ctx.lineWidth = 10; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(251,251,248,0.85)"; ctx.fillStyle = color;
+  ctx.font = sans ? fs : f1; ctx.strokeText(t, 12, S * 1.02); ctx.fillText(t, 12, S * 1.02);
+  if (sub) { ctx.font = f2; ctx.strokeText(sub, 14 + w1, S * 1.26); ctx.fillText(sub, 14 + w1, S * 1.26); }
+  const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+  sp.scale.set(h * c.width / c.height, h, 1); sp.renderOrder = 10; return sp;
+}
+function frame(sub, len = 0.11, op = 1, r = 0.0055) {
+  const g = new THREE.Group(); g.matrixAutoUpdate = false;
+  [[V3(1, 0, 0), COL.x, "x"], [V3(0, 1, 0), COL.y, "y"], [V3(0, 0, 1), COL.z, "z"]].forEach(([d, col, n]) => {
+    g.add(arrow(d, len, col, r, op));
+    if (sub !== null) { const s = label(n, sub, col, 0.052); s.position.copy(d.clone().multiplyScalar(len + 0.028)); g.add(s); }
+  });
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 1.8, 12, 10), basic("#111", op)));
+  return g;
+}
+function dashed(a, b, color = COL.grey) {
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineDashedMaterial({ color, dashSize: 0.03, gapSize: 0.02 }));
+  l.computeLineDistances(); return l;
+}
+function cyl(r, h, mat, axis = "z") {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28), mat);
+  if (axis === "z") m.rotation.x = Math.PI / 2; return m;
+}
+function box(sx, sy, sz, mat) { return new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat); }
+
+/* ---------- robot ---------- */
+function makeRobot(op = 1) {
+  const root = new THREE.Group();
+  const mBase = phong(0x6f767d, op), mL1 = phong(0xc9cdd2, op), mL2 = phong(0xdfe2e5, op), mQ = phong(0x9aa1a8, op), mT = phong(0x3d4349, op);
+  const foot = cyl(0.12, 0.02, mBase); foot.position.z = 0.01;
+  const col = cyl(0.065, G.d1 - 0.06, mBase); col.position.z = (G.d1 - 0.06) / 2;
+  root.add(foot, col);
+  const l1 = new THREE.Group(); l1.matrixAutoUpdate = false;
+  { const z = G.d1 - 0.035; const b = box(G.L1, 0.075, 0.045, mL1); b.position.set(G.L1 / 2, 0, z);
+    const e0 = cyl(0.05, 0.045, mL1); e0.position.set(0, 0, z); const e1 = cyl(0.045, 0.045, mL1); e1.position.set(G.L1, 0, z); l1.add(b, e0, e1); }
+  const l2 = new THREE.Group(); l2.matrixAutoUpdate = false;
+  { const z = 0.026; const b = box(G.L2, 0.065, 0.04, mL2); b.position.set(G.L2 / 2, 0, z);
+    const e0 = cyl(0.042, 0.04, mL2); e0.position.set(0, 0, z); const e1 = cyl(0.04, 0.04, mL2); e1.position.set(G.L2, 0, z); l2.add(b, e0, e1); }
+  const q3 = new THREE.Group(); q3.matrixAutoUpdate = false; // dans R3 (z vers le bas)
+  { const t = cyl(0.016, 0.36, mQ); t.position.z = -0.18; q3.add(t); }
+  const t4 = new THREE.Group(); t4.matrixAutoUpdate = false; // dans R4
+  { const body = cyl(0.026, G.d4 - 0.045, mT); body.position.z = -(G.d4 + 0.045) / 2;
+    const plate = box(0.022, 0.08, 0.012, mT); plate.position.z = -0.04;
+    const f1 = box(0.014, 0.01, 0.034, mT); f1.position.set(0, 0.032, -0.017);
+    const f2 = f1.clone(); f2.position.y = -0.032;
+    const mark = box(0.03, 0.008, 0.008, basic(COL.x, op)); mark.position.set(0.024, 0, -0.04);
+    t4.add(body, plate, f1, f2, mark); }
+  root.add(l1, l2, q3, t4);
+  root.userData.set = q => {
+    const T = chain(q);
+    l1.matrix.copy(new THREE.Matrix4().makeRotationZ(q[0] * R));
+    l2.matrix.copy(T[1].clone().multiply(new THREE.Matrix4().makeRotationZ(q[1] * R)));
+    q3.matrix.copy(T[3]); t4.matrix.copy(T[4]);
+    return T;
+  };
+  return root;
+}
+
+/* ---------- scène ---------- */
+const TARGET = V3(0.2, 0.1, 0.3);
+function home(cam) { const az = -58 * R, el = 24 * R, D = 2.35; cam.position.set(TARGET.x + D * Math.cos(el) * Math.cos(az), TARGET.y + D * Math.cos(el) * Math.sin(az), TARGET.z + D * Math.sin(el)); cam.lookAt(TARGET); }
+function makeView(canvasId, plateId) {
+  const canvas = $(canvasId), plate = $(plateId);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setClearColor(0xfbfbf8, 1);
+  const scene = new THREE.Scene();
+  scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.6); dl.position.set(2, -3, 5); scene.add(dl);
+  const dl2 = new THREE.DirectionalLight(0xffffff, 0.25); dl2.position.set(-3, 2, 2); scene.add(dl2);
+  const grid = new THREE.GridHelper(1.6, 16, 0xd5d9d4, 0xe6e8e4); grid.rotation.x = Math.PI / 2; grid.position.set(0.1, 0.05, 0); scene.add(grid);
+  const camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.05, 50); camera.up.set(0, 0, 1); home(camera);
+  const controls = new THREE.OrbitControls(camera, canvas); controls.target.copy(TARGET); controls.enableDamping = true; controls.update();
+  const resize = () => { const w = plate.clientWidth, h = plate.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  new ResizeObserver(resize).observe(plate);
+  const V = { renderer, scene, camera, controls, visible: true, reset: () => { home(camera); controls.target.copy(TARGET); controls.update(); } };
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => V.visible = e.isIntersecting)).observe(plate);
+  return V;
+}
+
+/* ================= 5.1 mouvements ================= */
+const V1 = makeView("sc1", "sc1plate");
+const robot1 = makeRobot(); V1.scene.add(robot1);
+const frames1 = [0, 1, 2, 3, 4].map(i => frame(String(i)));
+const framesG = new THREE.Group(); frames1.forEach(f => framesG.add(f)); V1.scene.add(framesG);
+{ // espace de travail
+  const pts = [];
+  for (let i = 0; i <= 120; i++) for (let j = 0; j <= 60; j++) {
+    const a = (-150 + 300 * i / 120) * R, b = (-140 + 280 * j / 60) * R;
+    pts.push(G.L1 * Math.cos(a) + G.L2 * Math.cos(a + b), G.L1 * Math.sin(a) + G.L2 * Math.sin(a + b), 0.002);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  V1.scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x1f5fd6, size: 0.006, transparent: true, opacity: 0.35 })));
+}
+const NTR = 900, trPos = new Float32Array(NTR * 3); let trN = 0;
+const trGeo = new THREE.BufferGeometry(); trGeo.setAttribute("position", new THREE.BufferAttribute(trPos, 3)); trGeo.setDrawRange(0, 0);
+const trace = new THREE.Line(trGeo, new THREE.LineBasicMaterial({ color: 0xd9770b })); trace.frustumCulled = false; V1.scene.add(trace);
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.018, 20), basic(0xd9770b, 0.6)); V1.scene.add(shadow);
+function pushTrace(p) {
+  if (trN > 0) { const k = (trN - 1) * 3; if (Math.hypot(trPos[k] - p.x, trPos[k + 1] - p.y, trPos[k + 2] - p.z) < 0.003) return; }
+  if (trN >= NTR) { trPos.copyWithin(0, 3); trN = NTR - 1; }
+  trPos.set([p.x, p.y, p.z], trN * 3); trN++; trGeo.setDrawRange(0, trN); trGeo.attributes.position.needsUpdate = true;
+}
+
+const LIM = [[-150, 150], [-140, 140], [0, 0.25], [-180, 180]];
+const q = [30, 45, 0.1, 20];
+const outs = [v => `${Math.round(v)}°`.replace("-", "−"), v => `${Math.round(v)}°`.replace("-", "−"), v => `${fmt(v)} m`, v => `${Math.round(v)}°`.replace("-", "−")];
+const clamp = (v, k) => Math.min(LIM[k][1], Math.max(LIM[k][0], v));
+function apply1() {
+  const T = robot1.userData.set(q);
+  frames1.forEach((f, i) => f.matrix.copy(T[i]));
+  for (let k = 0; k < 4; k++) { $("sc-q" + k).value = q[k]; $("sc-o" + k).textContent = outs[k](q[k]); }
+  const p = V3().setFromMatrixPosition(T[4]);
+  shadow.position.set(p.x, p.y, 0.003);
+  if ($("sc1trace").checked) pushTrace(p);
+  const e = T[4].elements, phi = q[0] + q[1] - q[3];
+  $("sc-xyz").innerHTML = `<span>x</span><b>${fmt(p.x, 3)} m</b><span>y</span><b>${fmt(p.y, 3)} m</b><span>z</span><b>${fmt(p.z, 3)} m</b><span>φ</span><b>${fmt(((phi + 540) % 360) - 180, 0)}°</b>`;
+  const cells = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) cells.push(`<span>${fmt(e[c * 4 + r], 3)}</span>`);
+  $("sc-num").innerHTML = cells.join("");
+}
+for (let k = 0; k < 4; k++) $("sc-q" + k).addEventListener("input", e => { anim = null; q[k] = +e.target.value; $("sc1now").textContent = "Pilotage manuel"; apply1(); });
+$("sc1frames").addEventListener("change", e => { framesG.visible = e.target.checked; });
+$("sc1trace").addEventListener("change", e => { trace.visible = e.target.checked; if (!e.target.checked) { trN = 0; trGeo.setDrawRange(0, 0); } });
+$("sc1view").addEventListener("click", V1.reset);
+
+const NAMES = ["Rotation θ₁ : le bras entier pivote autour de l'axe 1", "Rotation θ₂ : l'avant-bras pivote autour de l'axe 2", "Translation d₃ : la tige descend et remonte", "Rotation θ₄ : l'outil tourne sur lui-même"];
+const AMP = [100, 110, 0.12, 160];
+const WP = [[-40, 75, 0, 0], [-40, 75, 0.22, 0], [-40, 75, 0, 0], [55, -70, 0, 90], [55, -70, 0.22, 90], [55, -70, 0, 90], [-40, 75, 0, 0]];
+const WPN = ["Approche de la prise", "Descente sur la pièce", "Remontée", "Transfert : θ₁, θ₂ et θ₄ en même temps", "Descente sur la dépose", "Remontée", "Retour"];
+let anim = null;
+document.querySelectorAll("[data-anim]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.anim;
+  if (k === "cycle") { trN = 0; anim = { type: "cycle", t: 0, from: q.slice() }; }
+  else anim = { type: "joint", j: +k, t: 0, start: q.slice() };
+}));
+$("sc1stop").addEventListener("click", () => { anim = null; $("sc1now").textContent = "Pilotage manuel"; });
+function step1(dt) {
+  if (!anim) return;
+  anim.t += dt;
+  if (anim.type === "joint") {
+    const D = 7, j = anim.j, tt = Math.min(anim.t, D);
+    const env = Math.sin(Math.PI * tt / D) ** 0.35;
+    q[j] = clamp(anim.start[j] + AMP[j] * env * Math.sin(2 * Math.PI * tt / 3.5), j);
+    $("sc1now").textContent = NAMES[j];
+    if (anim.t >= D) { q[j] = anim.start[j]; anim = null; $("sc1now").textContent = "Pilotage manuel"; }
+  } else {
+    const SEG = 1.3, list = [anim.from, ...WP], n = list.length - 1, k = Math.min(n - 1, Math.floor(anim.t / SEG)), u = ease((anim.t - k * SEG) / SEG);
+    for (let i = 0; i < 4; i++) q[i] = list[k][i] + (list[k + 1][i] - list[k][i]) * u;
+    $("sc1now").textContent = k === 0 ? "Mise en position" : WPN[k];
+    if (anim.t >= n * SEG) { anim = null; $("sc1now").textContent = "Cycle terminé"; }
+  }
+  apply1();
+}
+
+/* ================= 5.2 placement des repères ================= */
+const V2 = makeView("sc2", "sc2plate");
+const Q2 = [30, 45, 0.12, 60];
+const robot2 = makeRobot(0.28); V2.scene.add(robot2);
+const T2 = robot2.userData.set(Q2);
+const ROWS2 = rows(Q2);
+const axesG = new THREE.Group(); V2.scene.add(axesG);
+{
+  const P = i => V3().setFromMatrixPosition(T2[i]);
+  const lines = [[V3(0, 0, 0), "axe 1"], [P(1), "axe 2"], [P(2), "axes 3 et 4"]];
+  lines.forEach(([p, n]) => {
+    axesG.add(dashed(V3(p.x, p.y, 0), V3(p.x, p.y, 0.74)));
+    const s = label(n, "", COL.ink, 0.042); s.position.set(p.x, p.y, 0.78); axesG.add(s);
+  });
+}
+const frames2 = [0, 1, 2, 3, 4].map(i => { const f = frame(String(i), 0.12, 1, 0.006); f.matrix.copy(T2[i]); V2.scene.add(f); return f; });
+const mover = frame(null, 0.13, 0.55, 0.0065); V2.scene.add(mover);
+const MOT = ["Rot(z", "Trans(z", "Trans(x", "Rot(x"];
+const SYM = ["θ", "d", "a", "α"];
+const SUBN = ["₀", "₁", "₂", "₃", "₄"];
+const segs = []; const fStart = [], fEnd = [];
+let tl = 2.6;
+fEnd[0] = 2.6;
+for (let i = 1; i <= 4; i++) {
+  fStart[i] = tl;
+  ROWS2[i - 1].forEach((v, k) => { if (Math.abs(v) > 1e-6) { segs.push({ i, k, s: tl, d: 1.3 }); tl += 1.3; } });
+  if (!segs.some(s => s.i === i)) tl += 0.8;
+  fEnd[i] = tl; tl += 0.7;
+}
+const TT = tl + 0.4;
+$("sc2time").max = TT.toFixed(2);
+
+const STEPS2 = [
+  { t: "Axes des liaisons et repère R₀", d: "On trace l'axe de chaque liaison. Les quatre axes sont verticaux, et les axes 3 et 4 sont confondus. z₀ est placé sur l'axe 1, vers le haut, et O₀ au sol. x₀ est libre : on le prend dans la direction du bras quand θ₁ = 0." },
+  { t: "R₁ : de l'axe 1 à l'axe 2", d: "z₁ est sur l'axe 2. Les axes 1 et 2 sont parallèles, donc on choisit la perpendiculaire commune à la hauteur du bras 1 : d₁ = 0,40 m. x₁ suit le bras, a₁ = L₁ et α₁ = 0. La variable est θ₁." },
+  { t: "R₂ : de l'axe 2 à l'axe 3", d: "x₂ suit le bras 2, a₂ = L₂ et d₂ = 0. On oriente z₂ vers le bas, dans le sens où la tige descend : il faut tourner de α₂ = 180° autour de x₂. La variable est θ₂." },
+  { t: "R₃ : liaison prismatique", d: "Les axes 3 et 4 sont confondus, donc a₃ = 0 et α₃ = 0. On prend x₃ parallèle à x₂, ce qui donne θ₃ = 0. O₃ descend de d₃, la variable de la liaison prismatique." },
+  { t: "R₄ : repère de l'outil", d: "Rotation θ₄ du poignet autour de z₃, puis translation d₄ = 0,10 m jusqu'à l'extrémité de l'outil. x₄ donne l'orientation de la pince." },
+  { t: "Tableau complet", d: "Les 4 lignes du tableau sont remplies. Il reste à reporter chaque ligne dans A<sub>i</sub> et à faire le produit (partie 5.3)." }
+];
+const stepsEl = $("sc-steps");
+STEPS2.forEach((s, i) => {
+  const li = document.createElement("li"); li.tabIndex = 0;
+  li.innerHTML = `<div class="h"><span class="n">${i === 5 ? "✓" : i}</span><span>${s.t}</span></div><div class="d">${s.d}</div>`;
+  const go = () => jump2(i);
+  li.addEventListener("click", go); li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  stepsEl.appendChild(li);
+});
+const trs = [...$("sc-tab").tBodies[0].rows];
+let t2 = 0, play2 = false, stop2 = TT, lastK = -1;
+const stepOf = t => { if (t >= fEnd[4]) return 5; let k = 0; for (let i = 1; i <= 4; i++) if (t >= fStart[i]) k = i; return k; };
+function apply2(t) {
+  axesG.visible = true;
+  const k = stepOf(t);
+  frames2.forEach((f, i) => { f.visible = i === 0 ? t >= 1.2 : t >= fEnd[i]; });
+  let active = null;
+  if (k >= 1 && k <= 4 && t < fEnd[k]) {
+    const p = [0, 1, 2, 3].map(j => { const sg = segs.find(s => s.i === k && s.k === j); if (!sg) return 1; if (t >= sg.s && t < sg.s + sg.d) active = sg; return ease((t - sg.s) / sg.d); });
+    const r = ROWS2[k - 1];
+    mover.matrix.copy(T2[k - 1].clone().multiply(dh(r[0] * p[0], r[1] * p[1], r[2] * p[2], r[3] * p[3])));
+    mover.visible = true;
+  } else mover.visible = false;
+  trs.forEach((tr, i) => {
+    tr.className = (i + 1 < k || k === 5 || (i + 1 === k && t >= fEnd[k])) ? "done" : i + 1 === k ? "on" : "pend";
+    [...tr.cells].forEach((c, j) => c.classList.toggle("act", !!active && active.i === i + 1 && active.k === j - 1));
+  });
+  if (active) {
+    const v = ROWS2[active.i - 1][active.k], val = active.k === 0 || active.k === 3 ? `${Math.round(v / R)}°` : `${fmt(v)} m`;
+    $("sc2now").innerHTML = `R<sub>${active.i}</sub> : ${MOT[active.k]}<sub>${active.k < 2 ? active.i - 1 : active.i}</sub>, ${SYM[active.k]}<sub>${active.i}</sub> = ${val})`;
+  } else $("sc2now").innerHTML = k === 0 ? "Axes des liaisons et repère R<sub>0</sub>" : k === 5 ? "Repères R<sub>0</sub> à R<sub>4</sub> placés" : `Repère R<sub>${k}</sub> placé`;
+  if (k !== lastK) { lastK = k; [...stepsEl.children].forEach((li, i) => li.classList.toggle("on", i === k)); }
+  $("sc2time").value = t.toFixed(2);
+  $("sc2tlabel").textContent = `${fmt(t, 1)} / ${fmt(TT, 1)} s`;
+}
+function setPlay2(on) { play2 = on; $("sc2play").textContent = on ? "Pause" : "Lecture"; }
+function jump2(k) {
+  if (k === 0) { t2 = 0; stop2 = fEnd[0]; setPlay2(true); }
+  else if (k === 5) { t2 = TT; setPlay2(false); }
+  else { t2 = fStart[k]; stop2 = fEnd[k] + 0.3; setPlay2(true); }
+  apply2(t2);
+}
+$("sc2play").addEventListener("click", () => { if (play2) setPlay2(false); else { if (t2 >= TT - 0.01) t2 = 0; stop2 = TT; setPlay2(true); } });
+$("sc2restart").addEventListener("click", () => { t2 = 0; stop2 = TT; setPlay2(true); apply2(t2); });
+$("sc2next").addEventListener("click", () => jump2(Math.min(5, stepOf(t2) + 1)));
+$("sc2prev").addEventListener("click", () => { const k = stepOf(t2); jump2(Math.max(0, k - 1)); });
+$("sc2time").addEventListener("input", e => { setPlay2(false); t2 = +e.target.value; apply2(t2); });
+$("sc2view").addEventListener("click", V2.reset);
+window.__scTime = t => { setPlay2(false); t2 = t; apply2(t); };
+
+/* ---------- boucle ---------- */
+let last = performance.now(), started2 = false;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  step1(dt);
+  if (play2) { t2 = Math.min(stop2, t2 + dt); apply2(t2); if (t2 >= stop2) setPlay2(false); }
+  if (V2.visible && !started2) { started2 = true; if (!play2 && t2 === 0) { stop2 = TT; setPlay2(true); } }
+  [V1, V2].forEach(V => { if (V.visible) { V.controls.update(); V.renderer.render(V.scene, V.camera); } });
+  requestAnimationFrame(loop);
+}
+const go = () => { apply1(); apply2(0); requestAnimationFrame(loop); };
+(document.fonts && document.fonts.load ? Promise.all([document.fonts.load('italic 500 40px "STIX Two Text"'), document.fonts.load('500 40px "IBM Plex Sans"')]).catch(() => {}) : Promise.resolve()).then(go);
+})();
+</script>
+</div>
+</main>
+<footer><div class="wrap">
+  <p>© 2023 Fischer · Mémo pour l'ingénieur généraliste</p>
+  <p class="muted">Contenu migré depuis Wix vers GitHub Pages.</p>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

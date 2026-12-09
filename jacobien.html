@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le jacobien d'un robot · Mémo ingénieur</title>
+<meta name="description" content="Cours interactif sur le jacobien des robots plans : définition, cinématique inverse, couples et singularités.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+:root{--bg: #f3f4f1; --surface: #ffffff; --ink: #1e2328; --muted: #5b636b; --line: #d5d9d4;
+  --accent: #2f4a7a; --accent-soft: #e3e9f3;
+  --x: #d62728; --y: #1a9e3a; --z: #1f5fd6; --vel: #7b3fbf; --frc: #d9770b; --bad: #c0262d; --bad-soft: #fbe9e9; --ok-soft: #e6f4ea;
+  --plate: #fbfbf8; --plate-line: #d9dcd6; --grid: #e7e9e4; --arm: #3a3f45;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;}
+.mod *{box-sizing: border-box; min-width: 0}
+.mod{background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; overflow-x: clip;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 22px 56px}
+.mod .wrap{max-width: 1240px; margin: 0 auto; display: grid; gap: 34px}
+.mod h1{font-family: var(--f-math); font-weight: 600; font-size: clamp(30px, 4vw, 44px); line-height: 1.08; letter-spacing: -.01em; margin: 0; text-wrap: balance}
+.mod header p{margin: 8px 0 0; color: var(--muted); max-width: 72ch}
+.mod h2{font-family: var(--f-math); font-weight: 600; font-size: 26px; line-height: 1.15; margin: 0 0 6px; text-wrap: balance}
+.mod h3{margin: 0 0 6px; font-size: 16px}
+.mod .lead{margin: 0 0 14px; color: var(--muted); max-width: 75ch}
+.mod .m{font-family: var(--f-math); font-style: italic; font-size: 1.08em}
+.mod .cx{color: var(--x)}
+.mod .cy{color: var(--y)}
+.mod .cz{color: var(--z)}
+.mod .cv{color: var(--vel)}
+.mod .cf{color: var(--frc)}
+.mod .grid{display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px}
+.mod .card{background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; min-width: 0}
+.mod .card p,.mod .card li{font-size: 15px; margin: 0}
+.mod .card ul{margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px}
+.mod .mx{overflow-x: auto}
+.mod math{font-size: 17px}
+.mod .card math{margin: 6px 0}
+.mod .note{font-size: 13.5px; color: var(--muted); margin: 6px 0 0}
+.mod .lab{display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start}
+@media (max-width: 860px){.mod .lab{grid-template-columns: minmax(0, 1fr)}}
+.mod .fig{position: relative; background: var(--plate); border: 1px solid var(--plate-line); border-radius: 6px; aspect-ratio: 1 / 1; max-width: 100%; overflow: hidden}
+.mod .fig canvas{position: absolute; inset: 0; width: 100%; height: 100%}
+.mod .badge{position: absolute; left: 12px; top: 10px; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--ok-soft); color: var(--ink)}
+.mod .badge.bad{background: var(--bad-soft); color: var(--bad)}
+.mod .leg{position: absolute; right: 12px; bottom: 10px; display: grid; gap: 2px; font-size: 12.5px; color: var(--muted); text-align: right; pointer-events: none}
+.mod .side{display: grid; gap: 14px}
+.mod .panel{background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 8px}
+.mod .panel h3{font-size: 14.5px; margin: 0; display: flex; justify-content: space-between; gap: 8px; align-items: baseline}
+.mod .panel h3 span{font-weight: 400; color: var(--muted); font-size: 13px}
+.mod .row{display: grid; grid-template-columns: 52px minmax(0, 1fr) 64px; gap: 8px; align-items: center}
+.mod .row label{font-family: var(--f-math); font-style: italic; font-size: 17px}
+.mod .row input[type=range]{width: 100%; accent-color: var(--accent)}
+.mod .row output{font-family: var(--f-mono); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap}
+.mod .ins{display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 14px}
+.mod .ins label{display: inline-flex; gap: 6px; align-items: center; white-space: nowrap}
+.mod .ins label i{font-family: var(--f-math); font-size: 16px}
+.mod .ins input{width: 76px; font: 15px var(--f-mono); padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink)}
+.mod .res{font-family: var(--f-mono); font-size: 13.5px; font-variant-numeric: tabular-nums; line-height: 1.6}
+.mod .res b{font-family: var(--f-body); font-weight: 600}
+.mod .res .bad{color: var(--bad)}
+.mod .jm{display: inline-grid; gap: 1px 14px; text-align: right; border-left: 2px solid var(--muted); border-right: 2px solid var(--muted); padding: 2px 8px; font-family: var(--f-mono); font-size: 13.5px; vertical-align: middle}
+.mod .tau{display: grid; gap: 4px}
+.mod .tau div{display: grid; grid-template-columns: 30px minmax(0, 1fr) 84px; gap: 8px; align-items: center; font-size: 13.5px}
+.mod .tau .bar{height: 10px; background: var(--grid); border-radius: 3px; position: relative}
+.mod .tau .bar i{position: absolute; top: 0; bottom: 0; background: var(--frc); border-radius: 3px}
+.mod .tau .bar::after{content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1px solid var(--muted)}
+.mod .tau span:last-child{font-family: var(--f-mono); text-align: right; white-space: nowrap}
+.mod button{font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 5px 12px; cursor: pointer}
+.mod button:hover{border-color: var(--accent)}
+.mod button:focus-visible,.mod input:focus-visible{outline: 2px solid var(--accent); outline-offset: 2px}
+.mod .ex{margin-top: 16px}
+.mod .tbl{overflow-x: auto}
+.mod table{border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; width: 100%}
+.mod th,.mod td{padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top}
+.mod th{font-weight: 600; color: var(--muted); font-size: 13.5px}
+.mod td.n{font-family: var(--f-mono); white-space: nowrap}
+.mod .back{font-size: 14px}
+.mod .back a{color: var(--accent)}
+@media (max-width: 600px){.mod table{font-size: 13px}
+.mod th,.mod td{padding: 6px 4px}}
+:root{--bg:#f7f8fa;--surface:#fff;--ink:#1b2430;--muted:#5d6b7c;--line:#e3e7ec;--accent:#1f5fa8;--accent-soft:#e8f0fa;
+--plate:#fbfcfd;--plate-line:#e3e7ec;
+--f-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--f-mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",monospace;
+--f-math:"STIX Two Text","Cambria Math","Times New Roman",serif}
+/* --- Harmonisation avec le site --- */
+.mod{max-width:1180px;margin:0 auto;padding:36px 24px 72px;background:none;font-size:17px;line-height:1.65}
+.mod .wrap{max-width:none;padding:0}
+.mod h1,.mod h2{font-family:var(--font)!important;font-weight:700;color:var(--ink);letter-spacing:0}
+.mod section>h2{font-size:1.65rem;margin:0 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+.mod section:first-of-type>h2{border-top:0;padding-top:0}
+.mod h3{color:#16324f}
+.mod .card,.mod .panel,.mod .fig,.mod .plate{border-radius:var(--radius)}
+.mod .card,.mod .panel{box-shadow:0 6px 20px rgba(20,40,70,.06)}
+.mod header>p:first-of-type{margin-top:0}
+
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">M</span>Mémo ingénieur</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html" class="active">Robotique</a></nav>
+</div></div>
+<main>
+<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg')"></div>
+  <div class="page-head-text"><p class="kicker"><a href="robotique.html">Robotique industrielle</a> · module interactif</p>
+  <h1>Le jacobien d'un robot</h1><p class="lead">Vitesses, cinématique inverse, couples par dualité statique et singularités, avec deux laboratoires interactifs (robots plans RR et 3R).</p>
+  <nav class="subnav" aria-label="Robotique"><a href="robotique.html">Mémo robotique</a><a href="denavit-hartenberg.html">Denavit-Hartenberg</a><a href="jacobien.html" class="active">Jacobien</a><a href="securite.html">Sécurité 3D</a></nav></div>
+</header>
+<div class="mod">
+<div class="wrap">
+  <header>
+    <p>Le jacobien relie les vitesses des articulations à la vitesse de l'outil. Le même tableau de dérivées sert à piloter l'outil en vitesse (cinématique inverse), à calculer les couples dans les liaisons pour un effort donné, et à repérer les configurations où le robot perd une direction de mouvement. Calculs complets sur un robot plan RR et un robot plan 3R, avec deux laboratoires à manipuler.</p>
+    <p class="back">Prérequis : <a href="denavit-hartenberg.html">modélisation de Denavit-Hartenberg</a></p>
+  </header>
+
+  <section>
+    <h2>1. Définition</h2>
+    <p class="lead">On note <span class="m">q</span> le vecteur des variables articulaires et <span class="m">X</span> = <span class="m">f</span>(<span class="m">q</span>) la position (et l'orientation) de l'outil donnée par le modèle géométrique direct. Le jacobien est la matrice des dérivées partielles de <span class="m">f</span> : il dépend de la configuration.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Relation fondamentale</h3>
+        <div class="mx"><math display="block"><mover><mi>X</mi><mo>˙</mo></mover><mo>=</mo><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mspace width="0.2em"></mspace><mover><mi>q</mi><mo>˙</mo></mover><mo>,</mo><mspace width="1em"></mspace><msub><mi>J</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo>∂</mo><msub><mi>f</mi><mi>i</mi></msub></mrow><mrow><mo>∂</mo><msub><mi>q</mi><mi>j</mi></msub></mrow></mfrac></math></div>
+        <p>La colonne <span class="m">j</span> est la vitesse de l'outil quand seule l'articulation <span class="m">j</span> tourne à 1 rad/s. Pour de petits mouvements : δ<span class="m">X</span> ≈ <span class="m">J</span> δ<span class="m">q</span>.</p>
+      </div>
+      <div class="card">
+        <h3>Jacobien analytique</h3>
+        <p>On dérive le MGD terme à terme. Pour un robot plan, <span class="m">X</span> = (<span class="m">x</span>, <span class="m">y</span>) ou (<span class="m">x</span>, <span class="m">y</span>, <span class="m">φ</span>) : <span class="m">J</span> a autant de lignes que de coordonnées suivies et autant de colonnes que d'articulations.</p>
+      </div>
+      <div class="card">
+        <h3>Jacobien géométrique</h3>
+        <div class="mx"><math display="block"><msub><mi>J</mi><mi>j</mi></msub><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><msub><mi>z</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>×</mo><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><msub><mi>o</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd><msub><mi>z</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub></mtd></mtr></mtable><mo>)</mo></mrow><mtext>&nbsp;(pivot),&nbsp;</mtext><msub><mi>J</mi><mi>j</mi></msub><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><msub><mi>z</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr></mtable><mo>)</mo></mrow><mtext>&nbsp;(glissière)</mtext></math></div>
+        <p>Il se lit sur les repères DH : axe <span class="m cz">z</span><sub>j−1</sub>, origine <span class="m">o</span><sub>j−1</sub> et position <span class="m">p</span> de l'outil, tout exprimé dans <span class="m">R</span><sub>0</sub>. Il donne (<span class="m">v</span>, <span class="m">ω</span>).</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Trois usages du jacobien</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Cinématique inverse</h3>
+        <div class="mx"><math display="block"><mover><mi>q</mi><mo>˙</mo></mover><mo>=</mo><msup><mi>J</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mover><mi>X</mi><mo>˙</mo></mover></math></div>
+        <p>On impose la vitesse de l'outil et on en déduit les vitesses des moteurs (commande en vitesse, suivi de trajectoire). Si <span class="m">J</span> n'est pas carrée, on prend la pseudo-inverse <span class="m">J</span><sup>+</sup> = <span class="m">J</span><sup>T</sup>(<span class="m">JJ</span><sup>T</sup>)<sup>−1</sup> ; près d'une singularité, la pseudo-inverse amortie <span class="m">J</span><sup>T</sup>(<span class="m">JJ</span><sup>T</sup> + λ²<span class="m">I</span>)<sup>−1</sup> évite les vitesses infinies.</p>
+      </div>
+      <div class="card">
+        <h3>Couples dans les liaisons</h3>
+        <div class="mx"><math display="block"><mi>τ</mi><mo>=</mo><msup><mi>J</mi><mi>T</mi></msup><mi>F</mi></math></div>
+        <p>Puissances virtuelles : à l'équilibre, sans frottement, <span class="m">τ</span><sup>T</sup>δ<span class="m">q</span> = <span class="m">F</span><sup>T</sup>δ<span class="m">X</span> pour tout δ<span class="m">q</span>. Avec δ<span class="m">X</span> = <span class="m">J</span>δ<span class="m">q</span>, on obtient <span class="m">τ</span> = <span class="m">J</span><sup>T</sup><span class="m">F</span>. <span class="m">F</span> est l'effort exercé <b>par</b> l'outil ; pour tenir une charge, <span class="m">F</span> = −<span class="m">F</span><sub>ext</sub>. Chaque <span class="m">τ</span><sub>j</sub> est le moment de <span class="m">F</span> autour de l'axe <span class="m">j</span>.</p>
+      </div>
+      <div class="card">
+        <h3>Singularités et manipulabilité</h3>
+        <div class="mx"><math display="block"><mo>det</mo><mi>J</mi><mo>=</mo><mn>0</mn><mspace width="1em"></mspace><mi>w</mi><mo>=</mo><msqrt><mo>det</mo><mo stretchy="false">(</mo><mi>J</mi><msup><mi>J</mi><mi>T</mi></msup><mo stretchy="false">)</mo></msqrt></math></div>
+        <p>Quand <span class="m">J</span> perd son rang, l'outil ne peut plus bouger dans une direction et <span class="m">J</span><sup>−1</sup> explose. L'ellipse des vitesses (image du cercle ‖<span class="m">q̇</span>‖ = 1) s'aplatit en segment. La même direction devient « raide » : un effort dans cette direction ne demande aucun couple.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rr">
+    <h2>3. Robot plan RR</h2>
+    <p class="lead">Deux liaisons pivots d'axes parallèles, <span class="m">L</span><sub>1</sub> = 0,50 m, <span class="m">L</span><sub>2</sub> = 0,40 m. On suit la position (<span class="m">x</span>, <span class="m">y</span>) de l'outil : <span class="m">J</span> est 2 × 2.</p>
+    <div class="grid">
+      <div class="card"><h3>MGD et jacobien</h3>
+        <div class="mx"><math display="block"><mi>x</mi><mo>=</mo><msub><mi>L</mi><mn>1</mn></msub><msub><mi>c</mi><mn>1</mn></msub><mo>+</mo><msub><mi>L</mi><mn>2</mn></msub><msub><mi>c</mi><mn>12</mn></msub><mo>,</mo><mspace width="0.8em"></mspace><mi>y</mi><mo>=</mo><msub><mi>L</mi><mn>1</mn></msub><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>L</mi><mn>2</mn></msub><msub><mi>s</mi><mn>12</mn></msub></math></div>
+        <div class="mx"><math display="block"><mi>J</mi><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><msub><mi>L</mi><mn>1</mn></msub><msub><mi>s</mi><mn>1</mn></msub><mo>−</mo><msub><mi>L</mi><mn>2</mn></msub><msub><mi>s</mi><mn>12</mn></msub></mtd><mtd><mo>−</mo><msub><mi>L</mi><mn>2</mn></msub><msub><mi>s</mi><mn>12</mn></msub></mtd></mtr><mtr><mtd><msub><mi>L</mi><mn>1</mn></msub><msub><mi>c</mi><mn>1</mn></msub><mo>+</mo><msub><mi>L</mi><mn>2</mn></msub><msub><mi>c</mi><mn>12</mn></msub></mtd><mtd><msub><mi>L</mi><mn>2</mn></msub><msub><mi>c</mi><mn>12</mn></msub></mtd></mtr></mtable><mo>)</mo></mrow></math></div>
+      </div>
+      <div class="card"><h3>Déterminant et singularités</h3>
+        <div class="mx"><math display="block"><mo>det</mo><mi>J</mi><mo>=</mo><msub><mi>L</mi><mn>1</mn></msub><msub><mi>L</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>s</mi><mn>12</mn></msub><msub><mi>c</mi><mn>1</mn></msub><mo>−</mo><msub><mi>c</mi><mn>12</mn></msub><msub><mi>s</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>L</mi><mn>1</mn></msub><msub><mi>L</mi><mn>2</mn></msub><mo>sin</mo><msub><mi>θ</mi><mn>2</mn></msub></math></div>
+        <p>Singulier pour <span class="m">θ</span><sub>2</sub> = 0 (bras tendu, bord extérieur) et ±180° (bras replié, bord intérieur) : les colonnes de <span class="m">J</span> sont colinéaires, la direction radiale est perdue. Manipulabilité maximale pour <span class="m">θ</span><sub>2</sub> = ±90° : <span class="m">w</span> = 0,20 m².</p>
+      </div>
+    </div>
+    <div class="lab ex" id="lab-rr"></div>
+    <div class="card ex"><h3>Exemple corrigé : θ<sub>1</sub> = 30°, θ<sub>2</sub> = 60°</h3>
+      <div class="tbl"><table>
+        <tr><th>Calcul</th><th>Données</th><th>Résultat</th></tr>
+        <tr><td>Jacobien (<span class="m">s</span><sub>12</sub> = 1, <span class="m">c</span><sub>12</sub> = 0)</td><td>—</td><td class="n">J = [−0,650 −0,400 ; 0,433 0] , det J = 0,173 m²</td></tr>
+        <tr><td>Vitesse de l'outil <span class="m">Ẋ</span> = <span class="m">J q̇</span></td><td class="n">q̇ = (0,5 ; −0,2) rad/s</td><td class="n">Ẋ = (−0,245 ; 0,217) m/s, ‖Ẋ‖ = 0,327 m/s</td></tr>
+        <tr><td>Cinématique inverse <span class="m">q̇</span> = <span class="m">J</span><sup>−1</sup><span class="m">Ẋ</span></td><td class="n">Ẋ = (0 ; 0,1) m/s</td><td class="n">θ̇₁ = 0,231 rad/s, θ̇₂ = −0,375 rad/s</td></tr>
+        <tr><td>Couples <span class="m">τ</span> = <span class="m">J</span><sup>T</sup><span class="m">F</span></td><td class="n">F = (0 ; −20) N</td><td class="n">τ₁ = −8,66 N·m, τ₂ = 0</td></tr>
+      </table></div>
+      <p class="note">τ₂ = 0 : le segment 2 est vertical, la force verticale passe par l'axe 2. Pour retenir une charge de 20 N vers le bas, le moteur 1 fournit +8,66 N·m (F = −F<sub>ext</sub>).</p>
+    </div>
+  </section>
+
+  <section id="r3">
+    <h2>4. Robot plan 3R</h2>
+    <p class="lead">Trois liaisons pivots d'axes parallèles, <span class="m">L</span><sub>1</sub> = 0,40 m, <span class="m">L</span><sub>2</sub> = 0,30 m, <span class="m">L</span><sub>3</sub> = 0,10 m. On suit la position et l'orientation de l'outil, <span class="m">X</span> = (<span class="m">x</span>, <span class="m">y</span>, <span class="m">φ</span>) avec <span class="m">φ</span> = <span class="m">θ</span><sub>1</sub> + <span class="m">θ</span><sub>2</sub> + <span class="m">θ</span><sub>3</sub> : <span class="m">J</span> est 3 × 3.</p>
+    <div class="grid">
+      <div class="card"><h3>Jacobien</h3>
+        <div class="mx"><math display="block"><mi>J</mi><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><msub><mi>L</mi><mn>1</mn></msub><msub><mi>s</mi><mn>1</mn></msub><mo>−</mo><msub><mi>L</mi><mn>2</mn></msub><msub><mi>s</mi><mn>12</mn></msub><mo>−</mo><msub><mi>L</mi><mn>3</mn></msub><msub><mi>s</mi><mn>123</mn></msub></mtd><mtd><mo>−</mo><msub><mi>L</mi><mn>2</mn></msub><msub><mi>s</mi><mn>12</mn></msub><mo>−</mo><msub><mi>L</mi><mn>3</mn></msub><msub><mi>s</mi><mn>123</mn></msub></mtd><mtd><mo>−</mo><msub><mi>L</mi><mn>3</mn></msub><msub><mi>s</mi><mn>123</mn></msub></mtd></mtr><mtr><mtd><msub><mi>L</mi><mn>1</mn></msub><msub><mi>c</mi><mn>1</mn></msub><mo>+</mo><msub><mi>L</mi><mn>2</mn></msub><msub><mi>c</mi><mn>12</mn></msub><mo>+</mo><msub><mi>L</mi><mn>3</mn></msub><msub><mi>c</mi><mn>123</mn></msub></mtd><mtd><msub><mi>L</mi><mn>2</mn></msub><msub><mi>c</mi><mn>12</mn></msub><mo>+</mo><msub><mi>L</mi><mn>3</mn></msub><msub><mi>c</mi><mn>123</mn></msub></mtd><mtd><msub><mi>L</mi><mn>3</mn></msub><msub><mi>c</mi><mn>123</mn></msub></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>)</mo></mrow></math></div>
+        <p class="note">Colonne <span class="m">j</span> : vitesse de l'outil quand seule l'articulation <span class="m">j</span> tourne ; la troisième ligne dit que chaque rotation fait tourner l'outil d'autant.</p>
+      </div>
+      <div class="card"><h3>Singularités</h3>
+        <div class="mx"><math display="block"><mo>det</mo><mi>J</mi><mo>=</mo><msub><mi>L</mi><mn>1</mn></msub><msub><mi>L</mi><mn>2</mn></msub><mo>sin</mo><msub><mi>θ</mi><mn>2</mn></msub></math></div>
+        <p>En retranchant la colonne 3 aux deux autres, <span class="m">L</span><sub>3</sub> disparaît : le déterminant est celui du bras RR formé par les deux premiers segments. Singularité pour <span class="m">θ</span><sub>2</sub> = 0 ou ±180°, quel que soit <span class="m">θ</span><sub>3</sub>. Les couples se lisent comme des moments : <span class="m">τ</span><sub>j</sub> = (<span class="m">p</span> − <span class="m">o</span><sub>j−1</sub>) × <span class="m">F</span> + <span class="m">M</span>.</p>
+      </div>
+    </div>
+    <div class="lab ex" id="lab-3r"></div>
+    <div class="card ex"><h3>Exemple corrigé : θ = (30° ; 45° ; −30°)</h3>
+      <div class="tbl"><table>
+        <tr><th>Calcul</th><th>Données</th><th>Résultat</th></tr>
+        <tr><td>Position de l'outil</td><td>—</td><td class="n">x = 494,8 mm, y = 560,5 mm, φ = 45°</td></tr>
+        <tr><td>Jacobien</td><td>—</td><td class="n">J = [−0,561 −0,361 −0,071 ; 0,495 0,148 0,071 ; 1 1 1] , det J = 0,0849 m²</td></tr>
+        <tr><td>Vitesse <span class="m">Ẋ</span> = <span class="m">J q̇</span></td><td class="n">q̇ = (0,5 ; −0,2 ; 0,1) rad/s</td><td class="n">ẋ = −0,215 m/s, ẏ = 0,225 m/s, φ̇ = 0,40 rad/s</td></tr>
+        <tr><td>Cinématique inverse</td><td class="n">Ẋ = (0,1 m/s ; 0 ; 0)</td><td class="n">q̇ = (0,092 ; −0,500 ; 0,408) rad/s</td></tr>
+        <tr><td>Couples <span class="m">τ</span> = <span class="m">J</span><sup>T</sup>(<span class="m">F</span>, <span class="m">M</span>)</td><td class="n">F = (0 ; −20) N, M = 0</td><td class="n">τ = (−9,90 ; −2,97 ; −1,41) N·m</td></tr>
+      </table></div>
+      <p class="note">Chaque τ<sub>j</sub> vaut −20 N multiplié par la distance horizontale de l'axe <span class="m">j</span> à l'outil : 0,495 m, 0,148 m et 0,071 m. Une translation pure selon x avec φ constant demande que la troisième articulation compense la rotation des deux premières (θ̇₁ + θ̇₂ + θ̇₃ = 0).</p>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const R = Math.PI / 180;
+const fr = (v, n = 3) => (Math.abs(v) < 0.5 * 10 ** -n ? 0 : v).toFixed(n).replace(".", ",").replace("-", "−");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function makeLab(host, cfg) {
+  const n = cfg.L.length, id = cfg.id;
+  const sliders = cfg.q0.map((q, i) => `<div class="row"><label for="${id}-q${i}">θ<sub>${i + 1}</sub></label><input id="${id}-q${i}" type="range" min="-180" max="180" step="1" value="${q}"><output id="${id}-o${i}">${q}°</output></div>`).join("");
+  const nums = (pre, vals, units, labs) => vals.map((v, i) => `<label><i>${labs[i]}</i><input id="${id}-${pre}${i}" type="number" step="0.05" value="${v}" inputmode="decimal"></label>`).join("") + `<span class="note" style="margin:0">${units}</span>`;
+  const qdl = cfg.L.map((_, i) => `θ̇${"₁₂₃"[i]}`), xdl = n === 2 ? ["ẋ", "ẏ"] : ["ẋ", "ẏ", "φ̇"], fl = n === 2 ? ["Fx", "Fy"] : ["Fx", "Fy", "M"];
+  host.innerHTML = `
+    <div class="fig"><canvas id="${id}-c" aria-label="Bras ${cfg.name} vu de dessus avec ellipse des vitesses"></canvas><span class="badge" id="${id}-b"></span>
+      <div class="leg"><span class="cv">— Ẋ = J q̇ et ellipse des vitesses</span><span class="cf">— effort F exercé par l'outil</span></div></div>
+    <div class="side">
+      <div class="panel"><h3>Configuration <span>glisser les curseurs</span></h3>${sliders}
+        <div class="ins"><button type="button" id="${id}-ex">Exemple du cours</button><button type="button" id="${id}-sg">Bras tendu (θ₂ = 0)</button></div></div>
+      <div class="panel"><h3>Jacobien <span id="${id}-det"></span></h3><div class="res" id="${id}-J"></div></div>
+      <div class="panel"><h3>Vitesse de l'outil <span>Ẋ = J q̇</span></h3><div class="ins">${nums("qd", cfg.qd0, "rad/s", qdl)}</div><div class="res" id="${id}-v"></div></div>
+      <div class="panel"><h3>Cinématique inverse <span>q̇ = J⁻¹ Ẋ</span></h3><div class="ins">${nums("xd", cfg.xd0, n === 2 ? "m/s" : "m/s, rad/s", xdl)}</div><div class="res" id="${id}-i"></div></div>
+      <div class="panel"><h3>Couples dans les liaisons <span>τ = Jᵀ F</span></h3><div class="ins">${nums("f", cfg.f0, n === 2 ? "N" : "N, N·m", fl)}</div><div class="tau" id="${id}-t"></div></div>
+    </div>`;
+  const q = cfg.q0.slice();
+  const cv = $(`${id}-c`), ctx = cv.getContext("2d");
+  const val = (pre, k) => { const x = parseFloat(String($(`${id}-${pre}${k}`).value).replace(",", ".")); return isFinite(x) ? x : 0; };
+
+  function model() {
+    const L = cfg.L, a = []; let s = 0;
+    q.forEach(t => { s += t * R; a.push(s); });
+    const pts = [[0, 0]];
+    for (let i = 0; i < n; i++) pts.push([pts[i][0] + L[i] * Math.cos(a[i]), pts[i][1] + L[i] * Math.sin(a[i])]);
+    const p = pts[n];
+    // colonne j : z × (p − o_{j-1}) = (−(py − oy), px − ox) ; ligne φ : 1
+    const J = [[], []]; if (n === 3) J.push([]);
+    for (let j = 0; j < n; j++) { J[0].push(-(p[1] - pts[j][1])); J[1].push(p[0] - pts[j][0]); if (n === 3) J[2].push(1); }
+    return { pts, p, J, phi: a[n - 1] };
+  }
+  const det = J => J.length === 2 ? J[0][0] * J[1][1] - J[0][1] * J[1][0]
+    : J[0][0] * (J[1][1] * J[2][2] - J[1][2] * J[2][1]) - J[0][1] * (J[1][0] * J[2][2] - J[1][2] * J[2][0]) + J[0][2] * (J[1][0] * J[2][1] - J[1][1] * J[2][0]);
+  const mul = (J, v) => J.map(r => r.reduce((s, x, k) => s + x * v[k], 0));
+  const mulT = (J, v) => J[0].map((_, j) => J.reduce((s, r, i) => s + r[j] * v[i], 0));
+  function solve(J, b) { // Cramer
+    const D = det(J); if (Math.abs(D) < 1e-9) return null;
+    return J[0].map((_, j) => det(J.map((r, i) => r.map((x, k) => (k === j ? b[i] : x)))) / D);
+  }
+
+  function draw(M, xd, F) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const reach = cfg.L.reduce((s, x) => s + x, 0), sc = Math.min(W, H) / (2 * reach * 1.18), ox = W / 2, oy = H / 2;
+    const P = ([x, y]) => [ox + x * sc, oy - y * sc];
+    ctx.clearRect(0, 0, W, H);
+    // grille 0,1 m
+    ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+    for (let g = -1.2; g <= 1.21; g += 0.1) { const [gx] = P([g, 0]), [, gy] = P([0, g]); ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+    // domaine atteignable (position du poignet ignorée)
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = css("--muted"); ctx.globalAlpha = .5;
+    ctx.beginPath(); ctx.arc(ox, oy, reach * sc, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    // repère de base
+    const arrowTo = (a, b, col, w) => { const [x0, y0] = a, [x1, y1] = b, an = Math.atan2(y1 - y0, x1 - x0), h = 9 + w;
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - h * 0.8 * Math.cos(an), y1 - h * 0.8 * Math.sin(an)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - h * Math.cos(an - 0.4), y1 - h * Math.sin(an - 0.4)); ctx.lineTo(x1 - h * Math.cos(an + 0.4), y1 - h * Math.sin(an + 0.4)); ctx.closePath(); ctx.fill(); };
+    const o0 = P([0, 0]);
+    arrowTo(o0, P([0.16, 0]), css("--x"), 2.5); arrowTo(o0, P([0, 0.16]), css("--y"), 2.5);
+    ctx.font = "italic 15px 'STIX Two Text', serif"; ctx.fillStyle = css("--x"); ctx.fillText("x₀", ...P([0.17, -0.04]));
+    ctx.fillStyle = css("--y"); ctx.fillText("y₀", ...P([-0.06, 0.17]));
+    // bras
+    ctx.lineCap = "round"; ctx.strokeStyle = css("--arm"); ctx.lineWidth = 9;
+    ctx.beginPath(); M.pts.forEach((p, i) => { const [x, y] = P(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+    M.pts.slice(0, n).forEach(p => { const [x, y] = P(p); ctx.beginPath(); ctx.arc(x, y, 7, 0, 2 * Math.PI); ctx.fillStyle = css("--plate"); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = css("--arm"); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 2 * Math.PI); ctx.fillStyle = css("--z"); ctx.fill(); });
+    const [px, py] = P(M.p); ctx.fillStyle = css("--arm"); ctx.fillRect(px - 5, py - 5, 10, 10);
+    // ellipse des vitesses : image du cercle ‖q̇‖ = 1 par la partie position de J
+    const Jp = [M.J[0], M.J[1]], k = 0.45, pts = [];
+    if (n === 2) for (let a = 0; a <= 2 * Math.PI + 0.01; a += Math.PI / 60) pts.push(mul(Jp, [Math.cos(a), Math.sin(a)]));
+    else { // ‖q̇‖ = 1 en 3D : contour de l'image = ellipse de JpJpᵀ
+      const A = [[0, 0], [0, 0]]; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) A[i][j] = Jp[i].reduce((s, x, m) => s + x * Jp[j][m], 0);
+      const tr = A[0][0] + A[1][1], dt = A[0][0] * A[1][1] - A[0][1] ** 2, d = Math.sqrt(Math.max(0, tr * tr / 4 - dt));
+      const l1 = tr / 2 + d, l2 = Math.max(0, tr / 2 - d), th = 0.5 * Math.atan2(2 * A[0][1], A[0][0] - A[1][1]);
+      for (let a = 0; a <= 2 * Math.PI + 0.01; a += Math.PI / 60) { const u = Math.sqrt(l1) * Math.cos(a), v = Math.sqrt(l2) * Math.sin(a); pts.push([u * Math.cos(th) - v * Math.sin(th), u * Math.sin(th) + v * Math.cos(th)]); } }
+    ctx.beginPath(); pts.forEach(([u, v], i) => { const X = px + u * k * sc, Y = py - v * k * sc; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+    ctx.closePath(); ctx.globalAlpha = .16; ctx.fillStyle = css("--vel"); ctx.fill(); ctx.globalAlpha = 1; ctx.lineWidth = 1.6; ctx.strokeStyle = css("--vel"); ctx.stroke();
+    // vitesse et effort
+    if (Math.hypot(xd[0], xd[1]) > 1e-6) arrowTo([px, py], [px + xd[0] * k * sc, py - xd[1] * k * sc], css("--vel"), 2.6);
+    const fs = 0.012; if (Math.hypot(F[0], F[1]) > 1e-6) arrowTo([px, py], [px + F[0] * fs * sc, py - F[1] * fs * sc], css("--frc"), 2.6);
+    ctx.font = "12.5px 'IBM Plex Sans', sans-serif"; ctx.fillStyle = css("--muted"); ctx.fillText("grille : 0,1 m · ellipse et Ẋ : 0,45 m par m/s", 12, H - 12);
+  }
+
+  function update() {
+    q.forEach((v, i) => { $(`${id}-o${i}`).textContent = String(v).replace("-", "−") + "°"; });
+    const M = model(), J = M.J, D = det(J), w = Math.abs(D);
+    const sing = Math.abs(Math.sin(q[1] * R)) < 0.035;
+    const b = $(`${id}-b`); b.textContent = sing ? "Configuration singulière : det J ≈ 0" : `w = |det J| = ${fr(w, 3)} m²`; b.classList.toggle("bad", sing);
+    $(`${id}-det`).textContent = `det J = ${fr(D, 4)} m²`;
+    $(`${id}-J`).innerHTML = `<span class="jm" style="grid-template-columns:repeat(${n},auto)">${J.flat().map(x => `<span>${fr(x)}</span>`).join("")}</span>` +
+      `<div style="margin-top:6px">x = ${fr(M.p[0] * 1000, 1)} mm, y = ${fr(M.p[1] * 1000, 1)} mm${n === 3 ? `, φ = ${fr(M.phi / R, 1)}°` : ""}</div>`;
+    const qd = cfg.L.map((_, i) => val("qd", i)), Xd = mul(J, qd);
+    $(`${id}-v`).innerHTML = `<b>Ẋ</b> = (${Xd.map((x, i) => fr(x) + (i < 2 ? " m/s" : " rad/s")).join(" ; ")}), ‖v‖ = ${fr(Math.hypot(Xd[0], Xd[1]))} m/s`;
+    const xd = (n === 2 ? [0, 1] : [0, 1, 2]).map(i => val("xd", i)), sol = solve(J, xd);
+    $(`${id}-i`).innerHTML = sol && !sing ? `<b>q̇</b> = (${sol.map(x => fr(x)).join(" ; ")}) rad/s, max |θ̇| = ${fr(Math.max(...sol.map(Math.abs)))} rad/s`
+      : `<span class="bad"><b>J n'est pas inversible.</b> La vitesse demandée n'est pas réalisable dans la direction perdue ; les vitesses articulaires tendent vers l'infini.</span>`;
+    const F = (n === 2 ? [0, 1] : [0, 1, 2]).map(i => val("f", i)), tau = mulT(J, F), tm = Math.max(1, ...tau.map(Math.abs));
+    $(`${id}-t`).innerHTML = tau.map((t, i) => `<div><span class="m">τ${"₁₂₃"[i]}</span><span class="bar"><i style="${t >= 0 ? `left:50%;width:${50 * t / tm}%` : `right:50%;width:${-50 * t / tm}%`}"></i></span><span>${fr(t, 2)} N·m</span></div>`).join("") +
+      `<p class="note">τ<sub>j</sub> = moment de F autour de l'axe j${n === 3 ? ", plus M" : ""}. Pour tenir une charge F<sub>ext</sub>, saisir F = −F<sub>ext</sub>.</p>`;
+    draw(M, Xd, F);
+  }
+  q.forEach((_, i) => $(`${id}-q${i}`).addEventListener("input", e => { q[i] = +e.target.value; update(); }));
+  host.querySelectorAll("input[type=number]").forEach(el => el.addEventListener("input", update));
+  const setQ = arr => { arr.forEach((v, i) => { q[i] = v; $(`${id}-q${i}`).value = v; }); update(); };
+  $(`${id}-ex`).addEventListener("click", () => setQ(cfg.q0));
+  $(`${id}-sg`).addEventListener("click", () => setQ(q.map((v, i) => (i === 1 ? 0 : v))));
+  new ResizeObserver(update).observe(cv);
+  return update;
+}
+
+const labs = [
+  makeLab($("lab-rr"), { id: "rr", name: "RR", L: [0.5, 0.4], q0: [30, 60], qd0: [0.5, -0.2], xd0: [0, 0.1], f0: [0, -20] }),
+  makeLab($("lab-3r"), { id: "r3", name: "3R", L: [0.4, 0.3, 0.1], q0: [30, 45, -30], qd0: [0.5, -0.2, 0.1], xd0: [0.1, 0, 0], f0: [0, -20, 0] })
+];
+const redraw = () => labs.forEach(f => f());
+if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+if (document.fonts) document.fonts.ready.then(redraw);
+redraw();
+}
+</script>
+</div>
+</main>
+<footer><div class="wrap">
+  <p>© 2023 Fischer · Mémo pour l'ingénieur généraliste</p>
+  <p class="muted">Contenu migré depuis Wix vers GitHub Pages.</p>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
