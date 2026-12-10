@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM de révision robotique · Mémo ingénieur</title>
+<meta name="description" content="Questionnaire à choix multiples sur la modélisation de Denavit-Hartenberg, le jacobien et les éléments de sécurité des robots industriels.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.quiz-side .box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 6px 20px rgba(20,40,70,.06)}
+.quiz-side .box+.box{margin-top:14px}
+.quiz-side .big{font-size:2.2rem;font-weight:700;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.quiz-side .sub{color:var(--muted);font-size:.9rem;margin:.3em 0 .8em}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.quiz-side .themes{list-style:none;padding:0;margin:0;font-size:.92rem;border-left:0}
+.themes li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.themes li:first-child{border-top:0}
+.themes b{font-variant-numeric:tabular-nums}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.filt button,.qbtn{font:600 .9rem/1 var(--font);padding:9px 12px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--muted);cursor:pointer}
+.filt button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.qbtn.main{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;margin-top:6px}
+.quiz-side .tools{display:grid;gap:6px}
+.q{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:0 0 16px;background:#fff}
+.q .tag{display:inline-block;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:2px 8px}
+.q .tag.sec{color:#8a5a00;background:#fdf1d2}
+.q .tag.jac{color:#5b2d91;background:#efe6fa}
+.q h3{margin:.5em 0 .6em !important;font-size:1.08rem !important;color:var(--ink) !important;line-height:1.4}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;font:inherit;font-size:.98rem;line-height:1.45;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:#fff;border:1px solid var(--line)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:#23905a;background:#e6f4ec}
+.opt.ok .k{background:#23905a;border-color:#23905a;color:#fff}
+.opt.ko{border-color:#d4231b;background:#fbe9e8}
+.opt.ko .k{background:#d4231b;border-color:#d4231b;color:#fff}
+.expl{display:none;margin-top:12px;padding:10px 14px;border-left:4px solid #23905a;background:#f4faf6;border-radius:0 8px 8px 0;font-size:.95rem}
+.expl.bad{border-color:#d4231b;background:#fdf4f3}
+.q.done .expl{display:block}
+.expl a{white-space:nowrap}
+.end{display:none;text-align:center;padding:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--accent-soft)}
+.end.on{display:block}
+.end p{margin:.3em 0}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:900px){.quiz-side .box{padding:14px}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">M</span>Mémo ingénieur</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html" class="active">Robotique</a></nav>
+</div></div>
+<main>
+<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg')"></div>
+  <div class="page-head-text"><p class="kicker"><a href="robotique.html">Robotique industrielle</a> · révision</p>
+  <h1>QCM de révision</h1><p class="lead">Denavit-Hartenberg, jacobien et éléments de sécurité : une seule bonne réponse par question, correction immédiate.</p>
+  <nav class="subnav" aria-label="Robotique"><a href="robotique.html">Mémo robotique</a><a href="denavit-hartenberg.html">Denavit-Hartenberg</a><a href="jacobien.html">Jacobien</a><a href="securite.html">Sécurité 3D</a><a href="qcm.html" class="active">QCM</a></nav></div>
+</header>
+<div class="layout">
+  <aside class="toc quiz-side"><nav>
+    <div class="box">
+      <p class="toc-title">Score</p>
+      <div class="big" id="score">0 / 0</div>
+      <p class="sub" id="prog">0 question traitée sur 0</p>
+      <div class="bar"><i id="bar"></i></div>
+      <ul class="themes" id="themes"></ul>
+    </div>
+    <div class="box">
+      <p class="toc-title">Thème</p>
+      <div class="filt" id="filt">
+        <button data-f="all" aria-pressed="true">Tous</button>
+        <button data-f="dh" aria-pressed="false">DH</button>
+        <button data-f="jac" aria-pressed="false">Jacobien</button>
+        <button data-f="sec" aria-pressed="false">Sécurité</button>
+      </div>
+      <div class="tools"><button class="qbtn main" id="again">Nouvelle tentative (questions mélangées)</button></div>
+    </div>
+  </nav></aside>
+  <article class="prose">
+    <h2 id="qcm">Questions</h2>
+    <p>Trente questions, dix par partie. Cliquez sur une réponse : la correction et l'explication s'affichent aussitôt, avec un lien vers la partie du cours concernée. Le score se met à jour dans la colonne de gauche.</p>
+    <div id="list"></div>
+    <div class="end" id="end"><p><strong id="endT"></strong></p><p id="endM"></p><p><button class="qbtn main" style="width:auto" id="again2">Recommencer</button></p></div>
+  </article>
+</div>
+</main>
+<footer><div class="wrap">
+  <p>© 2023 Fischer · Mémo pour l'ingénieur généraliste</p>
+  <p class="muted">Contenu migré depuis Wix vers GitHub Pages.</p>
+</div></footer>
+<div id="lightbox" hidden><img alt=""><button aria-label="Fermer">×</button></div>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+/* t : thème, q : question, o : options (la première est la bonne), e : explication, l : lien vers le cours */
+const DH='denavit-hartenberg.html',JA='jacobien.html',SE='securite.html';
+const Q=[
+{t:'dh',q:"Quelle est la taille d'une matrice homogène décrivant un repère dans l'espace ?",o:["4 × 4","3 × 3","3 × 4","6 × 6"],e:"Elle regroupe la rotation R (3 × 3), la position p (3 × 1) et une dernière ligne (0 0 0 1).",l:DH+'#homogenes'},
+{t:'dh',q:"Dans la matrice homogène ⁱTⱼ, que représentent les colonnes de la matrice de rotation R ?",o:["Les vecteurs xⱼ, yⱼ, zⱼ exprimés dans le repère Rᵢ","Les vecteurs xᵢ, yᵢ, zᵢ exprimés dans le repère Rⱼ","Les angles d'Euler du repère Rⱼ","Les coordonnées de l'origine Oⱼ"],e:"R donne l'orientation : ses colonnes sont les vecteurs unitaires du repère j exprimés dans le repère i ; p donne la position de Oⱼ.",l:DH+'#homogenes'},
+{t:'dh',q:"Un mouvement est exprimé dans le repère mobile, comme dans la méthode DH. Comment met-on à jour la matrice T ?",o:["On multiplie à droite : T ← T · M","On multiplie à gauche : T ← M · T","On additionne : T ← T + M","On inverse : T ← M⁻¹ · T"],e:"Mouvement dans le repère mobile : produit à droite. Mouvement dans le repère fixe : produit à gauche.",l:DH+'#homogenes'},
+{t:'dh',q:"Dans quel ordre s'enchaînent les quatre transformations de Denavit-Hartenberg pour passer de Rᵢ₋₁ à Rᵢ ?",o:["Rot(z, θᵢ) · Trans(z, dᵢ) · Trans(x, aᵢ) · Rot(x, αᵢ)","Trans(x, aᵢ) · Rot(x, αᵢ) · Rot(z, θᵢ) · Trans(z, dᵢ)","Rot(x, αᵢ) · Rot(z, θᵢ) · Trans(x, aᵢ) · Trans(z, dᵢ)","Trans(z, dᵢ) · Trans(x, aᵢ) · Rot(z, θᵢ) · Rot(x, αᵢ)"],e:"Deux mouvements le long et autour de zᵢ₋₁ (θ, d), puis deux le long et autour du nouvel axe xᵢ (a, α).",l:DH+'#dh'},
+{t:'dh',q:"Par quoi l'axe xᵢ est-il porté ?",o:["La perpendiculaire commune aux axes zᵢ₋₁ et zᵢ","L'axe de la liaison i","La bissectrice de zᵢ₋₁ et zᵢ","La verticale du lieu"],e:"xᵢ est porté par la perpendiculaire commune, orienté de zᵢ₋₁ vers zᵢ ; yᵢ = zᵢ × xᵢ complète le trièdre direct.",l:DH+'#dh'},
+{t:'dh',q:"Que mesure le paramètre θᵢ ?",o:["L'angle de xᵢ₋₁ à xᵢ autour de zᵢ₋₁","L'angle de zᵢ₋₁ à zᵢ autour de xᵢ","La distance le long de zᵢ₋₁","La longueur de la perpendiculaire commune"],e:"θᵢ : rotation autour de zᵢ₋₁. L'angle de zᵢ₋₁ à zᵢ autour de xᵢ, c'est αᵢ.",l:DH+'#dh'},
+{t:'dh',q:"Que mesure le paramètre aᵢ ?",o:["La longueur de la perpendiculaire commune, le long de xᵢ","La distance le long de zᵢ₋₁ entre Oᵢ₋₁ et le pied de la perpendiculaire commune","L'angle entre les axes des liaisons","La longueur totale du segment i"],e:"aᵢ est la longueur de la perpendiculaire commune. La distance le long de zᵢ₋₁ est dᵢ.",l:DH+'#dh'},
+{t:'dh',q:"Pour une liaison prismatique, quel paramètre DH est la variable articulaire ?",o:["dᵢ","θᵢ","aᵢ","αᵢ"],e:"Liaison rotoïde : θᵢ variable. Liaison prismatique : dᵢ variable.",l:DH+'#dh'},
+{t:'dh',q:"Deux axes de liaison successifs sont parallèles. Que vaut αᵢ ?",o:["0","90°","Il est indéterminé","Il est égal à θᵢ"],e:"αᵢ = 0 : axes parallèles. aᵢ = 0 : axes concourants.",l:DH+'#dh'},
+{t:'dh',q:"Quelle est la structure du robot SCARA étudié dans le cours ?",o:["RRPR : deux pivots, une glissière et une rotation du poignet, axes tous parallèles","RRR : trois pivots d'axes orthogonaux","PPP : trois glissières orthogonales","RRRRRR : six pivots"],e:"Le SCARA enchaîne θ₁, θ₂ (rotoïdes verticales), d₃ (prismatique verticale) et θ₄ ; ses quatre axes sont parallèles.",l:DH+'#scara'},
+{t:'jac',q:"Quelle relation le jacobien établit-il ?",o:["Ẋ = J(q) · q̇ : vitesse de l'outil en fonction des vitesses articulaires","X = J · q : position de l'outil en fonction des angles","τ = J · F : couples en fonction de l'effort","q = J · X : angles en fonction de la position"],e:"Le jacobien est la matrice des dérivées partielles du MGD X = f(q) ; il relie les vitesses.",l:JA},
+{t:'jac',q:"Que représente la colonne j du jacobien ?",o:["La vitesse de l'outil quand seule l'articulation j tourne à 1 rad/s","La position de l'articulation j","Le couple dans l'articulation j","La vitesse maximale du moteur j"],e:"Chaque colonne est la contribution d'une articulation à la vitesse de l'outil.",l:JA},
+{t:'jac',q:"Comment calcule-t-on les couples articulaires τ nécessaires pour exercer un effort F avec l'outil, à l'équilibre et sans frottement ?",o:["τ = Jᵀ · F","τ = J · F","τ = J⁻¹ · F","τ = F / J"],e:"Par les puissances virtuelles : τᵀ δq = Fᵀ δX avec δX = J δq, d'où τ = Jᵀ F.",l:JA},
+{t:'jac',q:"J n'est pas carrée. Quelle matrice utilise-t-on pour la cinématique inverse ?",o:["La pseudo-inverse J⁺ = Jᵀ(JJᵀ)⁻¹","La transposée Jᵀ seule","L'inverse J⁻¹","Le déterminant de J"],e:"La pseudo-inverse remplace l'inverse quand J n'est pas carrée.",l:JA},
+{t:'jac',q:"Pourquoi utilise-t-on une pseudo-inverse amortie Jᵀ(JJᵀ + λ²I)⁻¹ près d'une singularité ?",o:["Pour éviter des vitesses articulaires infinies","Pour augmenter la vitesse de l'outil","Pour annuler les couples","Pour rendre J symétrique"],e:"Près d'une singularité J⁻¹ explose ; le terme λ²I limite les vitesses demandées aux moteurs.",l:JA},
+{t:'jac',q:"Pour le robot plan RR, dans quelles configurations est-il singulier ?",o:["θ₂ = 0 ou ±180° (bras tendu ou replié)","θ₂ = ±90°","θ₁ = 0","Jamais"],e:"Les colonnes de J deviennent colinéaires : la direction radiale est perdue.",l:JA+'#rr'},
+{t:'jac',q:"Pour le robot plan RR, où la manipulabilité est-elle maximale ?",o:["θ₂ = ±90°","θ₂ = 0","θ₂ = ±180°","θ₁ = θ₂"],e:"Le cours donne w = 0,20 m² pour θ₂ = ±90° avec L₁ = 0,50 m et L₂ = 0,40 m.",l:JA+'#rr'},
+{t:'jac',q:"Que devient l'ellipse des vitesses (image du cercle ‖q̇‖ = 1) en singularité ?",o:["Elle s'aplatit en segment","Elle devient un cercle","Elle grossit indéfiniment","Elle ne change pas"],e:"L'outil ne peut plus bouger dans une direction : l'ellipse perd une dimension.",l:JA},
+{t:'jac',q:"En singularité, que demande un effort exercé dans la direction perdue ?",o:["Aucun couple : la direction devient « raide »","Des couples infinis","Exactement le même couple qu'ailleurs","Un couple sur le seul moteur 1"],e:"La direction perdue en vitesse devient raide en effort : la structure reprend l'effort seule.",l:JA},
+{t:'jac',q:"Robot plan 3R : de quoi dépend la singularité ?",o:["De θ₂ seulement (θ₂ = 0 ou ±180°), quel que soit θ₃","De θ₃ seulement","De θ₁ seulement","De la somme θ₁ + θ₂ + θ₃"],e:"En retranchant la colonne 3 aux autres, L₃ disparaît : le déterminant est celui du bras RR des deux premiers segments.",l:JA+'#r3'},
+{t:'sec',q:"Qu'appelle-t-on espace maximal d'un robot ?",o:["Le volume balayé par toutes les pièces mobiles, outil et pièce compris","Le volume que le programme utilise réellement","Le volume limité par les butées","La surface au sol de la cellule"],e:"La fiche constructeur le donne pour le poignet ; l'intégrateur y ajoute l'outil et la pièce.",l:SE+'#enveloppe'},
+{t:'sec',q:"Qu'est-ce qui définit l'espace restreint ?",o:["Des dispositifs infranchissables : butées mécaniques ou limitation d'axe de sécurité","Les limites logicielles ordinaires du programme","La portée maximale du robot","L'espace collaboratif"],e:"C'est l'espace restreint qui sert à dimensionner les protecteurs.",l:SE+'#butees'},
+{t:'sec',q:"Une limite logicielle ordinaire (non sécuritaire) réduit-elle l'espace restreint ?",o:["Non, seul l'espace opérationnel est réduit","Oui, toujours","Oui, si elle est inférieure à 90°","Oui, en mode manuel seulement"],e:"Une défaillance logicielle peut la dépasser : seules les butées mécaniques ou une fonction de sécurité au bon niveau de performance limitent l'espace restreint.",l:SE+'#butees'},
+{t:'sec',q:"Quelle méthode de collaboration ne convient pas à un robot industriel de près de 300 kg ?",o:["La limitation de puissance et de force (contact admis)","La surveillance de vitesse et de séparation","L'arrêt de sécurité surveillé","Le guidage manuel"],e:"Un robot lourd et rapide ne peut pas être rendu sûr au contact ; on évite le contact par la séparation ou l'arrêt.",l:SE+'#collaboratif'},
+{t:'sec',q:"La distance de séparation minimale entre l'opérateur et le robot tient compte…",o:["du déplacement de l'humain pendant la réaction et l'arrêt, de la distance d'arrêt du robot et de marges","de la seule distance d'arrêt du robot","de la portée maximale du robot uniquement","de la vitesse de l'opérateur uniquement"],e:"S = vH·(TR + TS) + vR·TR + distance d'arrêt + marges d'intrusion et d'incertitude.",l:SE+'#collaboratif'},
+{t:'sec',q:"Que se passe-t-il lors d'un arrêt de catégorie 0 ?",o:["L'énergie des moteurs est coupée immédiatement, les freins arrêtent le bras","Le robot freine sur sa trajectoire puis coupe l'énergie","Le robot freine et garde la puissance","Le robot termine son cycle puis s'arrête"],e:"Catégorie 0 : arrêt plus long, la trajectoire n'est plus suivie.",l:SE+'#arret'},
+{t:'sec',q:"Quelle catégorie d'arrêt est interdite pour un arrêt d'urgence ?",o:["La catégorie 2","La catégorie 0","La catégorie 1","Aucune"],e:"Un arrêt d'urgence est de catégorie 0 ou 1 (IEC 60204-1) ; la catégorie 2 garde la puissance.",l:SE+'#arret'},
+{t:'sec',q:"On déverrouille le bouton d'arrêt d'urgence. Que fait le robot ?",o:["Rien : il faut un réarmement volontaire puis un ordre de départ","Il reprend son mouvement là où il s'était arrêté","Il retourne à sa position initiale","Il passe en mode manuel"],e:"Déverrouiller ne redémarre jamais la machine.",l:SE+'#arret'},
+{t:'sec',q:"Quelle est la vitesse maximale du TCP en mode manuel réduit ?",o:["250 mm/s","100 mm/s","1 000 mm/s","Aucune limite"],e:"Le mode manuel réduit sert à l'apprentissage dans la cellule, TCP plafonné à 250 mm/s.",l:SE+'#modes'},
+{t:'sec',q:"Dispositif de validation à 3 positions : dans quelle position le mouvement est-il autorisé ?",o:["Position intermédiaire (2)","Relâché (1)","Serré à fond (3)","Dans toutes les positions"],e:"Relâché ou serré à fond (réflexe de panique) : arrêt. Revenir de 3 à 2 ne relance pas le mouvement.",l:SE+'#modes'}
+];
+const names={dh:'Denavit-Hartenberg',jac:'Jacobien',sec:'Sécurité'},cls={dh:'',jac:'jac',sec:'sec'};
+const $=s=>document.querySelector(s),list=$('#list');
+let order=[],state={},filter='all';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function build(mix){
+  state={};
+  order=Q.map((q,i)=>({i,perm:shuffle(q.o.map((_,k)=>k))}));
+  if(mix)order=shuffle(order);
+  list.innerHTML=order.map((it,n)=>{const q=Q[it.i];return '<div class="q" data-i="'+it.i+'" data-t="'+q.t+'"><span class="tag '+cls[q.t]+'">'+names[q.t]+'</span><h3>'+(n+1)+'. '+esc(q.q)+'</h3><div class="opts">'+
+    it.perm.map((k,m)=>'<button class="opt" data-k="'+k+'"><span class="k">'+'ABCD'[m]+'</span><span>'+esc(q.o[k])+'</span></button>').join('')+
+    '</div><div class="expl"></div></div>';}).join('');
+  applyFilter();update();
+}
+list.addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;const box=b.closest('.q'),i=+box.dataset.i;if(i in state)return;
+  const good=+b.dataset.k===0;state[i]=good;
+  for(const o of box.querySelectorAll('.opt')){o.disabled=true;if(+o.dataset.k===0)o.classList.add('ok');}
+  if(!good)b.classList.add('ko');
+  const ex=box.querySelector('.expl');ex.className='expl'+(good?'':' bad');
+  ex.innerHTML='<strong>'+(good?'Bonne réponse.':'Réponse attendue : '+esc(Q[i].o[0])+'.')+'</strong> '+esc(Q[i].e)+' <a href="'+Q[i].l+'">Revoir le cours →</a>';
+  box.classList.add('done');update();
+});
+function visible(i){return filter==='all'||Q[i].t===filter;}
+function applyFilter(){let n=0;for(const el of list.children){const on=visible(+el.dataset.i);el.style.display=on?'':'none';if(on){n++;el.querySelector('h3').firstChild.textContent=n+'. '+Q[+el.dataset.i].q;}}}
+function update(){
+  const ids=Q.map((_,i)=>i).filter(visible),done=ids.filter(i=>i in state),ok=done.filter(i=>state[i]);
+  $('#score').textContent=ok.length+' / '+done.length;
+  $('#prog').textContent=done.length+' question'+(done.length>1?'s':'')+' traitée'+(done.length>1?'s':'')+' sur '+ids.length;
+  $('#bar').style.width=(ids.length?done.length/ids.length*100:0)+'%';
+  $('#themes').innerHTML=['dh','jac','sec'].map(t=>{const a=Q.map((_,i)=>i).filter(i=>Q[i].t===t),d=a.filter(i=>i in state),g=d.filter(i=>state[i]);return '<li><span>'+names[t]+'</span><b>'+g.length+' / '+d.length+' <span class="muted">('+a.length+')</span></b></li>';}).join('');
+  const end=$('#end');
+  if(ids.length&&done.length===ids.length){const p=Math.round(ok.length/ids.length*100);end.classList.add('on');$('#endT').textContent='Terminé : '+ok.length+' / '+ids.length+' ('+p+' %)';
+    $('#endM').textContent=p>=80?'Très bon niveau. Relancez une tentative pour vérifier que ce n\'est pas de la chance.':p>=50?'Base acquise. Reprenez les questions manquées avec les liens « Revoir le cours ».':'Notions à reprendre : suivez les liens « Revoir le cours » puis refaites le questionnaire.';}
+  else end.classList.remove('on');
+}
+$('#filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;for(const o of $('#filt').children)o.setAttribute('aria-pressed',o===b);applyFilter();update();});
+$('#again').addEventListener('click',()=>{build(true);window.scrollTo({top:$('#qcm').offsetTop-80,behavior:'smooth'});});
+$('#again2').addEventListener('click',()=>$('#again').click());
+build(false);
+})();
+</script>
+</body>
+</html>
