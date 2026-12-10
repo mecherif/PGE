@@ -59,6 +59,14 @@
 .mod .mf.on{display:grid}
 .mod .btn.au{background:var(--red);border-color:var(--red);color:#fff;border-radius:50%;width:96px;height:96px;padding:0;font:700 15px/1.05 var(--font);box-shadow:0 0 0 7px var(--yel)}
 .mod .btn.au[aria-pressed=true]{transform:translateY(3px);box-shadow:0 0 0 7px var(--yel),inset 0 6px 12px #0006}
+.mod .btn.rst,.mod .btn.go{border-radius:50%;width:96px;height:96px;padding:0;flex:none;color:#fff;font:700 15px/1.05 var(--font);box-shadow:0 0 0 7px #c3c7cc}
+.mod .btn.rst{background:#1f5fa8;border-color:#1f5fa8}
+.mod .btn.go{background:#23905a;border-color:#23905a}
+.mod .btn.rst:active,.mod .btn.go:active{transform:translateY(3px);box-shadow:0 0 0 7px #c3c7cc,inset 0 6px 12px #0006}
+.mod .btn.need{animation:need 1s ease-in-out infinite}
+@keyframes need{50%{box-shadow:0 0 0 7px #f2b705}}
+.mod .btns3{display:flex;flex-wrap:nowrap;justify-content:space-around;align-items:center;gap:12px;margin:18px 0 10px}
+.mod .btns3 .btn.au{flex:none}
 .mod .formula{font:500 13.5px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:8px;padding:10px;margin-top:10px;overflow-x:auto;white-space:pre}
 .mod .dual{position:relative;height:40px}
 .mod .dual .trk{position:absolute;left:11px;right:11px;top:50%;height:6px;margin-top:-3px;background:#3a3d42;border-radius:3px}
@@ -92,6 +100,19 @@
 .mod .dual .trk i{background:var(--accent)}
 .mod .dual input::-webkit-slider-thumb{border-color:var(--accent)}
 .mod .dual input::-moz-range-thumb{border-color:var(--accent)}
+/* --- Curseur combiné : limites logicielles + consigne + position réelle --- */
+.mod .dual{height:48px}
+.mod .dual input.jog{z-index:3}
+.mod .dual input.jog::-webkit-slider-thumb{width:14px;height:30px;border-radius:4px;background:var(--ink);border:2px solid #fff;box-shadow:0 1px 4px #0008}
+.mod .dual input.jog::-moz-range-thumb{width:10px;height:26px;border-radius:4px;background:var(--ink);border:2px solid #fff;box-shadow:0 1px 4px #0008}
+.mod .dual .trk b{position:absolute;top:11px;width:0;height:0;margin-left:-7px;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:10px solid var(--org)}
+.mod .ctl .sub{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted);margin-top:-4px}
+.mod .ctl .sub output{color:var(--ink);font-weight:600}
+.mod .dkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0 2px!important}
+.mod .dkey i{display:inline-block;vertical-align:-3px;margin-right:5px}
+.mod .dkey .k1{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.mod .dkey .k2{width:8px;height:16px;border-radius:2px;background:var(--ink)}
+.mod .dkey .k3{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid var(--org);vertical-align:-1px}
 .mod .pan,.mod .fig{border-radius:var(--radius)}
 .mod .pan{box-shadow:0 6px 20px rgba(20,40,70,.06)}
 .mod .seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
@@ -110,7 +131,7 @@
 <header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg')"></div>
   <div class="page-head-text"><p class="kicker"><a href="robotique.html">Robotique industrielle</a> · module interactif</p>
   <h1>Sécurité d'un robot industriel 6 axes</h1><p class="lead">Maquette 3D : enveloppe de travail, butées articulaires, zone collaborative, arrêts d'urgence et sélecteur de mode.</p>
-  <nav class="subnav" aria-label="Robotique"><a href="robotique.html">Mémo robotique</a><a href="denavit-hartenberg.html">Denavit-Hartenberg</a><a href="jacobien.html">Jacobien</a><a href="securite.html" class="active">Sécurité 3D</a></nav></div>
+  <nav class="subnav" aria-label="Robotique"><a href="robotique.html">Mémo robotique</a><a href="denavit-hartenberg.html">Denavit-Hartenberg</a><a href="jacobien.html">Jacobien</a><a href="securite.html" class="active">Sécurité 3D</a><a href="qcm.html">QCM</a></nav></div>
 </header>
 <div class="mod">
 
@@ -169,11 +190,12 @@
     <div class="mc" data-m="butees">
      <h2>Butées articulaires</h2>
      <p>Profil 2D dans le plan du bras : en gris l'espace maximal du TCP (outil de 200 mm), en bleu l'espace opérationnel laissé par les limites logicielles des axes 2, 3 et 5. Au sol, les secteurs de l'axe 1.</p>
-     <h3 style="margin-top:12px">Limites logicielles</h3>
-     <div class="ctl"><label for="bSl">Axe 1 <output id="d1o"></output></label><div class="dual"><div class="trk"><i></i></div><input type="range" id="bSl" min="-180" max="180" value="-115" aria-label="Axe 1 limite mini"><input type="range" id="bSh" min="-180" max="180" value="115" aria-label="Axe 1 limite maxi"></div></div>
-     <div class="ctl"><label for="b2l">Axe 2 <output id="d2o"></output></label><div class="dual"><div class="trk"><i></i></div><input type="range" id="b2l" min="-95" max="155" value="-40" aria-label="Axe 2 limite mini"><input type="range" id="b2h" min="-95" max="155" value="100" aria-label="Axe 2 limite maxi"></div></div>
-     <div class="ctl"><label for="b3l">Axe 3 <output id="d3o"></output></label><div class="dual"><div class="trk"><i></i></div><input type="range" id="b3l" min="-180" max="75" value="-150" aria-label="Axe 3 limite mini"><input type="range" id="b3h" min="-180" max="75" value="50" aria-label="Axe 3 limite maxi"></div></div>
-     <div class="ctl"><label for="b5l">Axe 5 <output id="d5o"></output></label><div class="dual"><div class="trk"><i></i></div><input type="range" id="b5l" min="-120" max="120" value="-90" aria-label="Axe 5 limite mini"><input type="range" id="b5h" min="-120" max="120" value="90" aria-label="Axe 5 limite maxi"></div></div>
+     <h3 style="margin-top:12px">Limites logicielles et position des axes</h3>
+     <p class="dkey"><span><i class="k1"></i>limites logicielles</span><span><i class="k2"></i>consigne</span><span><i class="k3"></i>position réelle</span></p>
+     <div class="ctl"><label for="j1">Axe 1 — rotation de la base <output id="p1o"></output></label><div class="dual" data-ax="1"><div class="trk"><i></i><b></b></div><input type="range" id="bSl" min="-180" max="180" value="-115" aria-label="Axe 1 limite mini"><input type="range" id="bSh" min="-180" max="180" value="115" aria-label="Axe 1 limite maxi"></div><div class="sub"><span>Limites logicielles</span><output id="d1o"></output></div></div>
+     <div class="ctl"><label for="j2">Axe 2 — bras <output id="p2o"></output></label><div class="dual" data-ax="2"><div class="trk"><i></i><b></b></div><input type="range" id="b2l" min="-95" max="155" value="-40" aria-label="Axe 2 limite mini"><input type="range" id="b2h" min="-95" max="155" value="100" aria-label="Axe 2 limite maxi"></div><div class="sub"><span>Limites logicielles</span><output id="d2o"></output></div></div>
+     <div class="ctl"><label for="j3">Axe 3 — avant-bras <output id="p3o"></output></label><div class="dual" data-ax="3"><div class="trk"><i></i><b></b></div><input type="range" id="b3l" min="-180" max="75" value="-150" aria-label="Axe 3 limite mini"><input type="range" id="b3h" min="-180" max="75" value="50" aria-label="Axe 3 limite maxi"></div><div class="sub"><span>Limites logicielles</span><output id="d3o"></output></div></div>
+     <div class="ctl"><label for="j5">Axe 5 — flexion du poignet <output id="p5o"></output></label><div class="dual" data-ax="5"><div class="trk"><i></i><b></b></div><input type="range" id="b5l" min="-120" max="120" value="-90" aria-label="Axe 5 limite mini"><input type="range" id="b5h" min="-120" max="120" value="90" aria-label="Axe 5 limite maxi"></div><div class="sub"><span>Limites logicielles</span><output id="d5o"></output></div></div>
      <h3 style="margin-top:12px">Butées mécaniques axe 1</h3>
      <label class="chk"><input type="checkbox" id="bMech">Butées mécaniques additionnelles</label>
      <div class="ctl"><label for="bM">Position des butées (±) <output id="bMo"></output></label><input type="range" id="bM" min="30" max="180" step="5" value="130"></div>
@@ -187,9 +209,10 @@
      <div class="seg" id="aCat"><button data-v="0" aria-pressed="true">Catégorie 0</button><button data-v="1" aria-pressed="false">Catégorie 1</button><button data-v="2" aria-pressed="false">Catégorie 2</button></div>
      <div class="ctl"><label for="aV">Vitesse TCP <output id="aVo"></output></label><input type="range" id="aV" min="250" max="2500" step="50" value="1500"></div>
      <div class="ctl"><label for="aL">Charge <output id="aLo"></output></label><input type="range" id="aL" min="0" max="20" value="12"></div>
-     <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:14px 0 4px 8px">
+     <div class="btns3">
       <button class="btn au" id="aBtn" aria-pressed="false">ARRÊT<br>D'URGENCE</button>
-      <button class="btn" id="aRst">Réarmer puis départ cycle</button>
+      <button class="btn rst" id="aRst">RÉARMER</button>
+      <button class="btn go" id="aGo">DÉPART<br>CYCLE</button>
      </div>
      <canvas id="ch"></canvas>
      <div class="state" id="aSt"></div>
@@ -1510,18 +1533,22 @@ document.querySelector('.vbar').addEventListener('click',e=>{const b=e.target.cl
 const AX=[1,2,3,5],sl={},so={};
 AX.forEach(k=>{sl[k]=$('#j'+k);so[k]=$('#j'+k+'o');sl[k].addEventListener('input',()=>{if(cur==='collaboratif'||cur==='arret'||cur==='butees'){auto[cur]=false;$('#auto').checked=false;}});});
 const auto={collaboratif:true,arret:true,butees:true};
+const home={},mark={};AX.forEach(k=>{home[k]=sl[k].parentElement;mark[k]=document.querySelector('.dual[data-ax="'+k+'"] .trk b');});
+function placeJog(inB){AX.forEach(k=>{const d=document.querySelector('.dual[data-ax="'+k+'"]');if(inB){if(sl[k].parentElement!==d)d.appendChild(sl[k]);sl[k].classList.add('jog');sl[k].setAttribute('aria-label','Axe '+k+' consigne de position');}else{if(sl[k].parentElement!==home[k])home[k].appendChild(sl[k]);sl[k].classList.remove('jog');sl[k].removeAttribute('aria-label');}home[k].style.display=inB?'none':'';});}
+function posMark(){AX.forEach(k=>{const mn=+sl[k].min,mx=+sl[k].max;mark[k].style.left=((J[k]-mn)/(mx-mn)*100).toFixed(2)+'%';});}
 $('#auto').addEventListener('change',e=>{auto[cur]=e.target.checked;});
 function follow(k,tg,v,dt){const d=tg-J[k],s=v*dt;J[k]+=Math.abs(d)<=s?d:Math.sign(d)*s;}
 function syncSliders(){AX.forEach(k=>{sl[k].value=Math.round(J[k]);});}
-function outAxes(){AX.forEach(k=>{const c=+sl[k].value,a=Math.round(J[k]);so[k].textContent=deg(a)+(Math.abs(c-a)>1?' · consigne '+deg(c):'');});}
+function outAxes(){AX.forEach(k=>{const c=+sl[k].value,a=Math.round(J[k]);so[k].textContent=deg(a)+(Math.abs(c-a)>1?' · consigne '+deg(c):'');const p=$('#p'+k+'o');if(p)p.textContent=so[k].textContent;});}
 const presets={enveloppe:[0,20,-10,40],collaboratif:[0,35,5,40],butees:[30,40,-5,30],arret:[0,35,5,40],modes:[0,30,0,40]},seen={};
 hooks.enter=n=>{
  for(const k of names)G[k].visible=k===n;
+ placeJog(n==='butees');
  const e1=n==='enveloppe',pv=$('#eCut').checked,gv=$('#eGv').checked;profP.visible=e1&&pv;gridOnly.visible=e1&&gv;floorGrid.visible=e1&&$('#eGh').checked;gh.visible=!floorGrid.visible;triad.visible=e1;trail.visible=e1;
  tower.visible=n==='arret'||n==='modes';pins.forEach(p=>p.visible=n==='butees');dog.visible=n==='butees';hitMark.visible=false;
  opPlane.visible=n==='butees';if(n==='butees'){gridOnly.visible=true;floorGrid.visible=false;gh.visible=true;}
  const showAuto=n==='collaboratif'||n==='arret'||n==='butees';$('#autoRow').style.display=showAuto?'flex':'none';if(showAuto)$('#auto').checked=auto[n];
- $('#axHint').textContent={enveloppe:'Les curseurs pilotent directement le robot.',collaboratif:'Cycle automatique : les curseurs suivent le robot. Décochez pour piloter vous-même.',butees:'Cycle automatique : le programme balaie les axes 1, 2, 3 et 5 sur toute leur plage ; le robot reste bloqué à ses limites logicielles. Décochez pour donner les consignes avec les curseurs.',arret:'Cycle automatique : les curseurs suivent le robot.',modes:'AUTO : les curseurs suivent le programme. MANUEL : ce sont vos commandes de déplacement.'}[n];
+ $('#axHint').textContent={enveloppe:'Les curseurs pilotent directement le robot.',collaboratif:'Cycle automatique : les curseurs suivent le robot. Décochez pour piloter vous-même.',butees:'Les curseurs d\'axes sont dans le pupitre ci-dessus : poignées bleues = limites logicielles, poignée noire = consigne, triangle orange = position réelle. En cycle automatique, la consigne balaie toute la plage et le robot reste bloqué aux limites. Décochez pour déplacer la poignée noire vous-même.',arret:'Cycle automatique : les curseurs suivent le robot.',modes:'AUTO : les curseurs suivent le programme. MANUEL : ce sont vos commandes de déplacement.'}[n];
  if(!seen[n]){seen[n]=1;AX.forEach((k,i)=>{sl[k].value=presets[n][i];});if(n!=='modes'&&n!=='arret'&&n!=='collaboratif')AX.forEach((k,i)=>J[k]=presets[n][i]);}
  goView(modeView[n]);
 };
@@ -1615,7 +1642,7 @@ function m3(dt,t){
  const g2=cl_(bP2,L2),g3=cl_(bP3,L3),g5=cl_(bP5,L5);follow(2,g2,60,dt);follow(3,g3,60,dt);follow(5,g5,90,dt);
  const at2=Math.abs(J[2]-g2)<.5&&Math.abs(g2-bP2)>.5,at3=Math.abs(J[3]-g3)<.5&&Math.abs(g3-bP3)>.5,at5=Math.abs(J[5]-g5)<.5&&Math.abs(g5-bP5)>.5;
  if(Math.abs(J[1])>=mech-.01&&Math.abs(prev)<mech-.01)bHit=1.4;
- pose();robot.updateMatrixWorld(true);tcp.getWorldPosition(wv);
+ pose();posMark();robot.updateMatrixWorld(true);tcp.getWorldPosition(wv);
  const cross=wv.x<-1.15&&Math.abs(wv.z)<3;
  if(bHit>0){bHit-=dt;dog.getWorldPosition(hitMark.position);hitMark.visible=true;hitMark.material.opacity=Math.min(.7,bHit);hitMark.scale.setScalar(1+(1.4-bHit));}else if(cross){hitMark.position.copy(wv);hitMark.visible=true;hitMark.material.opacity=.7;hitMark.scale.setScalar(1);}else hitMark.visible=false;
  let st,cl='';
@@ -1634,8 +1661,10 @@ segGroup('aCat',v=>{aCat=+v;});
 const aV=bind('aV',mms),aL=bind('aL',v=>v+' kg');
 function stopModel(cat,v0,load){if(cat===0){const delay=.04,dec=6500*(1-load/45);return{delay,dec,T:delay+v0/dec,cut:0};}const dec=11000*(1-load/50);return{delay:.012,dec,T:.012+v0/dec,cut:cat===1?.012+v0/dec:null};}
 const vAt=(m,v0,t)=>t<m.delay?v0:Math.max(0,v0-m.dec*(t-m.delay)),dStop=(m,v0)=>v0*m.delay+v0*v0/(2*m.dec);
-$('#aBtn').addEventListener('click',()=>{if(!aLatched){aLatched=true;$('#aBtn').setAttribute('aria-pressed','true');if(aPhase==='run'){aPhase='stop';aT=0;aV0=+aV.value;}}else{aLatched=false;$('#aBtn').setAttribute('aria-pressed','false');}});
-$('#aRst').addEventListener('click',()=>{if(!aLatched&&aPhase==='stopped')aPhase='run';});
+let aNote='',aNoteT=0;const note=t=>{aNote=t;aNoteT=3;};
+$('#aBtn').addEventListener('click',()=>{if(!aLatched){aLatched=true;$('#aBtn').setAttribute('aria-pressed','true');if(aPhase==='run'){aPhase='stop';aT=0;aV0=+aV.value;}else if(aPhase==='armed')aPhase='stopped';}else{aLatched=false;$('#aBtn').setAttribute('aria-pressed','false');}aNoteT=0;});
+$('#aRst').addEventListener('click',()=>{if(aLatched)note('Réarmement refusé : le bouton d\'arrêt d\'urgence est encore verrouillé.');else if(aPhase==='stop')note('Réarmement refusé : le robot n\'est pas encore arrêté.');else if(aPhase==='stopped'){aPhase='armed';aNoteT=0;}else note(aPhase==='armed'?'Déjà réarmé : appuyez sur Départ cycle.':'Rien à réarmer : le robot est en marche.');});
+$('#aGo').addEventListener('click',()=>{if(aPhase==='armed'){aPhase='run';aNoteT=0;}else if(aPhase==='run')note('Le cycle est déjà en marche.');else note(aLatched?'Départ refusé : arrêt d\'urgence verrouillé.':aPhase==='stop'?'Départ refusé : arrêt en cours.':'Départ refusé : réarmez d\'abord le circuit de sécurité.');});
 const ch=$('#ch');
 function chart(){
  const r=ch.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;if(ch.width!==Math.round(r.width*d)){ch.width=Math.round(r.width*d);ch.height=Math.round(r.height*d);}
@@ -1657,15 +1686,18 @@ function m4(dt){
  const w=v/1300/R*.5;
  if(auto.arret){J[1]+=aDir*w*dt;if(J[1]>60){J[1]=60;aDir=-1;}if(J[1]<-60){J[1]=-60;aDir=1;}if(aPhase==='run'){follow(2,35,30,dt);follow(3,5,30,dt);follow(5,40,30,dt);}syncSliders();}
  else AX.forEach(k=>follow(k,+sl[k].value,w,dt));
- towerSet(aPhase==='run'?0:(aPhase==='stopped'&&!aLatched?1:2));
+ const blink=Math.floor(performance.now()/400)%2;towerSet(aPhase==='run'?0:aPhase==='armed'?(blink?0:-1):(aPhase==='stopped'&&!aLatched?1:2));
+ $('#aRst').classList.toggle('need',aPhase==='stopped'&&!aLatched);$('#aGo').classList.toggle('need',aPhase==='armed');if(aNoteT>0)aNoteT-=dt;
  const m=chart()||stopModel(cat,+aV.value,load),v0=aPhase==='run'?+aV.value:aV0,info=' Arrêt en '+Math.round(m.T*1000)+' ms sur ≈ '+Math.round(dStop(m,v0))+' mm.';
- const powered=aPhase==='run'||cat===2||(aPhase==='stop'&&cat===1&&v>0);
+ const powered=aPhase==='run'||aPhase==='armed'||cat===2||(aPhase==='stop'&&cat===1&&v>0);
  let st,cl;
  if(aPhase==='run'){st='Production à '+aV.value+' mm/s. Catégorie '+cat+' :'+info;cl='';}
  else if(aPhase==='stop'){st='Arrêt en cours, catégorie '+cat+(cat===0?' : freins, écart de trajectoire possible.':'.')+info;cl='d';}
  else if(aLatched){st='Robot arrêté, bouton verrouillé : déverrouillez-le (cliquez à nouveau).';cl='d';}
- else{st='Bouton déverrouillé, le robot reste à l\'arrêt : réarmement et départ cycle nécessaires.';cl='w';}
+ else if(aPhase==='stopped'){st='Bouton déverrouillé, le robot reste à l\'arrêt : appuyez sur Réarmer.';cl='w';}
+ else{st='Circuit de sécurité réarmé, moteurs sous tension, robot immobile : appuyez sur Départ cycle.';cl='w';}
  st+=' Puissance moteurs : '+(powered?'ON':'OFF')+'.';if(cat===2)st+=' Catégorie 2 non admise pour un arrêt d\'urgence.';
+ if(aNoteT>0){st=aNote+' '+st;cl='d';}
  setState($('#aSt'),st,cl);
 }
 
