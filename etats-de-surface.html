@@ -8,6 +8,13 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/gps.css">
 <style>
+.gps .fo{overflow-x:auto;padding:8px 0}
+.gps .fo math{font-size:1.2em;font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif}
+.gps #fos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.gps #fos>div{background:var(--bg);padding:12px 16px;border-radius:6px}
+.gps #fos small{display:block}
+.gps .leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 30px;margin-top:18px;font-size:15px}
+.gps .leg p{margin:0}
 .gps .pair{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:clamp(18px,2.5vw,36px);margin-top:16px;align-items:start}
 .gps canvas{display:block;width:100%}
 .gps #cP{height:430px;background:var(--field)}
@@ -78,7 +85,12 @@
 <p>Choisissez un critère : sa construction apparaît sur le profil de rugosité.</p>
 <div class="row" id="par"></div>
 <div class="pair"><canvas id="cR" role="img" aria-label="Construction du critère sur le profil de rugosité"></canvas>
-<div><h3 id="pn"></h3><div class="big" id="pv"></div><p id="pt" style="margin-top:8px"></p><p id="pl" class="soft"></p><canvas id="cA" role="img" aria-label="Courbe de portance"></canvas><small id="ca"></small></div></div>
+<div><h3 id="pn"></h3><div class="big" id="pv"></div><div id="pf" class="fo"></div><p id="pt" style="margin-top:8px"></p><p id="pl" class="soft"></p><canvas id="cA" role="img" aria-label="Courbe de portance"></canvas><small id="ca"></small></div></div>
+<h3 style="font-size:22px;margin-top:34px">Formules de calcul</h3>
+<p>Toutes s'appliquent au profil de rugosité z(x), mesuré depuis la ligne moyenne, après filtrage.</p>
+<div id="fos"></div>
+<div class="leg"><p><b>z(x)</b> : hauteur du profil à la position x<br><b>l<sub>e</sub></b> : longueur évaluée<br><b>n<sub>sc</sub></b> : nombre de sections, 5 par défaut</p><p><b>Rp<sub>i</sub>, Rv<sub>i</sub></b> : plus haut pic et plus bas creux (en valeur absolue) de la section i<br><b>Xs<sub>i</sub></b> : largeur du motif i, <b>n</b> : nombre de motifs<br><b>Ml<sub>i</sub>(c)</b> : longueurs de matière coupées à la hauteur c</p><p><b>z<sub>0</sub>, z<sub>100</sub></b> : hauteurs de la droite équivalente à 0 % et à 100 % de portance<br><b>Mr1, Mr2</b> : portances limites du cœur, en %<br><b>A1, A2</b> : aires des pics et des creux, en µm·%</p></div>
+<p style="margin-top:14px"><small>Sur un appareil, le profil est une suite de N points : l'intégrale devient une moyenne. Par exemple, Ra est la moyenne des N valeurs |z|.</small></p>
 </section>
 <section class="band">
 <h2>Même Ra, surfaces différentes</h2>
@@ -147,6 +159,12 @@ Rsk:['Rsk, asymétrie','','Positif : des pics dépassent d\'une base creuse. Né
 Rku:['Rku, aplatissement','','Vaut environ 3 pour une répartition gaussienne. Au-delà, des pics ou creux isolés dominent ; en dessous, les hauteurs sont étalées.','Aussi instable que Rsk. À lire avec lui.'],
 Rmr:['Rmr(c), taux de portance','%','Part du profil située au-dessus d\'une ligne de coupe de profondeur c. Ici, c est à Rz/4 sous le niveau de portance de 5 %.','N\'a de sens que si c et le niveau de départ sont indiqués.'],
 Rk:['Rk, Rpk, Rvk','µm','La courbe de portance est découpée en trois : Rpk, pics usés au rodage ; Rk, cœur porteur ; Rvk, creux qui retiennent l\'huile.','Conçus pour les surfaces à plateau, comme les chemises de cylindre.']};
+/* formules en MathML */
+const mi=(a,b)=>b?`<msub><mi mathvariant="normal">${a}</mi><mi>${b}</mi></msub>`:`<mi mathvariant="normal">${a}</mi>`,mop=a=>`<mo>${a}</mo>`,mn=a=>`<mn>${a}</mn>`,fc=(a,b)=>`<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`,le_='<msub><mi>l</mi><mi mathvariant="normal">e</mi></msub>',ns_='<msub><mi>n</mi><mi mathvariant="normal">sc</mi></msub>',zx_='<mi>z</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo>',pw=(a,n)=>`<msup><mrow>${a}</mrow><mn>${n}</mn></msup>`,itg=a=>`<msubsup><mo>∫</mo><mn>0</mn>${le_}</msubsup><mrow>${a}</mrow><mspace width="0.2em"/><mi mathvariant="normal">d</mi><mi>x</mi>`,som=(n,a)=>`<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow>${n}</munderover><mrow>${a}</mrow>`,mth=a=>`<math display="block" style="text-align:left;margin:0">${a}</math>`,eq=mop('=');
+const zp=n=>`<msup><mi>z</mi><mn>${n}</mn></msup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo>`,FO={Ra:['Ra',mth(mi('Ra')+eq+fc(mn(1),le_)+itg(`<mo stretchy="false">|</mo>${zx_}<mo stretchy="false">|</mo>`))],Rq:['Rq',mth(mi('Rq')+eq+`<msqrt>${fc(mn(1),le_)}${itg(zp(2))}</msqrt>`)],Rz:['Rz',mth(mi('Rz')+eq+fc(mn(1),ns_)+som(ns_,`<mo>(</mo>${mi('Rp','i')}${mop('+')}${mi('Rv','i')}<mo>)</mo>`))],Rt:['Rt',mth(mi('Rt')+eq+`<munder><mo>max</mo>${le_}</munder>${zx_}${mop('−')}<munder><mo>min</mo>${le_}</munder>${zx_}`)],
+Rp:['Rp et Rv',mth(mi('Rp')+eq+fc(mn(1),ns_)+som(ns_,mi('Rp','i')))+'<div style="height:8px"></div>'+mth(mi('Rv')+eq+fc(mn(1),ns_)+som(ns_,mi('Rv','i')))],Rsm:['Rsm',mth(mi('Rsm')+eq+fc(mn(1),'<mi>n</mi>')+som('<mi>n</mi>',mi('Xs','i')))],Rsk:['Rsk',mth(mi('Rsk')+eq+fc(mn(1),pw(mi('Rq'),3))+mop('·')+fc(mn(1),le_)+itg(zp(3)))],Rku:['Rku',mth(mi('Rku')+eq+fc(mn(1),pw(mi('Rq'),4))+mop('·')+fc(mn(1),le_)+itg(zp(4)))],Rmr:['Rmr(c)',mth(mi('Rmr')+'<mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo>'+eq+fc(mn(100),le_)+`<munder><mo>∑</mo><mi>i</mi></munder>${mi('Ml','i')}<mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo>`)],
+Rk:['Rk, Rpk, Rvk',mth(mi('Rk')+eq+'<msub><mi>z</mi><mn>0</mn></msub>'+mop('−')+'<msub><mi>z</mi><mn>100</mn></msub>')+'<div style="height:8px"></div>'+mth(mi('Rpk')+eq+fc(mn(2)+mi('A1'),mi('Mr1'))+'<mspace width="1.2em"/>'+mi('Rvk')+eq+fc(mn(2)+mi('A2'),mn(100)+mop('−')+mi('Mr2')))]},UN={Rsk:'sans unité',Rku:'sans unité',Rmr:'en %'};
+$('fos').innerHTML=Object.entries(FO).map(([k,f])=>`<div><b>${f[0]}</b><small class="soft">${UN[k]||'en µm'}</small><div class="fo">${f[1]}</div></div>`).join('');
 function drawR(){ctx($('cR'));tb='bg';const L=14,W=w-28,R=q.R,m=max(o.top.hi,-o.bot.lo,.05),k=(h-84)/max(o.Rt,.1),y0=36+o.top.hi*k,xx=i=>L+i/NP*W,yy=v=>y0-v*k,a=Array.from(R,(v,i)=>[xx(i),yy(v)]),key=S.k,med=rgb('med'),ink=rgb('ink');
  const area=(f,c)=>{for(let i=0;i<NP-1;i+=1)if(f(R[i]))poly([[xx(i),yy(0)],[xx(i),yy(R[i])],[xx(i+1.4),yy(R[i+1])],[xx(i+1.4),yy(0)]],c)};
  if(key==='Ra'||key==='Rq'){area(()=>1,rgb('zone',.8));const v=o[key];[1,-1].forEach(s=>line([[L,yy(s*v)],[L+W,yy(s*v)]],med,2,[8,5]))}
@@ -211,7 +229,7 @@ let dr=0;{const c=$('c3'),turn=(a,b)=>{V.y=Vt.y=cl(V.y+a,-1.2,.25);V.p=Vt.p=cl(V
 function calc(){q=prof(S.p,S.c,S.ra,S.wa);o=crit(q)}
 function ui(){document.querySelectorAll('.proc').forEach(e=>e.innerHTML=Object.entries(PR).map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===S.p}">${v[0]}</button>`).join(''));$('tip').innerHTML=[2,5,10].map(v=>`<button data-tip="${v}" aria-pressed="${v===S.tip}">${v} µm</button>`).join('');$('cut').innerHTML=[.25,.8,2.5].map(c=>`<button data-c="${c}" aria-pressed="${c===S.c}">${fr(c)} mm</button>`).join('');$('ra').value=S.ra;$('wa').value=S.wa;$('ora').textContent='Ra '+fr(S.ra,1)+' µm (à λc 0,8)';$('owa').textContent=fr(S.wa,1)+' µm';
  $('cutT').innerHTML=`Avec λc = ${fr(S.c)} mm, on lit <b>Ra ${fr(o.Ra)} µm</b>. ${S.c===.25?'Trop court pour des motifs larges : une partie de la rugosité passe dans l\'ondulation.':S.c===2.5?'Trop long ici : une partie de l\'ondulation est comptée comme rugosité.':'C\'est la valeur par défaut pour une limite Ra de plus de 0,1 à 2 µm.'}`;
- $('par').innerHTML=Object.keys(PA).map(k=>`<button data-c1="${k}" aria-pressed="${k===S.k}">${{Rp:'Rp, Rv',Rk:'Rk, Rpk, Rvk',Rmr:'Rmr(c)'}[k]||k}</button>`).join('');const a=PA[S.k];$('pn').textContent=a[0];$('pt').textContent=a[2];$('pl').textContent=a[3];$('pv').textContent=S.k==='Rp'?`${fr(o.Rp)} / ${fr(o.Rv)} µm`:S.k==='Rk'?`${fr(o.Rk)} / ${fr(o.Rpk)} / ${fr(o.Rvk)} µm`:S.k==='Rsm'?(isNaN(o.Rsm)?'non défini':fr(o.Rsm,0)+' µm'):fr(o[S.k],S.k==='Rmr'?0:2)+' '+a[1];sym()}
+ $('par').innerHTML=Object.keys(PA).map(k=>`<button data-c1="${k}" aria-pressed="${k===S.k}">${{Rp:'Rp, Rv',Rk:'Rk, Rpk, Rvk',Rmr:'Rmr(c)'}[k]||k}</button>`).join('');const a=PA[S.k];$('pn').textContent=a[0];$('pf').innerHTML=FO[S.k][1];$('pt').textContent=a[2];$('pl').textContent=a[3];$('pv').textContent=S.k==='Rp'?`${fr(o.Rp)} / ${fr(o.Rv)} µm`:S.k==='Rk'?`${fr(o.Rk)} / ${fr(o.Rpk)} / ${fr(o.Rvk)} µm`:S.k==='Rsm'?(isNaN(o.Rsm)?'non défini':fr(o.Rsm,0)+' µm'):fr(o[S.k],S.k==='Rmr'?0:2)+' '+a[1];sym()}
 function all(){calc();ui();inst();d3=1;drawP();drawR();drawA();drawS();dots()}
 $('same').innerHTML=Object.entries(PR).map(([k,v])=>`<div><h3>${v[0]}</h3><canvas id="s_${k}" role="img" aria-label="Profil de rugosité, ${v[0]}"></canvas><div class="kv" id="k_${k}"></div></div>`).join('');
 $('use').innerHTML=[['Suivi d\'un procédé stable','Ra','Simple et répétable, à condition que le procédé ne change pas.'],['Étanchéité statique','Rz, Rmr(c)','Une rayure traversante fuit même avec un bon Ra.'],['Portée de joint dynamique','Rz, Rsk, Rmr(c)','Trop lisse, le film d\'huile disparaît ; trop de pics, le joint s\'use.'],['Glissement lubrifié','Rk, Rpk, Rvk','Peu de pics, un cœur porteur, des creux pour l\'huile.'],['Tenue en fatigue','Rz, Rt, Rv','Les creux profonds concentrent les contraintes.'],['Adhérence, revêtement, collage','Rz, Rsm','L\'accrochage dépend de la hauteur et de l\'espacement des motifs.'],['Optique, diffusion de la lumière','Rq, Sq','La lumière diffusée est liée à l\'écart quadratique.'],['Aspect et toucher','Rsm, Wa, critères surfaciques','L\'œil voit surtout l\'espacement et l\'ondulation.']].map(a=>`<div><h3>${a[0]}</h3><p><b>${a[1]}</b><br>${a[2]}</p></div>`).join('');
