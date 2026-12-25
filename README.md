@@ -9,9 +9,11 @@ Site statique (HTML/CSS/JS, sans framework) migré depuis
 |---|---|
 | `index.html` | Accueil |
 | `conception.html` | Vocabulaire, dessin technique, cotation, ajustements, roulements, paliers lisses, étanchéité |
+| `defauts-piece.html`, `tolerances-geometriques.html`, `rectitude.html`, `planeite.html`, `ajustements.html`, `etats-de-surface.html` | Modules interactifs de conception |
 | `fabrication.html` | Fraisage, tournage, perçage, alésage, taraudage |
 | `robotique.html` | Domaines, architectures, cobotique, effecteurs, sécurité |
 | `assets/style.css` | Mise en page (responsive, impression) |
+| `assets/gps.css` | Mise en page des modules interactifs de conception |
 | `assets/site.js` | Zoom des images, surlignage du sommaire |
 | `outils/rapatrier_images.py` | Copie locale des images Wix |
 

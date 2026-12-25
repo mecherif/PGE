@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tolérances géométriques · Mémo ingénieur</title>
+<meta name="description" content="Cours interactif de conception. Forme, profil, orientation, position et battement : du cadre de tolérance à la zone, en 3D.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/gps.css">
+<style>
+.gps .read{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;margin-top:20px}
+.gps #plan{width:100%;height:auto;display:block}
+.gps #plan .k{cursor:pointer}
+.gps #plan .k rect.h{fill:var(--bg)}
+.gps #plan .k.on rect.h{fill:var(--zone)}
+.gps #plan .k.on text,.gps #plan .k.on .s{fill:#141413;stroke:#141413}
+.gps #plan .k.on text{stroke:none}
+.gps #plan text{font:500 25px system-ui,sans-serif;fill:var(--ink)}
+.gps #why{min-height:9.5em;margin-top:16px}
+.gps fieldset{border:0;padding:0;margin:0 0 14px}
+.gps legend{font-weight:700;padding:0;margin-bottom:6px}
+@media(max-width:820px){.gps .read{grid-template-columns:minmax(0,1fr)}
+.gps #why{min-height:0}}
+.gps #plan .k.on rect.h{fill:var(--zone)}
+.gps .bar button{padding-inline:11px}
+.gps #plan .tx{font-size:20px}
+.gps #steps{display:flex;gap:6px;padding:3px 3px 10px}
+.gps #steps button{flex:none;padding-inline:11px}
+@media(min-width:900px){.gps #steps{flex-wrap:wrap}}
+.gps .stage{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(18px,2.5vw,36px);margin-top:12px}
+.gps .view{background:var(--field);position:relative}
+.gps #c3{display:block;width:100%;height:clamp(320px,44vw,520px);touch-action:pan-y;cursor:grab}
+.gps #c2{display:block;width:100%;height:230px;background:var(--field)}
+.gps .bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+.gps #txt{min-height:11em}
+.gps #out{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;margin:14px 0 0}
+.gps #out b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.gps #ok{display:inline-block;padding:3px 9px;font-weight:700}
+.gps .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 32px;margin-top:18px}
+.gps .ctl label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+.gps .ctl output{font-variant-numeric:tabular-nums}
+.gps input[type=range]{grid-column:1/-1;width:100%;height:36px;accent-color:var(--ink);margin:0;font-size:16px}
+@media(max-width:900px){.gps .stage{grid-template-columns:minmax(0,1fr)}
+.gps #txt{min-height:0}}
+.gps #secw{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:clamp(16px,2vw,30px);align-items:center;margin:4px auto 22px;border:1.5px solid var(--ink);padding:14px}
+.gps #secw[hidden]{display:none}
+.gps #cT{display:block;width:100%;height:340px;background:var(--field)}
+.gps #secw label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+@media(max-width:820px){.gps #secw{grid-template-columns:minmax(0,1fr)}
+.gps #cT{height:300px}}
+.gps #cmp{display:grid;gap:22px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));margin-top:18px}
+.gps .cb{display:grid;grid-template-columns:11.5em 1fr 3.4em;gap:3px 10px;align-items:center;font-variant-numeric:tabular-nums}
+.gps .tr{position:relative;height:18px}
+.gps .tr i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.gps .tr i.no{background:var(--med)}
+.gps .tr u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--zone);outline:1px solid #141413}
+.gps .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px}
+.gps .notes p{margin:0}
+.gps a{color:inherit}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">M</span>Mémo ingénieur</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html" class="active">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html">Robotique</a></nav>
+</div></div>
+<main>
+<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg')"></div>
+  <div class="page-head-text"><p class="kicker"><a href="conception.html">Conception</a> · module interactif</p>
+  <h1>Tolérances géométriques</h1><p class="lead">Forme, profil, orientation, position et battement : du cadre de tolérance à la zone, en 3D.</p>
+  <nav class="subnav" aria-label="Conception"><a href="conception.html">Mémo conception</a><a href="defauts-piece.html">Défauts d'une pièce</a><a href="tolerances-geometriques.html" class="active">Tolérances géométriques</a><a href="ajustements.html">Ajustements</a><a href="etats-de-surface.html">États de surface</a></nav></div>
+</header>
+<div class="gps">
+<section class="band field">
+<nav id="nav" class="symnav" aria-label="Caractéristiques géométriques"></nav>
+<h2 id="ttl" style="font-size:clamp(1.8rem,3.6vw,2.5rem)"></h2>
+<p id="intro" style="margin-top:12px"></p>
+<div class="read">
+<svg id="plan" viewBox="0 0 640 356" role="img" aria-label="Plan de la pièce avec son cadre de tolérance"></svg>
+<div>
+<h2>Lire la spécification</h2>
+<div class="row" id="parts" role="group" aria-label="Parties de l'indication"></div>
+<div id="why" aria-live="polite"></div>
+<div id="vars"></div>
+</div></div>
+</section>
+<section class="band">
+<div id="secw" hidden><canvas id="cT" role="img" aria-label="Vue en section : cercle parfait et points mesurés"></canvas>
+<div><h3>Vue en section</h3><p>Le cercle parfait est la section du cylindre associé à <strong>toute</strong> la surface. Il n'est pas recalculé pour chaque section : c'est ce qui distingue la cylindricité de la circularité.</p>
+<label for="sec">Section affichée<output id="osec"></output><input type="range" id="sec" min="1" max="9" step="1"></label><p id="secv" style="margin:0"></p></div></div>
+<h2>Construire l'élément, puis placer la zone</h2>
+<div class="scroll"><div id="steps"></div></div>
+<div class="stage">
+<div><div class="view"><canvas id="c3" tabindex="0" role="img" aria-label="Vue 3D de la pièce à l'étape choisie. Flèches du clavier pour tourner."></canvas></div>
+<div class="bar"><button id="play">Lire les étapes</button><button id="prev">Précédente</button><button id="next">Suivante</button><button data-v="3d">Vue 3D</button><button data-v="side">De face</button><button data-v="end">De droite</button><button data-v="top">De dessus</button></div></div>
+<div><div id="txt" aria-live="polite"></div><canvas id="c2" role="img" aria-labelledby="cap"></canvas><small id="cap"></small>
+<div id="out"><b id="val"></b><span id="valL"></span><b id="tolv"></b><span>tolérance</span></div><p style="margin-top:8px"><span id="ok"></span></p></div>
+</div>
+<h3 style="margin-top:18px">Modifier la pièce et la mesure</h3>
+<div class="row" id="shapes" role="group" aria-label="Forme du défaut"></div>
+<div class="ctl">
+<label for="A">Amplitude du défaut<output id="oA"></output><input type="range" id="A" min="0" max="0.15" step="0.005"></label>
+<label for="t">Tolérance<output id="ot"></output><input type="range" id="t" min="0.01" max="0.15" step="0.01"></label>
+<label for="ref" id="lref">Défaut de la référence A<output id="oref"></output><input type="range" id="ref" min="0" max="0.06" step="0.005"></label>
+<label for="n"><span id="nl"></span><output id="on"></output><input type="range" id="n" min="3" max="15" step="1"></label>
+<label for="amp">Grossissement des écarts<output id="oamp"></output><input type="range" id="amp" min="1" max="120" step="1"></label>
+</div>
+<p id="under" style="margin-top:14px"></p>
+<small>Pièce fictive. Calcul linéarisé (écarts très petits devant les dimensions).</small>
+</section>
+<section class="band field">
+<h2>Ce que chaque spécification voit</h2>
+<p>Les mêmes défauts, évalués avec des spécifications voisines. Le trait jaune marque la tolérance réglée plus haut ; une barre rouge la dépasse.</p>
+<div id="cmp"></div>
+</section>
+<section class="band">
+<h2>Points de vigilance</h2>
+<div class="notes" id="notes" style="margin-top:16px"></div>
+</section>
+</div>
+</main>
+<footer><div class="wrap">
+  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste</p>
+
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,{cos,sin,abs,max,min,hypot,PI}=Math,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fr=(v,d=3)=>v.toFixed(d).replace('.',','),mm=(v,d=3)=>fr(v,d)+' mm',cl=(v,a=0,b=1)=>max(a,min(b,v)),ez=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
+const lin=(n,a,b)=>[...Array(n)].map((_,i)=>n<2?(a+b)/2:a+(b-a)*i/(n-1)),add=(p,q,k=1)=>[p[0]+k*q[0],p[1]+k*q[1],p[2]+k*q[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const ns=(a,b,c)=>.0009*sin(.11*a+.2*c+1)*cos(.13*b+.17*c);
+const S={id:'cyl',shape:'',v:'',ge:1,part:'arrow',step:0,A:.07,t:.05,ref:.02,n:9,amp:80,sec:3};
+
+/* ===== calculs ===== */
+/* min h tel que |z - F.c| <= h (ou z - F.c <= h si one) : simplexe sur le dual */
+function lp(F,z,one){const n=F[0].length,m=n+1,K=1e3,cols=[],c=[];F.forEach((f,i)=>{cols.push([1,...f]);c.push(z[i]*K);if(!one){cols.push([1,...f.map(v=>-v)]);c.push(-z[i]*K)}});
+ let I=[...Array(m)].map((_,i)=>[...Array(m)].map((_,j)=>+(i===j))),x=[1,...lin(n,1e-7,3e-7)],B=Array(m).fill(-1),cb=Array(m).fill(-1e5),pi;
+ for(let it=0;it<400;it++){pi=I[0].map((_,j)=>cb.reduce((a,b,i)=>a+b*I[i][j],0));let bj=-1,bd=1e-7;for(let j=0;j<cols.length;j++){let d=c[j];const q=cols[j];for(let k=0;k<m;k++)d-=pi[k]*q[k];if(d>bd){bd=d;bj=j}}
+  if(bj<0)break;const w=I.map(r=>r.reduce((a,b,k)=>a+b*cols[bj][k],0));let r=-1,br=1e99;w.forEach((v,i)=>{if(v>1e-10){const q=x[i]/v;if(q<br){br=q;r=i}}});if(r<0)break;
+  const pv=w[r];I[r]=I[r].map(v=>v/pv);x[r]/=pv;for(let i=0;i<m;i++)if(i!==r){const f=w[i];I[i]=I[i].map((v,k)=>v-f*I[r][k]);x[i]-=f*x[r]}B[r]=bj;cb[r]=c[bj]}
+ return{h:max(0,pi[0]/K),d:max(0,2*pi[0]/K),c:pi.slice(1).map(v=>v/K)}}
+/* plan de référence extérieur matière : [GE] moindres carrés contraints, ou [CE] minimax contraint */
+function ext(F,e,ge){if(!ge){const r=lp(F,e);r.c[0]+=r.h;return r.c}
+ const n=F[0].length,H=[...Array(n)].map((_,i)=>[...Array(n)].map((_,j)=>F.reduce((a,f)=>a+f[i]*f[j],0))),inv=v=>{const a=H.map((r,i)=>[...r,v[i]]);for(let c=0;c<n;c++){for(let r=0;r<n;r++)if(r!==c){const f=a[r][c]/a[c][c];for(let k=c;k<=n;k++)a[r][k]-=f*a[c][k]}}return a.map((r,i)=>r[n]/r[i])};
+ let x=inv(H.map((_,i)=>F.reduce((a,f,k)=>a+f[i]*e[k],0)));const Q=F.map(f=>inv(f)),q=F.map((f,i)=>f.reduce((a,v,k)=>a+v*Q[i][k],0)),l=F.map(()=>0);
+ for(let s=0;s<400;s++){let mv=0;for(let i=0;i<F.length;i++){const g=e[i]-F[i].reduce((a,v,k)=>a+v*x[k],0),d=max(-l[i],g/q[i]);if(d){l[i]+=d;x=x.map((v,k)=>v+d*Q[i][k]);mv=max(mv,abs(d*q[i]))}}if(mv<1e-9)break}return x}
+function mec(p){let b={r:1e9};const t=(x,y)=>{const r=max(...p.map(q=>hypot(q[0]-x,q[1]-y)));if(r<b.r)b={r,x,y}};t(p[0][0],p[0][1]);
+ for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){t((p[i][0]+p[j][0])/2,(p[i][1]+p[j][1])/2);for(let k=j+1;k<p.length;k++){const[a,c]=p[i],B=[p[j][0]-a,p[j][1]-c],C=[p[k][0]-a,p[k][1]-c],d=2*(B[0]*C[1]-B[1]*C[0]);if(abs(d)<1e-12)continue;const e=B[0]**2+B[1]**2,f=C[0]**2+C[1]**2;t(a+(C[1]*e-B[1]*f)/d,c+(B[0]*f-C[0]*e)/d)}}return b}
+/* rectitude d'une ligne médiane, zone cylindrique : Lawson */
+function straight(u,p){let w=u.map(()=>1/u.length),bd=1e9;for(let k=0;k<400;k++){const f=q=>{let a=0,b=0,c=0,d=0,e=0;u.forEach((x,i)=>{const k=w[i];a+=k;b+=k*x;c+=k*x*x;d+=k*p[i][q];e+=k*x*p[i][q]});const D=a*c-b*b||1e-30;return[(d*c-e*b)/D,(a*e-b*d)/D]},A=f(0),B=f(1),d=u.map((x,i)=>hypot(p[i][0]-A[0]-A[1]*x,p[i][1]-B[0]-B[1]*x));bd=min(bd,2*max(...d));let q=0;w=w.map((v,i)=>{q+=v*d[i];return v*d[i]});if(q<1e-12)break;w=w.map(v=>v/q)}return bd}
+const rng=a=>{let lo=1e9,hi=-1e9;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v}return{lo,hi,d:hi-lo,m:max(abs(lo),abs(hi))*2}};
+const zero=()=>[0,0,0];
+/* repère A (plan z=zb), puis B (x=xb) et C (y=yc) si donnés */
+function frame(D,{zb,x,y,xb,yc,zz},ge){const P=[],F=[],e=[];for(const v of lin(6,y[0]*.95,y[1]*.95))for(const u of lin(9,x[0]*.95,x[1]*.95)){P.push([u,v,zb]);F.push([1,u/50,v/50]);e.push(-D([u,v,zb])[2])}
+ const c=ext(F,e,ge),a=-c[0],b=-c[1]/50,g=-c[2]/50;let R=p=>[-b*(p[2]-zb),-g*(p[2]-zb),a+b*p[0]+g*p[1]];const RA=R;
+ if(xb!==undefined){const F=[],e=[];for(const v of lin(6,y[0]*.95,y[1]*.95))for(const w of lin(3,zz[0]*.9,zz[1]*.9)){const p=[xb,v,w];P.push(p);F.push([1,v/50]);e.push(-D(p)[0]+R(p)[0])}const q=ext(F,e,0),k=q[1]/50;R=p=>add(RA(p),[-q[0]-k*p[1],k*p[0],0]);
+  if(yc!==undefined){const RB=R,m=[];for(const u of lin(6,x[0]*.95,x[1]*.95))for(const w of lin(3,zz[0]*.9,zz[1]*.9)){const p=[u,yc,w];P.push(p);m.push(-D(p)[1]+RB(p)[1])}const s=max(...m);R=p=>add(RB(p),[0,-s,0])}}
+ return{R,P}}
+const refZ=(x,y)=>S.ref*(.55*cos(.052*x+.9)+.25*sin(.05*x)*cos(.05*y)+.2*cos(.07*y+.4));
+
+/* ===== géométrie nominale ===== */
+const pa=(f,n,nu,nv)=>({f,n,nu,nv}),K1=(a,b,t)=>a+(b-a)*t;
+function box(x0,x1,y0,y1,z0,z1,faces='xXyYzZ',N=10){const o=[],s=(a,b)=>max(1,Math.ceil(abs(b-a)/(110/N)));const nx=s(x0,x1),ny=s(y0,y1),nz=s(z0,z1);
+ for(const c of faces){const u=c===c.toUpperCase(),k=u?1:-1;c.toLowerCase()==='x'?o.push(pa((a,b)=>[u?x1:x0,K1(y0,y1,a),K1(z0,z1,b)],()=>[k,0,0],ny,nz)):c.toLowerCase()==='y'?o.push(pa((a,b)=>[K1(x0,x1,a),u?y1:y0,K1(z0,z1,b)],()=>[0,k,0],nx,nz)):o.push(pa((a,b)=>[K1(x0,x1,a),K1(y0,y1,b),u?z1:z0],()=>[0,0,k],nx,ny))}return o}
+const lat=(x0,x1,r,nu)=>pa((u,v)=>[K1(x0,x1,u),r*cos(v*TAU),r*sin(v*TAU)],(u,v)=>[0,cos(v*TAU),sin(v*TAU)],nu,48),ann=(x,r0,r1,k)=>pa((u,v)=>{const r=K1(r0,r1,u);return[x,r*cos(v*TAU),r*sin(v*TAU)]},()=>[k,0,0],4,48);
+const circP=(x,r,n=48)=>[...Array(n+1)].map((_,i)=>[x,r*cos(i*TAU/n),r*sin(i*TAU/n)]);
+/* face prismatique tolérancée */
+function face(P,N,D,R,n,ny=max(3,Math.round(n*2/3))){const U=lin(n,-.95,.95),V=lin(ny,-.95,.95),pts=[],e=[],F=[],us=[];for(const v of V)for(const u of U){const p=P(u,v);pts.push(p);e.push(dot(add(D(p),R(p),-1),N(u,v)));F.push([1,u,v]);us.push(u)}
+ const lines=[...V.map((_,j)=>pts.slice(j*n,j*n+n)),...U.map((_,i)=>V.map((_,j)=>pts[j*n+i]))],fl=lp(F,e);return{pts,e,us,lines,F,fl,r:rng(e),n,ny,U,V}}
+const slab=(P,N,q,nu=1)=>({k:'slab',P,N,q,nu});
+
+/* ===== pièces ===== */
+function shaftForm(n,np){const RR=20,X=42,D=p=>{const r=hypot(p[1],p[2]),t=Math.atan2(p[2],p[1]),s=p[0]/X,A=S.A,h=S.shape;let e=.0011*cos(5*t+p[0]/18)+.0007*sin(7*t-p[0]/25);
+  if(h==='ov')e+=A/2*cos(2*t+.5);if(h==='tri')e+=A/2*cos(3*t+.4);if(h==='con')e+=A/2*s;if(h==='arc')e+=A*(1/3-s*s)*cos(t-1.1);if(h==='ton')e+=A*(.5-s*s);
+  const k=r/RR;return[0,e*k*cos(t),e*k*sin(t)]};
+ const xs=lin(n,-X*.95,X*.95),th=lin(np+1,0,TAU).slice(0,np),er=(x,t)=>{const d=D([x,RR*cos(t),RR*sin(t)]);return d[1]*cos(t)+d[2]*sin(t)};
+ const E=xs.map(x=>th.map(t=>er(x,t))),cf=E.map(e=>lp(th.map(t=>[1,cos(t),sin(t)]),e)),F=[],z=[],pts=[],ux=[];xs.forEach((x,i)=>th.forEach((t,j)=>{F.push([1,cos(t),sin(t),x/X*cos(t),x/X*sin(t)]);z.push(E[i][j]);pts.push([x,RR*cos(t),RR*sin(t)]);ux.push(x/X)}));
+ const cy=lp(F,z),k=cf.reduce((b,c,i)=>c.d>cf[b].d+1e-9?i:b,0),d2=max(...xs.map(x=>rng(lin(37,0,PI).map(t=>er(x,t)+er(x,t+PI))).d));
+ return{RR,X,D,xs,th,E,cf,cy,k,d2,F,z,pts,ux,er,body:[lat(-X,X,RR,16),ann(X,0,RR,1),ann(-X,0,RR,-1)],R:zero}}
+const holeC=[12,0,0],HR=12;
+function holePlate(n){const X=50,Y=35,Z=15,A=S.A,h=S.shape,ax=z=>{const s=z/Z;return h==='off'?[.4*A,.3*A]:h==='tilt'?[.42*A*s,.27*A*s]:h==='arc'?[A*(.4-s*s)*.84,A*(.4-s*s)*.54]:[0,0]};
+ const D=p=>{const u=p[0]-holeC[0],v=p[1],r=hypot(u,v),t=Math.atan2(v,u),w=1-ez(cl((r-HR)/12)),c=ax(p[2]),e=(h==='ov'?A/2*cos(2*t):0)+ns(p[2]*6,9*t,0),hz=(Z-p[2])/(2*Z),fx=cl((-36-p[0])/14),fy=cl((-22-p[1])/13);
+  return[w*(c[0]+e*cos(t))+fx*S.ref*.6*sin(.05*p[1]+.6),w*(c[1]+e*sin(t))+fy*S.ref*.5*cos(.04*p[0]),hz*refZ(p[0],p[1])*(1-w*.6)]};
+ const rim=(t)=>{const c=cos(t),s=sin(t),k=min(c>0?(X-holeC[0])/c:c<0?(-X-holeC[0])/c:1e9,s?abs(Y/s):1e9);return[holeC[0]+k*c,k*s]};
+ const an=lin(57,0,TAU);for(const[a,b]of[[X-12,Y],[-X-12,Y],[-X-12,-Y],[X-12,-Y]]){const t=(Math.atan2(b,a)+TAU)%TAU;an[Math.round(t/TAU*56)]=t}const top=k=>pa((u,v)=>{const t=an[Math.round(v*56)],q=rim(t);return[K1(holeC[0]+HR*cos(t),q[0],u),K1(HR*sin(t),q[1],u),k*Z]},()=>[0,0,k],5,56);
+ const body=[top(1),top(-1),pa((u,v)=>[holeC[0]+HR*cos(v*TAU),HR*sin(v*TAU),K1(-Z,Z,u)],(u,v)=>[-cos(v*TAU),-sin(v*TAU),0],6,48),...box(-X,X,-Y,Y,-Z,Z,'xXyY',10)];
+ const zs=lin(n,-Z*.92,Z*.92),pts=[],C=[],dv=[];zs.forEach(z=>{let a=0,b=0;for(let j=0;j<24;j++){const t=j*TAU/24,p=[holeC[0]+HR*cos(t),HR*sin(t),z],d=D(p),e=d[0]*cos(t)+d[1]*sin(t);pts.push(p);a+=e*cos(t)/12;b+=e*sin(t)/12}C.push([holeC[0],0,z]);dv.push([a,b,0])});
+ return{X,Y,Z,D,body,zs,pts,C,dv,secs:zs.map(z=>[...Array(41)].map((_,i)=>[holeC[0]+HR*1.7*cos(i*TAU/40),HR*1.7*sin(i*TAU/40),z]))}}
+function shaft(n){const ra=12,rb=24,x0=10,x1=50,A=S.A,h=S.shape,s=x=>(x-30)/20;
+ const eb=(x,t)=>.0011*cos(5*t+x/18)+.0007*sin(7*t-x/25)+(h==='exc'?A/2*cos(t-.6):h==='tilt'?A/2*s(x)*cos(t-.6):h==='ov'?A/2*cos(2*t+.4):h==='con'?A/2*s(x):0),ex=(r,t)=>.001*cos(5*t+r/9)*r/24+(h==='tilt'?-A/40*r*cos(t-.6):h==='ov'?A/2*cos(2*t+.4)*r/rb:h==='con'?A*(.5-r/rb):0),ea=(x,t)=>S.ref*(.35*cos(2*t+1)+.5*cos(t)*(((x+25)/30)**2-.4)+.25*sin(t+.5)*(x+25)/30);
+ const D=p=>{const r=hypot(p[1],p[2]),t=Math.atan2(p[2],p[1]);let e;if(p[0]<x0-1e-6||r<=ra)e=(p[0]>=x1-1e-6?eb(x1,t)*r/rb:ea(p[0],t)*r/ra);else e=p[0]>=x1-1e-6?eb(x1,t)*r/rb:mix(ea(x0,t),eb(p[0],t),cl((r-ra)/(rb-ra)));return[p[0]>=x1-1e-6?ex(r,t):0,e*cos(t),e*sin(t)]};
+ const F=[],e=[],dp=[];for(const x of lin(7,-54,6))for(let j=0;j<24;j++){const t=j*TAU/24;dp.push([x,ra*cos(t),ra*sin(t)]);F.push([cos(t),sin(t),x/50*cos(t),x/50*sin(t)]);e.push(ea(x,t))}
+ const c=lp(F,e,1).c,R=p=>[-(c[2]*p[1]+c[3]*p[2])/50,c[0]+c[2]*p[0]/50,c[1]+c[3]*p[0]/50];
+ const xs=lin(n,x0+2,x1-2),rs=lin(n,4,rb-1),np=36,th=lin(np+1,0,TAU).slice(0,np),rel=(p,N)=>dot(add(D(p),R(p),-1),N);
+ const rad=xs.map(x=>th.map(t=>rel([x,rb*cos(t),rb*sin(t)],[0,cos(t),sin(t)]))),axi=rs.map(r=>th.map(t=>rel([x1,r*cos(t),r*sin(t)],[1,0,0])));
+ const raw=xs.map(x=>{let a=0,b=0;th.forEach(t=>{const d=eb(x,t);a+=2*d*cos(t)/np;b+=2*d*sin(t)/np});return[0,a,b]}),C=xs.map(x=>[x,0,0]),cr=raw.map((d,i)=>{const q=R(C[i]);return[d[1]-q[1],d[2]-q[2]]});
+ const w=a=>a.reduce((b,q,i)=>rng(q).d>rng(a[b]).d+1e-9?i:b,0);
+ return{ra,rb,x0,x1,D,R,dp,xs,rs,th,rad,axi,raw,C,cr,kr:w(rad),ka:w(axi),v:{coa:2*max(...cr.map(q=>hypot(...q))),bcr:max(...rad.map(q=>rng(q).d)),btr:rng(rad.flat()).d,bca:max(...axi.map(q=>rng(q).d)),bta:rng(axi.flat()).d,cir:max(...xs.map(x=>lp(th.map(t=>[1,cos(t),sin(t)]),th.map(t=>eb(x,t))).d))},
+  body:[lat(-60,x0,ra,14),lat(x0,x1,rb,10),ann(-60,0,ra,-1),ann(x0,ra,rb,-1),ann(x1,0,rb,1)],dat:[{a:[-68,0,0],b:[60,0,0],t:'Axe de référence A'}]}}
+const datA=(x,y,z,k=1.12)=>({q:[[x[0]*k,y[0]*k,z],[x[1]*k,y[0]*k,z],[x[1]*k,y[1]*k,z],[x[0]*k,y[1]*k,z]],t:'Plan de référence A'});
+
+/* ===== textes communs ===== */
+const nom=t=>['Modèle nominal',`Le plan décrit ${t}. Rien de réel ne correspond à cette géométrie.`,{body:1}],real=['Pièce réelle','<b>Partition</b> : on isole les surfaces réelles utiles. Leurs écarts sont grossis à l\'écran ; ramenez le grossissement à 1 et ils disparaissent.',{body:1,real:1}],extr=['Extraction','On palpe un nombre fini de points sur l\'élément tolérancé. Tout ce qui se passe entre eux est perdu.',{body:.55,real:1,pts:1}];
+const refP=()=>['Référence A',`<b>Association</b> d'un plan idéal à la surface de référence réelle, à l'extérieur de la matière. Critère par défaut : ${S.ge?'moindres carrés contraints [GE], depuis l\'ISO 5459:2024':'minimax contraint [CE], selon l\'ISO 5459:2011'}. Ce plan, et non la surface réelle, est la référence.`,{body:.16,real:1,dpts:1,dat:1}],refX=['Référence A','<b>Association</b> du plus petit cylindre circonscrit à la portée réelle de A. La référence est son axe, pas celui de la machine ni la ligne médiane de A.',{body:.16,real:1,dpts:1,dat:1}];
+const minT='La plus petite zone de ce type contenant l\'élément donne la valeur du défaut.';
+const vGE={k:'ge',l:'Association de A (ISO 5459)',o:[[1,'Édition 2024 [GE]'],[0,'Édition 2011 [CE]']]};
+const wVal=t=>()=>['Valeur : '+mm(S.t,2),t],wRef0=n=>()=>['Aucune référence',`La zone de tolérance n'est contrainte ni en position ni en orientation. ${n} ne contraint que la forme.`];
+const wAinc='Le cadre renvoie au plan A, construit sur la surface réelle désignée par le triangle.';
+
+/* ===== dessins ===== */
+const G={rect:'M3 12h18',plan:'M2 18h14l6-12H8z',cir:'M12 3a9 9 0 1 0 .01 0z',cyl:'M12 7a5 5 0 1 0 .01 0zM3 20L9 4M15 20L21 4',pl:'M3 17a9 9 0 0 1 18 0',ps:'M3 17a9 9 0 0 1 18 0z',par:'M5 20L12 4M12 20L19 4',per:'M12 4v16M3 20h18',inc:'M21 19H3L19 6',loc:'M12 6a6 6 0 1 0 .01 0zM12 2v20M2 12h20',coa:'M12 3a9 9 0 1 0 .01 0zM12 7.5a4.5 4.5 0 1 0 .01 0z',sym:'M7 6h10M3 12h18M7 18h10',bc:'M6 20L17 5M17 5l-6 3M17 5l-1 7',bt:'M4 19L11 6M11 6l-5 3M11 6l0 6M13 19L20 6M20 6l-5 3M20 6l0 6M4 19h9'};
+const I='stroke="var(--ink)" fill="none"',tx=(x,y,t,a='middle',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${t}</text>`,ln=(d,w=1.5,x='')=>`<path d="${d}" ${I} stroke-width="${w}" ${x}/>`,part=d=>`<path d="${d}" fill="var(--bg)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>`,ax=d=>ln(d,1.5,'stroke-dasharray="34 7 6 7"');
+const head=(x,y,a,k)=>`<path d="M0 0l-7-20h14z" transform="translate(${x} ${y}) rotate(${a})" ${k?'class="tip"':''} fill="var(--ink)"/>`;
+function fram(x,y,cells,lead,hx,hy,ha=0){let s=`<g class="k" data-k="arrow"><path class="lead" d="${lead}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>${head(hx,hy,ha,1)}<path d="${lead}" fill="none" stroke="transparent" stroke-width="30"/></g>`,q=x;
+ for(const[k,t]of cells){const w=k==='sym'?54:k==='val'?t.length*13+22:40;s+=`<g class="k" data-k="${k}"><rect class="h" x="${q}" y="${y}" width="${w}" height="50" stroke="var(--ink)" stroke-width="2.5"/>${k==='sym'?`<path class="s" d="${G[t]}" transform="translate(${q+9} ${y+7}) scale(1.5)" fill="none" stroke="var(--ink)" stroke-width="1.8" style="fill:none"/>`:tx(q+w/2,y+34,t)}</g>`;q+=w}return s}
+const dat=(x,y,l,d=1)=>`<path d="M${x-10} ${y+16*d}h20l-10 ${-16*d}z" fill="var(--ink)"/>${ln(`M${x} ${y+16*d}v${22*d}`,2)}<rect x="${x-17}" y="${d>0?y+38:y-72}" width="34" height="34" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>${tx(x,d>0?y+64:y-46,l)}`;
+const dimV=(x,a,b,t,s=1)=>ln(`M${x} ${a}V${b}`)+head(x,a,180)+head(x,b,0)+tx(x+12*s,(a+b)/2+8,t,s>0?'start':'end','tx'),dimH=(y,a,b,t)=>ln(`M${a} ${y}H${b}`)+head(a,y,90)+head(b,y,-90)+t;
+const ted=(x,y,t)=>`<rect x="${x-24}" y="${y-22}" width="48" height="30" fill="var(--field)" stroke="var(--ink)" stroke-width="1.8"/>${tx(x,y,t,'middle','tx')}`;
+const tv=()=>fr(S.t,2),D0='⌀';
+
+/* ===== caractéristiques ===== */
+const shF={ov:['Ovale','2 lobes'],tri:['Trilobée','3 lobes'],con:['Conique','rayon variable'],arc:['Cintrée','axe courbe'],ton:['Tonneau','milieu renflé']};
+const shO={tilt:['Inclinée','plane mais mal orientée'],arc:['Cintrée','forme seule'],tw:['Vrillée','coins opposés relevés'],off:['Décalée','bonne orientation']};
+const shX={exc:['Excentrée','axes parallèles'],tilt:['Inclinée','axes sécants'],ov:['Ovale','forme seule'],con:['Conique','rayon variable, face creuse']};
+const eTop=(u,v)=>{const A=S.A;return{tilt:A/1.9*u,arc:A*(.4-u*u),tw:A/1.8*u*v,off:A/2}[S.shape]||0};
+const fread=(f,nm)=>[['Planéité',f.fl.d],[nm,f.r.d],['Position (cotes encadrées)',f.r.m]];
+const lineIn=(xs,e,o)=>({k:'line',xs,e,...o});
+function axisMod(M,id){const q=M.dv.map((d,i)=>{const r=M.R(M.C[i]);return[d[0]-r[0],d[1]-r[1]]}),c=mec(q),dia=id==='loc'&&S.v==='pl',v={loc:2*max(...q.map(a=>hypot(...a))),lx:2*max(...q.map(a=>abs(a[0]))),per:2*c.r,rec:straight(M.zs,q)};
+ const fix=id==='loc';M.val=fix?(dia?v.lx:v.loc):v.per;M.read=[['Localisation, avec ⌀',v.loc],['Localisation, sans ⌀',v.lx],['Perpendicularité / A',v.per],['Rectitude de l\'axe',v.rec]];
+ const o=fix?[0,0]:[c.x,c.y];M.zone=dia?{...slab((a,b)=>[holeC[0],b*HR*1.5,a*M.Z],()=>[1,0,0],()=>0),fix:1}:{k:'tube',a:[holeC[0],0,-M.Z],b:[holeC[0],0,M.Z],o:[o[0],o[1],0],fix};
+ M.inset={k:dia?'bar':'bull',q,o,fix,cap:fix?'Centres vus dans l\'axe A. Croix : position théorique':'Centres vus perpendiculairement à A. Croix : axe nominal'};M.cen={C:M.C,dv:M.dv,t:'Ligne médiane extraite'};return M}
+const axSteps=(f)=>[['Sections','<b>Construction</b> de sections perpendiculaires à l\'axe du cylindre associé au trou. Dans chacune, un cercle des moindres carrés donne un centre.',{body:.14,real:1,pts:.7,secs:1,cen:1}],['Ligne médiane','<b>Collection</b> des centres : c\'est la ligne médiane extraite, l\'élément tolérancé.',{body:.14,real:1,cen:1,line:1}]];
+
+const MODS={
+cir:{nom:'Circularité',g:'Forme',s:'cir',ts:'défaut de circularité',v:'La circularité',intro:'Elle s\'évalue <strong>section par section</strong>. Chaque section a sa propre zone, sans lien avec les autres.',sh:shF,n0:24,nr:[4,36],nl:'Points par section',
+ draw:()=>part('M90 140h400v110H90z')+ax('M60 195h460')+fram(230,40,[['sym','cir'],['val',tv()]],'M230 65h-70v74',160,139),
+ why:{sym:()=>['Symbole : circularité','Une tolérance de forme qui s\'applique à la ligne circonférentielle extraite de chaque section droite.'],val:wVal('Différence de rayons entre deux cercles concentriques. C\'est un écart radial, pas un écart de diamètre : pas de ⌀.'),arrow:()=>['Flèche sur la surface','Hors du prolongement de la cote, elle désigne la surface. Pour un cylindre, les sections sont perpendiculaires à son axe. Pour un cône ou une autre surface de révolution, la direction est à préciser.'],ref:wRef0('La circularité')},
+ build(n){const M=shaftForm(7,n),c=M.cf[M.k],x=M.xs[M.k];M.val=c.d;M.read=[['Circularité',c.d],['Cylindricité',M.cy.d],['Écart de ⌀ en 2 points',M.d2]];M.lines=M.xs.map(x=>circP(x,M.RR));M.main=circP(x,M.RR);M.mainT='Section la plus défavorable';M.secs=M.xs.map(x=>circP(x,M.RR*1.3));
+  M.zone={k:'ring',x,r:M.RR,c:c.c.slice(1),lo:c.c[0]-c.d/2,hi:c.c[0]+c.d/2};const e=M.E[M.k].map((v,j)=>v-c.c[1]*cos(M.th[j])-c.c[2]*sin(M.th[j]));M.inset={k:'polar',th:M.th,e,lo:M.zone.lo,hi:M.zone.hi,cap:'Section la plus défavorable, écarts grossis'};return M},
+ steps:()=>[nom('un cylindre parfait'),real,extr,['Sections','<b>Construction</b> de plans perpendiculaires à l\'axe du cylindre associé à la surface.',{body:.16,real:1,pts:.8,secs:1}],['Lignes extraites','Chaque section donne une ligne circonférentielle extraite. L\'élément tolérancé est chacune de ces lignes, prise séparément.',{body:.14,real:1,mesh:1}],['Zone de tolérance',`Deux cercles concentriques dont les rayons diffèrent de ${mm(S.t,2)}. Leur centre et leur rayon sont libres dans chaque section.`,{body:.08,real:1,mesh:.25,main:1,zone:1}],['Valeur du défaut',`Les deux cercles concentriques les plus proches contenant la ligne donnent le défaut (critère <b>minimax</b>, par défaut). La section la plus défavorable compte.`,{body:.08,real:1,mesh:.2,main:1,zone:.5,min:1}]],
+ notes:[['Le piège des 2 points','Une forme à nombre impair de lobes garde un diamètre presque constant au micromètre. Choisissez « Trilobée » et comparez les barres.'],['Points par section','Trop peu de points masquent les lobes : à 4 points, un défaut trilobé se confond avec une simple excentration.'],['Filtrage','La circularité dépend du filtre et du nombre d\'ondulations par tour retenus. À déclarer avec la mesure.']]},
+cyl:{nom:'Cylindricité',g:'Forme',s:'cyl',ts:'défaut de cylindricité',intro:'Elle s\'applique à la <strong>surface entière</strong> : circularité, rectitude des génératrices et parallélisme entre elles sont contrôlés ensemble.',sh:shF,n0:9,nr:[3,15],nl:'Sections mesurées',top:1,
+ draw:()=>part('M90 140h400v110H90z')+ax('M60 195h460')+fram(230,40,[['sym','cyl'],['val',tv()]],'M230 65h-70v74',160,139),
+ why:{sym:()=>['Symbole : cylindricité','Une tolérance de forme qui s\'applique à la surface cylindrique extraite dans son ensemble.'],val:wVal('Différence de rayons entre deux cylindres coaxiaux. C\'est un écart radial : pas de ⌀.'),arrow:()=>['Flèche sur la surface','Hors du prolongement de la cote, elle désigne la surface. La cylindricité ne s\'applique jamais à un axe.'],ref:wRef0('La cylindricité')},
+ build(n){const M=shaftForm(n,24),c=M.cy;M.val=c.d;M.read=[['Cylindricité',c.d],['Circularité',M.cf[M.k].d],['Écart de ⌀ en 2 points',M.d2]];M.lines=[...M.xs.map(x=>circP(x,M.RR)),...lin(13,0,TAU).slice(0,12).map(t=>M.xs.map(x=>[x,M.RR*cos(t),M.RR*sin(t)]))];M.rel=(x,t)=>M.er(x,t)-c.c[0]-(c.c[1]+c.c[3]*x/M.X)*cos(t)-(c.c[2]+c.c[4]*x/M.X)*sin(t);
+  M.zone={k:'coax',X:M.X,r:M.RR,c:c.c,lo:c.c[0]-c.d/2,hi:c.c[0]+c.d/2};M.inset=lineIn(M.ux,M.z.map((v,i)=>v-M.F[i].slice(1).reduce((a,f,k)=>a+f*c.c[k+1],0)-c.c[0]),{lo:-c.d/2,hi:c.d/2,cap:'Écart radial de tous les points le long de l\'axe'});return M},
+ steps:()=>[nom('un cylindre parfait'),real,extr,['Surface extraite','L\'ensemble des points forme la surface cylindrique extraite. C\'est directement l\'élément tolérancé.',{body:.12,real:1,pts:.8,mesh:1}],['Cylindre associé','<b>Association</b> d\'un cylindre idéal à tous les points à la fois, par défaut selon le critère minimax. Sa coupe est le cercle parfait du cadre du haut.',{body:.1,real:1,pts:.8,fit:1}],['Zone de tolérance',`Deux cylindres coaxiaux dont les rayons diffèrent de ${mm(S.t,2)}. Leur axe commun et leur rayon sont libres.`,{body:.06,real:1,mesh:.7,zone:1}],['Valeur du défaut','Les deux cylindres coaxiaux les plus proches contenant toute la surface donnent le défaut (critère <b>minimax</b>, par défaut).',{body:.06,real:1,mesh:.7,zone:.4,min:1}]],
+ notes:[['Cylindricité et circularité','Une pièce conique ou cintrée peut avoir des sections parfaites et une mauvaise cylindricité. L\'inverse est impossible.'],['Stratégie de palpage','Sections, génératrices ou hélice ne révèlent pas les mêmes défauts. La stratégie est à déclarer avec la mesure.'],['Taille','Le rayon des cylindres de la zone est libre : la cylindricité ne limite pas le diamètre.']]},
+pl:{nom:'Profil d\'une ligne',g:'Profil',s:'pl',ts:'défaut de profil',sh:0,n0:11,nr:[3,15],nl:'Points par ligne',line:1},
+ps:{nom:'Profil d\'une surface',g:'Profil',s:'ps',ts:'défaut de profil',sh:0,n0:11,nr:[3,15],nl:'Points en longueur'},
+par:{nom:'Parallélisme',g:'Orientation',s:'par',ts:'défaut de parallélisme',datum:1,plane:1,intro:'La zone est <strong>parallèle à la référence A</strong>, mais libre en hauteur. Le parallélisme limite aussi la planéité de la surface.',sh:shO,n0:9,nr:[3,15],nl:'Points en longueur',v0:'E',
+ vars:[{k:'v',l:'Élément tolérancé',o:[['E','Surface extraite'],['T','Plan tangent Ⓣ']]},vGE],
+ draw:()=>part('M90 140h400v80H90z')+fram(230,40,[['sym','par'],['val',tv()+(S.v==='T'?' Ⓣ':'')],['ref','A']],'M230 65h-70v74',160,139)+dat(320,220,'A'),
+ why:{sym:()=>['Symbole : parallélisme','Une tolérance d\'orientation : l\'angle entre la zone et la référence est fixé à 0°.'],val:()=>['Valeur : '+mm(S.t,2)+(S.v==='T'?' Ⓣ':''),S.v==='T'?'Avec Ⓣ, la tolérance s\'applique au plan tangent extérieur, pas à la surface. Les creux et bosses de la surface ne comptent plus.':'Distance entre les deux plans parallèles qui limitent la zone.'],arrow:()=>['Flèche sur la surface','Elle désigne la surface supérieure, élément tolérancé.'],ref:()=>['Référence A',wAinc+' La zone est orientée par A, mais libre en position.']},
+ build(n){const D=p=>{const h=(p[2]+10)/20,u=p[0]/55,v=p[1]/35;return[0,0,h*(eTop(u,v)+ns(...p))+(1-h)*refZ(p[0],p[1])]},x=[-55,55],y=[-35,35],fm=frame(D,{zb:-10,x,y},S.ge),P=(u,v)=>[u*55,v*35,10],N=()=>[0,0,1],f=face(P,N,D,fm.R,n);const M={D,R:fm.R,dp:fm.P,body:box(-55,55,-35,35,-10,10,'xXyYzZ',22),pts:f.pts,lines:f.lines,dat:[datA(x,y,-10)],read:fread(f,'Parallélisme')};
+  const c=f.fl.c,tg=(u,v)=>c[0]+f.fl.h+c[1]*u+c[2]*v,Td=.95*2*(abs(c[1])+abs(c[2]));M.read.splice(2,0,['Parallélisme Ⓣ',Td]);let lo=f.r.lo,hi=f.r.hi;if(S.v==='T'){lo=c[0]+f.fl.h-Td/2;hi=lo+Td;M.tan={P,N,q:tg}}M.val=hi-lo;M.zone=slab(P,N,()=>(lo+hi)/2);M.inset=lineIn(f.us,f.e,{lo,hi,tan:S.v==='T'?f.us.map((u,i)=>tg(u,f.V[i/n|0])):0,cap:'Hauteur des points par rapport à A'+(S.v==='T'?' ; en bleu, plan tangent':'')});return M},
+ steps:()=>[nom('deux plans parfaitement parallèles'),real,extr,refP(),...(S.v==='T'?[['Plan tangent','<b>Association</b> d\'un plan idéal à la surface tolérancée, à l\'extérieur de la matière. C\'est lui qui est tolérancé.',{body:.08,real:1,pts:.7,dat:.5,tan:1}]]:[['Surface extraite','L\'ensemble des points forme la surface extraite, l\'élément tolérancé. On l\'observe maintenant depuis A.',{body:.12,real:1,dat:.6,mesh:1}]]),['Zone de tolérance',`Deux plans distants de ${mm(S.t,2)}, parallèles à A. La zone peut monter ou descendre, mais pas s'incliner.`,{body:.06,real:1,dat:.6,...(S.v==='T'?{tan:1}:{mesh:1}),zone:1}],['Valeur du défaut',minT+' Son orientation reste imposée par A.',{body:.06,real:1,dat:.6,...(S.v==='T'?{tan:1}:{mesh:1}),zone:.5,min:1}]],
+ notes:[['Orientation et forme','Une tolérance de parallélisme limite aussi la planéité de la surface tolérancée. Une planéité n\'a d\'intérêt en plus que si elle est plus serrée.'],['Le défaut de A compte','La référence est un plan associé à une surface réelle. Augmentez son défaut : le résultat change sans toucher à la surface tolérancée.'],['Changement d\'édition','L\'ISO 5459:2024 a changé l\'association par défaut d\'un plan de référence unique. Un même relevé peut donner deux valeurs selon l\'édition indiquée.']]},
+per:{nom:'Perpendicularité',g:'Orientation',s:'per',ts:'défaut de perpendicularité',datum:1,plane:1,intro:'La zone est <strong>perpendiculaire à la référence A</strong>, mais libre en position. Elle s\'applique à une surface ou à un axe.',sh:shO,n0:9,nr:[3,15],nl:'Points ou sections en hauteur',v0:'S',
+ vars:[{k:'v',l:'Élément tolérancé',o:[['S','Surface'],['X','Axe d\'un trou, ⌀']]},vGE],shv:()=>S.v==='X'?{tilt:['Inclinée','axe droit mal orienté'],arc:['Cintrée','axe courbe'],ov:['Ovale','trou ovale, axe droit'],off:['Décalée','bonne orientation']}:shO,
+ draw:()=>S.v==='X'?part('M90 150h400v90H90z')+ln('M250 150v90M330 150v90',2.5)+ax('M290 118v140')+ln('M250 150V62M330 150V62')+ln('M250 74H330')+head(250,74,90)+head(330,74,-90)+tx(290,62,'⌀24','middle','tx')+fram(400,49,[['sym','per'],['val','⌀'+tv()],['ref','A']],'M400 74H331',331,74,90)+dat(150,240,'A'):part('M130 90h70v110h290v50H130z')+fram(300,60,[['sym','per'],['val',tv()],['ref','A']],'M300 85H270V140H202',202,140,90)+dat(330,250,'A'),
+ why:{sym:()=>['Symbole : perpendicularité','Une tolérance d\'orientation : l\'angle entre la zone et la référence est fixé à 90°.'],val:()=>['Valeur : '+(S.v==='X'?'⌀':'')+mm(S.t,2),S.v==='X'?'Avec ⌀, la zone est un cylindre dont l\'axe est perpendiculaire à A.':'Distance entre les deux plans parallèles, perpendiculaires à A.'],arrow:()=>S.v==='X'?['Flèche alignée avec la cote','Dans le prolongement de la cote de diamètre, elle désigne la ligne médiane extraite du trou.']:['Flèche sur la surface','Hors du prolongement d\'une cote, elle désigne la surface verticale elle-même.'],ref:()=>['Référence A',wAinc+' La zone est orientée par A, mais libre en position.']},
+ build(n){if(S.v==='X'){const M=holePlate(n),f=frame(M.D,{zb:-15,x:[-50,50],y:[-35,35]},S.ge);M.R=f.R;M.dp=f.P;M.dat=[datA([-50,50],[-35,35],-15)];return axisMod(M,'per')}
+  const D=p=>{const w=p[2]>=-18.01&&p[0]<=-33.9?cl((p[0]+50)/16):0,q=(p[2]-8.5)/26.5,hb=cl((-18-p[2])/12);return[w*(eTop(q,p[1]/35)+ns(p[1],p[2],0)),0,hb*refZ(p[0],p[1])]},x=[-50,50],y=[-35,35],fm=frame(D,{zb:-30,x,y},S.ge),P=(u,v)=>[-34,v*35,8.5+u*26.5],N=()=>[1,0,0],f=face(P,N,D,fm.R,n);
+  return{D,R:fm.R,dp:fm.P,body:[...box(-50,-34,-35,35,-18,35,'xXyYZ',22),...box(-50,50,-35,35,-30,-18,'xXyYz',16),...box(-34,50,-35,35,-30,-18,'Z',16)],pts:f.pts,lines:f.lines,dat:[datA(x,y,-30)],read:fread(f,'Perpendicularité'),val:f.r.d,zone:slab(P,N,()=>(f.r.lo+f.r.hi)/2),inset:lineIn(f.us,f.e,{lo:f.r.lo,hi:f.r.hi,cap:'Écart horizontal des points, de bas en haut de la face'})}},
+ steps:()=>S.v==='X'?[nom('un trou d\'axe perpendiculaire à A'),real,extr,refP(),...axSteps(),['Zone de tolérance',`Un cylindre de diamètre ${mm(S.t,2)}, perpendiculaire à A. Il peut se déplacer, mais pas s'incliner.`,{body:.07,real:1,dat:.6,cen:1,line:1,zone:1}],['Valeur du défaut',minT+' Son orientation reste imposée par A.',{body:.07,real:1,dat:.6,cen:1,line:1,zone:.5,min:1}]]:[nom('deux plans parfaitement perpendiculaires'),real,extr,refP(),['Surface extraite','L\'ensemble des points forme la surface extraite, l\'élément tolérancé.',{body:.12,real:1,dat:.6,mesh:1}],['Zone de tolérance',`Deux plans distants de ${mm(S.t,2)}, perpendiculaires à A. La zone peut se déplacer, mais pas s'incliner.`,{body:.06,real:1,dat:.6,mesh:1,zone:1}],['Valeur du défaut',minT+' Son orientation reste imposée par A.',{body:.06,real:1,dat:.6,mesh:1,zone:.5,min:1}]],
+ notes:[['Hauteur mesurée','La valeur est une distance, pas un angle. Pour une même inclinaison, elle croît avec la hauteur de la face.'],['Référence courte','Une référence A petite devant la hauteur tolérancée amplifie l\'effet de son propre défaut.'],['Inverser A et la surface','Échanger la référence et l\'élément tolérancé ne donne pas le même résultat si les deux surfaces n\'ont pas la même taille.']]},
+inc:{nom:'Inclinaison',g:'Orientation',s:'inc',ts:'défaut d\'inclinaison',datum:1,plane:1,intro:'La zone est inclinée par rapport à A de l\'<strong>angle théorique exact</strong> encadré. L\'angle lui-même n\'a pas de tolérance.',sh:shO,n0:9,nr:[3,15],nl:'Points le long de la pente',vars:[vGE],
+ draw:()=>part('M110 90L470 225V260H110z')+ln('M470 225H300')+ln('M385 225a85 85 0 0 0-5-30')+ted(335,210,'30°')+fram(330,40,[['sym','inc'],['val',tv()],['ref','A']],'M330 65H262L238 134',238,136,20)+dat(200,260,'A'),
+ why:{sym:()=>['Symbole : inclinaison','Une tolérance d\'orientation pour un angle quelconque, donné par une dimension théoriquement exacte.'],val:wVal('Distance en millimètres entre les deux plans parallèles. Ce n\'est pas une tolérance en degrés.'),arrow:()=>['Flèche sur la surface','Elle désigne la face inclinée, élément tolérancé.'],ref:()=>['Référence A',wAinc+' L\'angle encadré de 30° est mesuré depuis A.'],ted:()=>['Angle encadré : 30°','Une dimension théoriquement exacte. Elle oriente la zone et ne reçoit aucune tolérance, même générale.']},
+ build(n){const a=PI/6,tp=x=>6-x*Math.tan(a),n0=[sin(a),0,cos(a)],D=p=>{const h=cl((p[2]+28)/(tp(p[0])+28)),e=h*(eTop(p[0]/45,p[1]/35)+ns(...p));return[n0[0]*e,0,n0[2]*e+(1-h)*refZ(p[0],p[1])]},x=[-45,45],y=[-35,35],fm=frame(D,{zb:-28,x,y},S.ge),P=(u,v)=>[u*45,v*35,tp(u*45)],N=()=>n0,f=face(P,N,D,fm.R,n);
+  const cap=k=>pa((u,v)=>{const q=K1(-45,45,u);return[q,k*35,K1(-28,tp(q),v)]},()=>[0,k,0],16,5),body=[pa((u,v)=>[K1(-45,45,u),K1(-35,35,v),tp(K1(-45,45,u))],N,16,12),cap(1),cap(-1),...box(-45,45,-35,35,-28,tp(45),'Xz',16),...box(-45,45,-35,35,-28,tp(-45),'x',16)];
+  return{D,R:fm.R,dp:fm.P,body,pts:f.pts,lines:f.lines,dat:[datA(x,y,-28)],read:fread(f,'Inclinaison'),val:f.r.d,zone:slab(P,N,()=>(f.r.lo+f.r.hi)/2),inset:lineIn(f.us,f.e,{lo:f.r.lo,hi:f.r.hi,cap:'Écart des points, mesuré perpendiculairement à la pente théorique'})}},
+ steps:()=>[nom('un plan incliné d\'exactement 30°'),real,extr,refP(),['Surface extraite','L\'ensemble des points forme la surface extraite, l\'élément tolérancé.',{body:.12,real:1,dat:.6,mesh:1}],['Zone de tolérance',`Deux plans distants de ${mm(S.t,2)}, inclinés d'exactement 30° par rapport à A. La zone peut se déplacer, mais pas tourner.`,{body:.06,real:1,dat:.6,mesh:1,zone:1}],['Valeur du défaut',minT+' Son orientation reste imposée par A et l\'angle encadré.',{body:.06,real:1,dat:.6,mesh:1,zone:.5,min:1}]],
+ notes:[['Millimètres, pas degrés','Une tolérance angulaire (30° ± 0,1°) forme un éventail qui s\'ouvre avec la longueur. Ici la zone garde une épaisseur constante.'],['Angle encadré','Sans cadre, 30° serait une cote angulaire soumise aux tolérances générales, et la zone ne serait pas définie.'],['Orientation et forme','Comme les autres tolérances d\'orientation, l\'inclinaison limite aussi la planéité de la face.']]},
+loc:{nom:'Localisation',g:'Position',s:'loc',ts:'défaut de localisation',datum:1,plane:1,intro:'La zone est <strong>fixe</strong> : son centre est imposé par les cotes encadrées depuis les références A, B et C, dans cet ordre.',sh:{off:['Décalée','axe droit, mal placé'],tilt:['Inclinée','axe droit, mal orienté'],arc:['Cintrée','axe courbe'],ov:['Ovale','trou ovale, bien placé']},n0:7,nr:[3,15],nl:'Sections mesurées',v0:'dia',
+ vars:[{k:'v',l:'Symbole ⌀ devant la valeur',o:[['dia','Présent'],['pl','Absent']]},vGE],
+ draw:()=>part('M150 110h260v170H150z')+`<circle cx="300" cy="195" r="34" fill="var(--field)" stroke="var(--ink)" stroke-width="4"/>`+ax('M246 195h108M300 141v108')+ln('M300 250v55M150 282v23M356 195h100M412 280h44')+dimH(296,150,300,ted(225,302,'62'))+dimV(446,195,280,'',1)+ted(484,245,'35')+tx(364,24,'⌀24','start','tx')+fram(360,32,[['sym','loc'],['val',(S.v==='pl'?'':'⌀')+tv()],['ref','A'],['ref','B'],['ref','C']].map((c,i)=>i===1&&S.v!=='pl'?['val',c[1]]:c),'M360 57H345V130L326 169',324,171,28)+`<g transform="rotate(90 150 160)">${dat(150,160,'','1'*1)}</g>`+tx(95,168,'B')+`<rect x="196" y="126" width="34" height="34" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>`+tx(213,152,'A')+`<path d="M160 280h20l-10-16z" transform="translate(0 16)" fill="none"/>`+dat(385,280,'C'),
+ why:{sym:()=>['Symbole : localisation','Une tolérance de position. La zone est verrouillée en position et en orientation par les références et les cotes encadrées.'],val:()=>['Valeur : '+(S.v==='pl'?'':'⌀')+mm(S.t,2),S.v==='pl'?'Sans ⌀, la zone est limitée par deux plans et n\'agit que dans une direction, ici celle de la cote 62. L\'indication est à compléter par un indicateur de plan d\'orientation.':'La zone est un cylindre. L\'axe peut s\'écarter de '+mm(S.t/2)+' au plus de sa position théorique.'],arrow:()=>['Flèche alignée avec la cote','Reliée à la cote de diamètre, elle désigne la ligne médiane extraite du trou.'],ref:()=>['Références A, B, C dans l\'ordre','A (face d\'appui) oriente l\'axe. B, le bord gauche, est associé en restant perpendiculaire à A. C, le bord avant, reste perpendiculaire à A et à B. Changer l\'ordre change le résultat.'],ted:()=>['Cotes encadrées : 62 et 35','Des dimensions théoriquement exactes. Elles placent le centre de la zone et ne reçoivent aucune tolérance.']},
+ build(n){const M=holePlate(n),f=frame(M.D,{zb:-15,x:[-50,50],y:[-35,35],xb:-50,yc:-35,zz:[-15,15]},S.ge);M.R=f.R;M.dp=f.P;M.dat=[datA([-50,50],[-35,35],-15),{q:[[-50,-40,-18],[-50,40,-18],[-50,40,22],[-50,-40,22]],t:'B'},{q:[[-56,-35,-18],[56,-35,-18],[56,-35,22],[-56,-35,22]],t:'C'}];M.ted={a:[holeC[0],0,-24],b:[holeC[0],0,27],t:'Position théorique'};return axisMod(M,'loc')},
+ steps:()=>[nom('un trou placé exactement à 62 et 35 des bords'),real,extr,['Références A, B, C',`A est associée en premier (${S.ge?'[GE], ISO 5459:2024':'[CE], ISO 5459:2011'}). B est ensuite associée perpendiculairement à A, puis C perpendiculairement à A et à B. Le repère obtenu est idéal.`,{body:.16,real:1,dpts:1,dat:1}],['Position théorique','Les cotes encadrées, mesurées depuis ce repère, donnent la position exacte de l\'axe. Elle ne dépend pas du trou réel.',{body:.12,real:1,dat:.7,ted:1}],...axSteps(),['Zone de tolérance',S.v==='pl'?`Deux plans distants de ${mm(S.t,2)}, centrés sur la position théorique. La zone ne bouge pas.`:`Un cylindre de diamètre ${mm(S.t,2)}, centré sur la position théorique. La zone ne bouge pas : aucune recherche de placement.`,{body:.07,real:1,dat:.45,ted:.6,cen:1,line:1,zone:1}],['Valeur du défaut','Deux fois le plus grand écart à la position théorique : c\'est la plus petite zone, toujours centrée, qui contient la ligne médiane.',{body:.07,real:1,dat:.35,ted:.6,cen:1,line:1,zone:.5,min:1}]],
+ notes:[['Facteur 2','La valeur est un diamètre. Un axe décalé de 0,03 mm a un défaut de localisation de 0,06 mm.'],['Ordre des références','A|B|C et B|A|C ne construisent pas le même repère dès que les faces ne sont pas parfaitement d\'équerre.'],['Exigence Ⓜ','Avec Ⓜ, la tolérance augmente quand le trou s\'éloigne du maximum de matière. Ce cas n\'est pas simulé ici.']]},
+coa:{nom:'Coaxialité',g:'Position',s:'coa',ts:'défaut de coaxialité',datum:1,intro:'La zone est un cylindre <strong>centré sur l\'axe de référence A</strong>. Elle contient la ligne médiane, pas la surface.',sh:shX,n0:7,nr:[3,15],nl:'Sections mesurées',
+ draw:()=>shaftDraw()+ln('M420 110h72M420 250h72M480 110v140')+head(480,110,180)+head(480,250,0)+tx(492,188,'⌀48','start','tx')+fram(200,24,[['sym','coa'],['val','⌀'+tv()],['ref','A']],'M368 49H480V108',480,109),
+ why:{sym:()=>['Symbole : coaxialité','Une tolérance de position pour des axes. Le même symbole désigne la concentricité quand il s\'applique à des centres.'],val:wVal('Avec ⌀ : diamètre de la zone cylindrique. L\'écart entre axes est donc limité à la moitié de cette valeur.'),arrow:()=>['Flèche alignée avec la cote','Elle désigne la ligne médiane extraite du grand cylindre.'],ref:()=>['Référence A, alignée avec sa cote','Le triangle dans le prolongement de la cote désigne l\'axe de la petite portée. La zone est centrée sur cet axe.']},
+ build(n){const M=shaft(n);M.val=M.v.coa;M.read=[['Coaxialité',M.v.coa],['Battement circulaire',M.v.bcr],['Battement total',M.v.btr],['Circularité',M.v.cir]];M.pts=M.xs.flatMap(x=>lin(25,0,TAU).slice(0,24).map(t=>[x,M.rb*cos(t),M.rb*sin(t)]));M.secs=M.xs.map(x=>circP(x,M.rb*1.2));M.cen={C:M.C,dv:M.raw,t:'Ligne médiane extraite'};M.zone={k:'tube',a:[M.x0,0,0],b:[M.x1,0,0],o:zero(),fix:1};M.inset={k:'bull',q:M.cr,o:[0,0],fix:1,cap:'Centres vus le long de l\'axe A. Croix : axe A'};return M},
+ steps:()=>[nom('deux cylindres de même axe'),real,extr,refX,['Sections','<b>Construction</b> de sections perpendiculaires à l\'axe du cylindre associé. Dans chacune, un cercle des moindres carrés donne un centre.',{body:.12,real:1,pts:.6,secs:1,cen:1}],['Ligne médiane','<b>Collection</b> des centres : c\'est la ligne médiane extraite, l\'élément tolérancé.',{body:.12,real:1,dat:.8,cen:1,line:1}],['Zone de tolérance',`Un cylindre de diamètre ${mm(S.t,2)}, centré sur l'axe A. La zone ne bouge pas.`,{body:.06,real:1,dat:.8,cen:1,line:1,zone:1}],['Valeur du défaut','Deux fois le plus grand écart à l\'axe A : c\'est la plus petite zone centrée sur A qui contient la ligne médiane.',{body:.06,real:1,dat:.8,cen:1,line:1,zone:.5,min:1}]],
+ notes:[['Coaxialité ou battement ?','La coaxialité ignore la forme de la surface : une pièce ovale bien centrée est conforme. Le battement voit les deux.'],['Référence courte','L\'axe d\'une portée courte est mal défini. Son erreur est amplifiée à distance ; une référence commune A-B sur deux portées est souvent plus stable.'],['Dans le prolongement','Décaler le triangle de A hors de la cote désignerait la génératrice, et plus l\'axe.']]},
+sym:{nom:'Symétrie',g:'Position',s:'sym',ts:'défaut de symétrie',datum:1,intro:'La zone est <strong>centrée sur le plan médian de référence A</strong>. Elle contient la surface médiane de la rainure.',sh:{off:['Décalée','rainure désaxée'],tilt:['Inclinée','rainure penchée'],arc:['Cintrée','rainure courbe'],lar:['Élargie','trop large, bien centrée']},n0:7,nr:[3,15],nl:'Points en longueur',
+ draw:()=>part('M150 120h130v85h80v-85h130v130H150z')+ax('M320 92v180')+ln('M150 252v52M490 252v52')+dimH(292,150,490,'')+tx(420,284,'90','middle','tx')+`<path d="M490 292l16-10v20z" fill="var(--ink)"/>`+ln('M506 292h24',2)+`<rect x="530" y="275" width="34" height="34" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>`+tx(547,301,'A')+ln('M280 118V62M360 118V62M280 74H360')+head(280,74,90)+head(360,74,-90)+tx(320,62,'24','middle','tx')+fram(430,49,[['sym','sym'],['val',tv()],['ref','A']],'M430 74H361',361,74,90),
+ why:{sym:()=>['Symbole : symétrie','Une tolérance de position pour des éléments médians.'],val:wVal('Distance entre deux plans placés symétriquement de part et d\'autre de A. L\'écart au plan A est donc limité à la moitié de cette valeur.'),arrow:()=>['Flèche alignée avec la cote de 24','Elle désigne la surface médiane extraite de la rainure, pas ses flancs.'],ref:()=>['Référence A, alignée avec la cote de 90','Elle désigne le plan médian des deux faces extérieures.']},
+ build(n){const Z0=-4,Z1=22,zc=9,A=S.A,h=S.shape,m=(y,z)=>h==='off'?A/2:h==='tilt'?A/1.9*(z-zc)/13:h==='arc'?A*(.4-(y/30)**2):0,w=h==='lar'?A/2:0,q=(y,z,k)=>m(y,z)+k*w+ns(y*2,z*2,k),o=(y,z,k)=>k*refZ(y*1.6,z*k)*.9,D=p=>{const[x,y,z]=p;let e;if(x<=-12)e=mix(o(y,z,-1),q(y,z,-1),(x+45)/33);else if(x>=12)e=mix(q(y,z,1),o(y,z,1),(x-12)/33);else e=mix(q(y,z,-1),q(y,z,1),(x+12)/24);return[e,0,0]};
+  const F=[],e=[],dp=[];for(const y of lin(6,-28,28))for(const z of lin(5,-20,20)){F.push([1,y/30,z/30]);e.push(D([45,y,z])[0]);F.push([-1,-y/30,-z/30]);e.push(-D([-45,y,z])[0]);dp.push([45,y,z],[-45,y,z])}const c=lp(F,e,1).c,b=c[1]/30,g=c[2]/30,R=p=>[c[0]+b*p[1]+g*p[2],-b*p[0],-g*p[0]];
+  const P=(u,v)=>[0,u*30,zc+v*13],N=()=>[1,0,0],Dm=p=>[(D([-12,p[1],p[2]])[0]+D([12,p[1],p[2]])[0])/2,0,0],f=face(P,N,Dm,R,n,max(3,Math.round(n/2)));
+  const X=[[-45,-12,-22,22],[12,45,-22,22],[-12,12,-22,-4]],body=[...X.flatMap(r=>box(r[0],r[1],-30,30,r[2],r[3],'yY',16)),...box(-45,-12,-30,30,-22,22,'xZ',16),...box(12,45,-30,30,-22,22,'XZ',16),...box(-12,12,-30,30,-22,-4,'Z',16),...box(-45,45,-30,30,-22,22,'z',16),pa((u,v)=>[-12,K1(-30,30,u),K1(-4,22,v)],()=>[1,0,0],10,5),pa((u,v)=>[12,K1(-30,30,u),K1(-4,22,v)],()=>[-1,0,0],10,5)];
+  return{D,Dm,R,dp,body,pts:f.pts.flatMap(p=>[[-12,p[1],p[2]],[12,p[1],p[2]]]),pairs:f.pts.map(p=>[[-12,p[1],p[2]],[12,p[1],p[2]]]),lines:f.lines,mid:f.pts,dat:[{q:[[0,-38,-28],[0,38,-28],[0,38,30],[0,-38,30]],t:'Plan médian A'}],read:[['Symétrie',f.r.m],['Parallélisme / A',f.r.d],['Planéité, médiane',f.fl.d]],val:f.r.m,zone:{...slab(P,N,()=>0),fix:1},inset:lineIn(f.us,f.e,{lo:-f.r.m/2,hi:f.r.m/2,fix:1,cap:'Écart de la surface médiane au plan A (tirets fins)'}),view:{yaw:-.5,pit:.62}}},
+ steps:()=>[nom('une rainure exactement centrée'),real,extr,['Référence A','<b>Association</b> des deux plans parallèles extérieurs les plus rapprochés contenant les faces de 90. La référence est leur plan médian.',{body:.16,real:1,dpts:1,dat:1}],['Paires de points','<b>Construction</b> de paires de points opposés sur les deux flancs. On garde le milieu de chaque paire.',{body:.1,real:1,pts:.8,pairs:1,mid:1}],['Surface médiane','<b>Collection</b> des milieux : c\'est la surface médiane extraite, l\'élément tolérancé.',{body:.12,real:1,dat:.5,mid:1,mesh:1}],['Zone de tolérance',`Deux plans distants de ${mm(S.t,2)}, symétriques par rapport à A. La zone ne bouge pas.`,{body:.06,real:1,dat:.4,mid:1,mesh:1,zone:1}],['Valeur du défaut','Deux fois le plus grand écart au plan A : c\'est la plus petite zone centrée sur A qui contient la surface médiane.',{body:.06,real:1,dat:.4,mid:1,mesh:1,zone:.5,min:1}]],
+ notes:[['Facteur 2','Une rainure décalée de 0,03 mm a un défaut de symétrie de 0,06 mm.'],['La largeur n\'est pas vue','Une rainure trop large mais centrée est conforme. La taille est contrôlée par sa propre cote.'],['Références et taille','A est un élément de taille : le plan de référence vient des deux faces, pas d\'une seule.']]},
+bc:{nom:'Battement circulaire',g:'Battement',s:'bc',ts:'battement circulaire',run:1},
+bt:{nom:'Battement total',g:'Battement',s:'bt',ts:'battement total',run:1,tot:1}};
+function shaftDraw(){return part('M70 145h170v70H70z')+part('M240 110h180v140H240z')+ax('M40 180h420')+ln('M100 217v36M100 145v-30')+ln('M100 145v70')+head(100,145,180)+head(100,215,0)+tx(110,172,'⌀24','start','tx')+dat(100,215,'A')}
+/* profils */
+for(const k of['pl','ps'])Object.assign(MODS[k],{datum:1,plane:1,v0:'0',L:k==='pl',intro:k==='pl'?'La zone suit le <strong>profil théorique exact</strong>, ligne par ligne. Avec ou sans références, elle ne contrôle pas la même chose.':'La zone enveloppe la <strong>surface théorique exacte</strong> tout entière. Avec références, elle fixe forme, orientation et position à la fois.',
+ sh:{wave:['Ondulée','défaut de forme'],off:['Surépaisseur','matière en trop'],tilt:['Basculée','forme juste, mal orientée'],tw:['Vrillée','chaque ligne presque juste']},vars:[{k:'v',l:'Références dans le cadre',o:[['0','Aucune'],['1','A et B']]},vGE],hideGE:()=>S.v==='0',
+ draw:()=>part('M110 250V150C190 90 250 90 300 140S420 200 490 140V250z')+fram(320,30,[['sym',k],['val',tv()],...(S.v==='1'?[['ref','A'],['ref','B']]:[])],'M320 55H215V106',215,107)+ted(560,190,'TED')+(S.v==='1'?dat(330,250,'A')+`<g transform="rotate(90 110 200)">${dat(110,200,'')}</g>`+tx(55,208,'B'):''),
+ why:{sym:()=>k==='pl'?['Symbole : profil d\'une ligne','La tolérance s\'applique à chaque ligne extraite, dans des plans de coupe parallèles. Leur direction est à préciser par un indicateur de plan d\'intersection.']:['Symbole : profil d\'une surface','La tolérance s\'applique à la surface extraite dans son ensemble.'],val:wVal('Largeur totale de la zone, répartie également des deux côtés du profil théorique, mesurée perpendiculairement à lui.'),arrow:()=>['Flèche sur le profil','Elle désigne la surface courbe, élément tolérancé.'],ref:()=>S.v==='1'?['Références A et B','La zone est verrouillée en orientation et en position dans le plan du profil. La tolérance limite alors aussi l\'orientation et la position.']:['Aucune référence','La zone de tolérance n\'est contrainte ni en position ni en orientation. Sans référence, le profil ne contraint que la forme (et la taille de la forme).'],ted:()=>['Profil théorique exact','Il est défini par des cotes encadrées ou par le modèle CAO. Il donne la forme de la zone et ne reçoit aucune tolérance.']},
+ build(n){const zb=-22,f0=x=>8+9*sin(x/22+.5),df=x=>9/22*cos(x/22+.5),nv=x=>{const d=df(x),q=hypot(1,d);return[-d/q,0,1/q]},s=S.shape,A=S.A,D=p=>{const h=cl((p[2]-zb)/(f0(p[0])-zb)),u=p[0]/55,v=p[1]/32,N=nv(p[0]),e=h*(({wave:A/2*cos(7*u),off:A/2,tilt:A/1.9*u*N[2],tw:A/1.8*u*v*N[2]})[s]+ns(...p));return[N[0]*e,0,N[2]*e+(1-h)*refZ(p[0],p[1])]},x=[-55,55],y=[-32,32],fm=frame(D,{zb,x,y,xb:-55,zz:[zb,0]},S.ge),P=(u,v)=>[u*55,v*32,f0(u*55)],N=u=>nv(u*55),U=lin(n,-.95,.95),V=lin(max(3,Math.round(n/2)),-.95,.95),e=[],er=[],pts=[],us=[],B=[];
+  for(const v of V)for(const u of U){const p=P(u,v),N0=N(u),d=D(p);pts.push(p);us.push(u);e.push(dot(d,N0));er.push(dot(add(d,fm.R(p),-1),N0));B.push([N0[0],N0[2],(p[0]*N0[2]-p[2]*N0[0])/50,v*N0[2],v*N0[0]])}
+  const ls=V.map((_,j)=>lp(B.slice(j*n,j*n+n).map(b=>b.slice(0,3)),e.slice(j*n,j*n+n))),j=ls.reduce((b,c,i)=>c.d>ls[b].d+1e-9?i:b,0),sf=lp(B,e),r=rng(er),ref=S.v==='1',jr=er.reduce((b,v,i)=>abs(v)>abs(er[b])?i:b,0)/n|0,jj=ref?jr:j,pl=k==='pl';
+  const val=ref?r.m:pl?ls[j].d:sf.d,fit=(u,v)=>{const N0=N(u),p=P(u,v),c=pl?ls[j].c:sf.c;return N0[0]*c[0]+N0[2]*c[1]+(p[0]*N0[2]-p[2]*N0[0])/50*c[2]+(pl?0:v*N0[2]*c[3]+v*N0[0]*c[4])},all=pl?U.map((_,i)=>jj*n+i):e.map((_,i)=>i);
+  const cap=q=>pa((u,v)=>{const x=K1(-55,55,u);return[x,q*32,K1(zb,f0(x),v)]},()=>[0,q,0],30,5),body=[pa((u,v)=>P(2*u-1,2*v-1),u=>N(2*u-1),30,12),cap(1),cap(-1),...box(-55,55,-32,32,zb,f0(55),'X',16),...box(-55,55,-32,32,zb,f0(-55),'xz',16)];
+  const rows=V.map((_,j)=>pts.slice(j*n,j*n+n)),R=ref?fm.R:zero;return{D,R,dp:fm.P,body,pts,lines:pl?rows:[...rows,...U.map((_,i)=>V.map((_,j)=>pts[j*n+i]))],main:rows[jj],mainT:'Ligne la plus défavorable',dat:ref?[datA(x,y,zb),{q:[[-55,-37,-27],[-55,37,-27],[-55,37,30],[-55,-37,30]],t:'B'}]:[],read:[['Ligne, sans référence',ls[j].d],['Surface, sans référence',sf.d],['Avec références A|B',r.m]],val,
+   secs:V.map(v=>[[-60,v*32,zb-3],[60,v*32,zb-3],[60,v*32,30],[-60,v*32,30],[-60,v*32,zb-3]]),zone:pl?{k:'strip',P:u=>P(u,V[jj]),N,q:ref?()=>0:u=>fit(u,V[jj]),fix:ref}:{...slab(P,N,ref?()=>0:fit,24),fix:ref},inset:lineIn(all.map(i=>us[i]),all.map(i=>ref?er[i]:e[i]-fit(us[i],V[i/n|0])),{lo:-val/2,hi:val/2,fix:1,one:pl,cap:'Écarts au profil théorique, déroulé à plat'})}},
+ steps(){const pl=k==='pl',ref=S.v==='1',e=pl?{mesh:.25,main:1}:{mesh:1};return[nom('un profil parfait, défini par des cotes encadrées'),real,extr,...(ref?[['Références A et B','<b>Association</b> de A, puis de B en restant perpendiculaire à A. Le profil théorique est placé dans ce repère.',{body:.16,real:1,dpts:1,dat:1}]]:[]),...(pl?[['Lignes extraites','Des plans d\'intersection parallèles coupent la surface. L\'élément tolérancé est chaque ligne extraite, prise séparément.',{body:.12,real:1,secs:1,mesh:1}]]:[['Surface extraite','L\'ensemble des points forme la surface extraite, l\'élément tolérancé.',{body:.12,real:1,mesh:1}]]),['Zone de tolérance',`La zone a une largeur de ${mm(S.t,2)}, centrée sur le profil théorique. ${ref?'Elle est fixée par A et B : elle ne bouge pas.':'Sans référence, elle peut se déplacer et tourner librement, mais pas changer de forme.'}`,{body:.06,real:1,dat:.4,...e,zone:1}],['Valeur du défaut','Deux fois le plus grand écart au profil théorique'+(ref?', placé par les références.':', après le meilleur placement possible (minimax).'),{body:.06,real:1,dat:.4,...e,zone:.5,min:1}]]},
+ notes:[['Symétrique par défaut','La zone est centrée sur le profil théorique. Une surépaisseur uniforme consomme donc la tolérance d\'un seul côté. UZ permet de la décaler.'],['Sans référence','Un profil mal orienté peut être conforme sans référence et non conforme avec A et B. Choisissez « Basculée » pour comparer.'],['Ligne ou surface',k==='pl'?'Sans référence, chaque ligne a sa propre zone : un vrillage entre lignes passe inaperçu. Avec un repère qui verrouille tout, ligne et surface donnent la même valeur sur les mêmes points.':'La surface contrôle toutes les lignes ensemble. Elle voit le vrillage, que le profil d\'une ligne sans référence ne voit pas.']]});
+/* battements */
+for(const k of['bc','bt']){const T=k==='bt';Object.assign(MODS[k],{datum:1,v0:'R',sh:shX,n0:7,nr:[3,15],nl:'Positions mesurées',intro:T?'La pièce tourne autour de A pendant que le comparateur <strong>balaie toute la surface</strong>. Une seule zone couvre l\'ensemble.':'La pièce fait un tour autour de A, <strong>comparateur fixe</strong>. Chaque position de mesure a sa propre zone.',
+ vars:[{k:'v',l:'Direction de mesure',o:[['R','Radiale'],['X','Axiale']]}],
+ draw:()=>shaftDraw()+(S.v==='X'?fram(430,40,[['sym',k],['val',tv()],['ref','A']],'M500 90V145H422',422,145,90):fram(300,24,[['sym',k],['val',tv()],['ref','A']],'M300 49H280V108',280,109)),
+ why:{sym:()=>T?['Symbole : battement total','Deux flèches : le comparateur se déplace le long de la surface pendant la rotation.']:['Symbole : battement circulaire','Une flèche : le comparateur reste en place pendant un tour complet.'],val:()=>['Valeur : '+mm(S.t,2),(T?'Écart maximal entre toutes les lectures, sur toute la surface.':'Écart maximal lu au comparateur sur un tour, à chaque position.')+' Pas de ⌀.'],arrow:()=>S.v==='X'?['Flèche sur la face','Elle désigne la face plane. La mesure est parallèle à l\'axe A.']:['Flèche sur le cylindre','Hors du prolongement de la cote, elle désigne la surface. La mesure est perpendiculaire à l\'axe A.'],ref:()=>['Référence A, alignée avec sa cote','La rotation se fait autour de l\'axe associé à la portée A. Tout défaut de A se retrouve dans la mesure.']},
+ build(n){const M=shaft(n),X=S.v==='X',g=X?M.axi:M.rad,kk=X?M.ka:M.kr,all=rng(g.flat()),one=rng(g[kk]),r=T?all:one;M.val=r.d;M.X=X;M.read=X?[['Battement circulaire axial',M.v.bca],['Battement total axial',M.v.bta]]:[['Battement circulaire',M.v.bcr],['Battement total',M.v.btr],['Coaxialité',M.v.coa],['Circularité',M.v.cir]];
+  const cu=X?M.rs.map(r=>circP(M.x1,r)):M.xs.map(x=>circP(x,M.rb));M.pts=cu.flatMap(c=>c.filter((_,i)=>i%2&&i<48));M.lines=cu;M.kk=kk;M.main=cu[kk];M.mainT=T?'Surface balayée':'Position la plus défavorable';M.g=g;
+  M.zone=X?(T?{k:'discs',x:M.x1,r:M.rb,lo:r.lo,hi:r.hi}:{k:'band',x:M.x1,r:M.rs[kk],lo:r.lo,hi:r.hi}):T?{k:'coaxA',x0:M.x0,x1:M.x1,r:M.rb,lo:r.lo,hi:r.hi}:{k:'ring',x:M.xs[kk],r:M.rb,c:null,lo:r.lo,hi:r.hi};M.zone.noMv=1;M.inset={k:'trace',g,kk,T,lo:r.lo,hi:r.hi,cap:(T?'Lecture du comparateur sur un tour, toutes positions superposées':'Lecture du comparateur sur un tour, position la plus défavorable')};return M},
+ steps:()=>{const X=S.v==='X',q=T?{mesh:.8}:{mesh:.3,main:1},z=X?(T?`Deux plans distants de ${mm(S.t,2)}, perpendiculaires à l'axe A. Une seule zone pour toute la face.`:`À chaque rayon de mesure, deux cercles de même rayon distants de ${mm(S.t,2)} le long de l'axe A.`):T?`Deux cylindres coaxiaux dont les rayons diffèrent de ${mm(S.t,2)}, d'axe A. Une seule zone pour toute la surface.`:`Dans chaque section, deux cercles concentriques dont les rayons diffèrent de ${mm(S.t,2)}, centrés sur l'axe A.`;return[nom('deux cylindres de même axe et une face d\'équerre'),real,refX,['Rotation autour de A',`La pièce tourne autour de l'axe A. Le comparateur lit l'écart de la surface réelle${T?', en balayant toutes les positions.':', à position fixe.'}`,{body:.55,real:1,dat:1,spin:1,main:1}],['Lignes extraites',T?'L\'ensemble des lectures décrit la surface entière : c\'est l\'élément tolérancé.':'Chaque position donne une ligne extraite sur un tour. L\'élément tolérancé est chacune de ces lignes, prise séparément.',{body:.12,real:1,dat:.8,pts:.5,mesh:1}],['Zone de tolérance',z+X?' Sa position le long de A reste libre.':' Le centre est imposé, le rayon reste libre.',{body:.08,real:1,dat:.8,...q,zone:1}],['Valeur du défaut',T?'Écart entre la plus grande et la plus petite lecture, toutes positions confondues.':'Écart entre la plus grande et la plus petite lecture sur un tour, à la position la plus défavorable.',{body:.08,real:1,dat:.8,...q,zone:.5,min:1}]]},
+ notes:[['Un cumul de défauts','Le battement mélange excentration, inclinaison et forme. Il dit si la pièce est bonne, pas d\'où vient le défaut.'],T?['Ce que le total ajoute','Il voit la conicité et la rectitude des génératrices, invisibles au battement circulaire. Choisissez « Conique ».']:['Ce que le circulaire ne voit pas','Une pièce conique bien centrée peut être conforme : chaque section est évaluée seule. Le battement total la refuse.'],['Montage réel','Un mandrin ou des pointes ne matérialisent pas exactement l\'axe A de la norme. L\'écart s\'ajoute à la mesure.']]})}
+const src=['Textes à consulter','ISO 1101:2017 (tolérancement), ISO 5459:2024 (références), ISO 17450-3:2016 (éléments extraits)'];
+const xsrc={cir:'ISO 12181 (circularité)',cyl:'ISO 12180 (cylindricité)',pl:'ISO 1660 (profils)',ps:'ISO 1660 (profils)'};
+let mod=MODS.cyl,M;const shp=()=>mod.shv?mod.shv():mod.sh;
+
+/* ===== rendu ===== */
+const pr=document.createElement('span');pr.hidden=true;document.querySelector('.gps').append(pr);let K={};
+function cols(){for(const k of['bg','ink','soft','field','line','zone','med','asso','metal']){pr.style.color=`var(--${k})`;K[k]=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number).slice(0,3)}}
+const rgb=(k,a=1)=>`rgba(${K[k].join()},${a})`;
+const c3=$('c3'),x3=c3.getContext('2d'),c2=$('c2'),x2=c2.getContext('2d'),cT=$('cT'),xT=cT.getContext('2d'),off=document.createElement('canvas'),xo=off.getContext('2d');
+const VW={'3d':{yaw:-.6,pit:.42},side:{yaw:0,pit:0},end:{yaw:-1.5708,pit:0},top:{yaw:0,pit:1.5708}},V={...VW['3d']},VT={...VW['3d']},P={};let W,H,sc,dirty=1,X,ph=0;
+function size(){const d=min(devicePixelRatio||1,2);for(const c of[c3,c2,cT]){if(!c.clientWidth)continue;const w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;c.getContext('2d').setTransform(d,0,0,d,0,0)}off.width=c3.width;off.height=c3.height;xo.setTransform(d,0,0,d,0,0);W=c3.clientWidth;H=c3.clientHeight;sc=min(W/158,H/100);dirty=1}
+let cy,sy,cp,sp;const rot=p=>{const a=-p[0]*sy-p[1]*cy;return[p[0]*cy-p[1]*sy,p[2]*cp-a*sp,p[2]*sp+a*cp]},pt=p=>{const q=rot(p);return[W/2+q[0]*sc,H/2-q[1]*sc,q[2]]};
+const path=(c,a,z)=>{c.beginPath();a.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(z)c.closePath()},stroke=(a,col,w=2,dash=[],z)=>{path(X,a,z);X.strokeStyle=col;X.lineWidth=w;X.setLineDash(dash);X.lineJoin='round';X.stroke();X.setLineDash([])},fill=(a,col)=>{X.fillStyle=col;path(X,a,1);X.fill()},ball=(q,r,col)=>{X.fillStyle=col;X.beginPath();X.arc(q[0],q[1],r,0,TAU);X.fill()};
+let used=[];const font='500 15px system-ui,sans-serif';
+function label(t,p,dx,dy,col){X.font=font;const w=X.measureText(t).width,x=cl(p[0]+dx,8,W-w-8);let y=cl(p[1]+dy,20,H-10);for(let k=0;k<6&&used.some(u=>abs(u[1]-y)<24&&x<u[0]+u[2]+8&&u[0]<x+w+8);k++)y=cl(y+(dy<0?-25:25),20,H-10);used.push([x,y,w]);X.strokeStyle=rgb(col,.9);X.lineWidth=1;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(cl(p[0],x,x+w),y<p[1]?y+5:y-15);X.stroke();X.fillStyle=rgb('field',.92);X.fillRect(x-4,y-15,w+8,21);X.fillStyle=rgb('ink');X.fillText(t,x,y)}
+/* pièce qui tourne autour de A : écarts tournés avec elle */
+const turnX=(p,a)=>[p[0],p[1]*cos(a)-p[2]*sin(a),p[1]*sin(a)+p[2]*cos(a)],Dr=p=>{if(!ph)return M.D(p);const r=M.R(p),q=turnX(p,-ph),d=add(M.D(q),M.R(q),-1);return add(turnX(d,ph),r)};
+const at=(p,re=1)=>add(p,Dr(p),S.amp*re),id=p=>add(p,M.R(p),S.amp);
+function body(al,re){if(al<.01)return;xo.clearRect(0,0,W,H);const Q=[],L=[.3,.68,.67];
+ for(const f of M.body){const g=[];for(let i=0;i<=f.nu;i++){const r=[];for(let j=0;j<=f.nv;j++)r.push(rot(at(f.f(i/f.nu,j/f.nv),re)));g.push(r)}
+  for(let i=0;i<f.nu;i++)for(let j=0;j<f.nv;j++){const a=g[i][j],b=g[i+1][j],c=g[i+1][j+1],d=g[i][j+1],u=add(c,a,-1),v=add(d,b,-1);let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const m=rot(f.n((i+.5)/f.nu,(j+.5)/f.nv));if(dot(n,m)<0)n=n.map(v=>-v);const l=hypot(...n)||1;if(n[2]/l<-.02)continue;Q.push([a[2]+b[2]+c[2]+d[2],[a,b,c,d],cl(.35+.8*dot(n,L)/l,.08,1.3)])}}
+ Q.sort((a,b)=>a[0]-b[0]);for(const[,q,l]of Q){xo.fillStyle=xo.strokeStyle=`rgb(${K.metal.map(v=>cl(v*(.45+l*.62),0,255)|0)})`;xo.lineWidth=.8;path(xo,q.map(p=>[W/2+p[0]*sc,H/2-p[1]*sc]),1);xo.fill();xo.stroke()}
+ x3.globalAlpha=al;x3.drawImage(off,0,0,W,H);x3.globalAlpha=1}
+const circ3=(c,e1,e2,r)=>[...Array(49)].map((_,i)=>{const t=i*TAU/48;return pt([0,1,2].map(k=>c[k]+r*(cos(t)*e1[k]+sin(t)*e2[k])))});
+function tube(a,b,r,line,fl,w=1.6,dash=[]){const d=add(b,a,-1),l=hypot(...d),u=d.map(v=>v/l),h=abs(u[2])>.9?[1,0,0]:[0,0,1],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];let e1=cr(u,h);const q=hypot(...e1);e1=e1.map(v=>v/q);const e2=cr(u,e1),A=pt(a),B=pt(b),D=rot(u),m=hypot(D[0],D[1]),ra=circ3(a,e1,e2,r),rb=circ3(b,e1,e2,r);
+ if(m>.05){const n=[-D[1]/m*r*sc,-D[0]/m*r*sc],k=[[A[0]+n[0],A[1]+n[1]],[B[0]+n[0],B[1]+n[1]],[B[0]-n[0],B[1]-n[1]],[A[0]-n[0],A[1]-n[1]]];if(fl)fill(k,fl);stroke([k[0],k[1]],line,w,dash);stroke([k[2],k[3]],line,w,dash)}
+ for(const q of[ra,rb]){if(fl)fill(q,fl);stroke(q,line,w,dash)}return[ra,rb]}
+const annu=(a,b,col,l,dash)=>{X.beginPath();for(const q of[a,b]){q.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath()}X.fillStyle=col;X.fill('evenodd');stroke(a,l,1.5,dash);stroke(b,l,1.5,dash)};
+const E1=[0,1,0],E2=[0,0,1];
+function zone(lo,hi,al,solid,mv,front){if(al<.01)return;const z=M.zone,g=S.amp,dash=solid?[]:[7,4],ink=rgb('ink',.95),c=(lo+hi)/2;X.globalAlpha=al;const once=!front;
+ if(z.k==='slab'){const s=front?1:-1,U=lin(z.nu+1,-1,1),f=k=>[...U.map(u=>[u,-1]),...U.slice().reverse().map(u=>[u,1])].map(([u,v])=>{const p=z.P(u,v),N=z.N(u,v);return pt(add(id(p),N,g*(z.q(u,v)+k*(hi-lo)/2)+mv*6))}),vis=rot(z.N(0,0))[2]>=0?1:-1,a=f(s*vis);fill(a,rgb('zone',front?.26:.6));stroke(a,ink,1.5,dash,1);if(front){const b=f(-s*vis),n=z.nu+1;for(const i of[0,n-1,n,2*n-1])stroke([a[i],b[i]],rgb('ink',.8),1.2,dash)}}
+ if(z.k==='strip'&&once){const U=lin(31,-1,1),f=k=>U.map(u=>pt(add(id(z.P(u)),z.N(u),g*(z.q(u)+k*(hi-lo)/2)+mv*6))),a=[...f(1),...f(-1).reverse()];fill(a,rgb('zone',.65));stroke(a,ink,1.5,dash,1)}
+ if(z.k==='tube'&&once){const f=p=>add(add(id(p),z.o,g),[mv*5,mv*3,0]);tube(f(z.a),f(z.b),g*(hi-lo)/2,ink,rgb('zone',solid?.55:.4),1.5,dash)}
+ if(z.k==='ring'&&once){const o=z.c?[z.x,g*z.c[0]+mv*5,g*z.c[1]+mv*4]:id([z.x,0,0]);annu(circ3(o,E1,E2,z.r+g*lo),circ3(o,E1,E2,z.r+g*hi),rgb('zone',.7),ink,dash)}
+ if((z.k==='coax'||z.k==='coaxA')&&once){const f=x=>z.k==='coaxA'?id([x,0,0]):[x,g*(z.c[1]+z.c[3]*x/z.X)+mv*5,g*(z.c[2]+z.c[4]*x/z.X)+mv*4],a=f(z.x0??-z.X),b=f(z.x1??z.X),o=tube(a,b,z.r+g*hi,ink,rgb('zone',.1),1.5,dash),i=tube(a,b,z.r+g*lo,ink,0,1.2,dash);o.forEach((q,k)=>annu(q,i[k],rgb('zone',.75),ink,dash))}
+ if((z.k==='band'||z.k==='discs')){const f=h=>circ3(add(id([z.x,0,0]),[1,0,0],g*h),E1,E2,z.r),a=f(lo),b=f(hi);if(z.k==='band'){if(once){for(let i=0;i<48;i++)fill([a[i],a[i+1],b[i+1],b[i]],rgb('zone',.6));stroke(a,ink,1.5,dash);stroke(b,ink,1.5,dash)}}else{const q=front?b:a;fill(q,rgb('zone',front?.3:.55));stroke(q,ink,1.5,dash)}}
+ X.globalAlpha=1}
+function dial(){const k=M.kk,T=mod.tot,g=S.amp,pos=T?(sin(ph*.12)*.5+.5)*(M.g.length-1):k,i=Math.round(pos),r=M.X?M.rs[i]:M.rb,q=at(M.X?[M.x1,0,r]:[M.xs[i],0,M.rb]),a=pt(q),dir=M.X?[1,0,0]:[0,0,1],b=pt(add(q,dir,M.X?20:13)),v=M.g[i],j=(((PI/2-ph)/TAU%1+1)%1)*v.length,e=v[(j|0)%v.length],all=rng(M.g.flat()),c=(all.lo+all.hi)/2,an=(e-c)/max(all.d,.02)*4.2-PI/2,L=hypot(b[0]-a[0],b[1]-a[1])||1,o=[b[0]+(b[0]-a[0])/L*24,b[1]+(b[1]-a[1])/L*24];
+ X.globalAlpha=P.spin;stroke([a,b],rgb('ink'),4);ball(a,4,rgb('ink'));ball(o,25,rgb('bg'));X.strokeStyle=rgb('ink');X.lineWidth=2.5;X.beginPath();X.arc(o[0],o[1],25,0,TAU);X.stroke();for(let k=-4;k<5;k++){const w=-PI/2+k*.525;stroke([[o[0]+19*cos(w),o[1]+19*sin(w)],[o[0]+23*cos(w),o[1]+23*sin(w)]],rgb('ink'),1.2)}stroke([o,[o[0]+18*cos(an),o[1]+18*sin(an)]],rgb('med'),2.6);ball(o,2.5,rgb('med'));X.globalAlpha=1}
+function draw(){X=x3;used=[];cy=cos(V.yaw);sy=sin(V.yaw);cp=cos(V.pit);sp=sin(V.pit);X.clearRect(0,0,W,H);const re=ez(P.real||0),p=k=>P[k]||0,g=S.amp,D=mod.steps(),last=D.length-1,st=S.step,nw=(k,i,n)=>D[st][2][k]===1&&(st===0||!D[st-1][2][k])?cl(p(k)*(n+3)-i):p(k);
+ ph=p('spin')>.01?spin:0;body(p('body'),re);
+ const cloud=(k,a,c='ink')=>{if(p(k)<.01||!a)return;a.forEach((q,i)=>{const o=nw(k,i*.2,a.length*.2);if(o)ball(pt(at(q,re)),2.3,rgb(c,o))})};
+ if(p('dat')>.01&&M.dat)for(const d of M.dat){X.globalAlpha=p('dat');if(d.q){const q=d.q.map(v=>pt(id(v)));fill(q,rgb('asso',.13));stroke(q,rgb('asso'),1.8,[],1);if(p('dat')>.35)label(d.t,d.t.length<3?q[3]:q[0],d.t.length<3?0:-10,d.t.length<3?-14:32,'asso')}else{const a=pt(id(d.a)),b=pt(id(d.b));stroke([a,b],rgb('asso'),2,[16,4,3,4]);label(d.t,a,-6,46,'asso')}X.globalAlpha=1}
+ cloud('dpts',M.dp);
+ if(p('ted')>.01&&M.ted){X.globalAlpha=p('ted');const a=pt(id(M.ted.a)),b=pt(id(M.ted.b));stroke([a,b],rgb('asso'),2,[16,4,3,4]);label(M.ted.t,b,16,-14,'asso');X.globalAlpha=1}
+ if(p('secs')>.01&&M.secs)M.secs.forEach((q,i)=>{const o=nw('secs',i,M.secs.length);if(o){const a=q.map(v=>pt(v));fill(a,rgb('asso',.06*o));stroke(a,rgb('asso',.7*o),1.2)}});
+ if(p('fit')>.01){const z=M.zone,f=x=>[x,g*(z.c[1]+z.c[3]*x/z.X),g*(z.c[2]+z.c[4]*x/z.X)];X.globalAlpha=p('fit');tube(f(-z.X),f(z.X),z.r+g*z.c[0],rgb('asso'),rgb('asso',.08),2.2);const a=f(-z.X-8),b=f(z.X+8);stroke([pt(a),pt(b)],rgb('asso'),1.8,[16,4,3,4]);label('Cylindre associé',pt(a),-10,-60,'asso');X.globalAlpha=1}
+ const z=M.zone,fix=z.fix||z.noMv,mv=st===last-1&&!fix?(1-ez(p('zone')))*cos(p('zone')*7):0,md=(l=>[l-S.t/2,l+S.t/2])(z.lo!==undefined?(z.lo+z.hi)/2:0),mn=z.lo!==undefined?[z.lo,z.hi]:[-M.val/2,M.val/2],zs=f=>{zone(...md,min(1,p('zone')*(fix?1.3:2.5))*(1-.65*p('min')),0,mv,f);zone(...mn,p('min'),1,0,f)};
+ zs(false);
+ if(p('pairs')>.01&&M.pairs)M.pairs.forEach((q,i)=>{const o=nw('pairs',i*.25,M.pairs.length*.25);if(o)stroke(q.map(v=>pt(at(v))),rgb('asso',.7*o),1.3)});
+ const Dm=M.Dm?q=>pt(add(q,M.Dm(q),g)):q=>pt(at(q,re));
+ if(p('mesh')>.01&&M.lines)M.lines.forEach((l,i)=>{const o=nw('mesh',i,M.lines.length)*.85;if(o)stroke(l.map(Dm),rgb('med',o),1.7)});
+ if(p('mid')>.01&&M.mid)M.mid.forEach((q,i)=>{const o=nw('mid',i*.25,M.mid.length*.25);if(o)ball(Dm(q),3,rgb('med',o))});
+ cloud('pts',M.pts);
+ if(p('tan')>.01&&M.tan){X.globalAlpha=p('tan');const T=M.tan,q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>pt(add(id(T.P(u,v)),T.N(),g*T.q(u,v))));fill(q,rgb('med',.16));stroke(q,rgb('med'),2.4,[],1);if(p('tan')>.8)label('Plan tangent',q[3],10,-30,'med');X.globalAlpha=1}
+ if(p('main')>.01&&M.main){X.globalAlpha=p('main');const q=M.main.map(Dm);stroke(q,rgb('med'),3.4);if(p('main')>.9&&!p('spin'))label(M.mainT,q.reduce((a,b)=>b[1]<a[1]?b:a),-90,-36,'med');X.globalAlpha=1}
+ if(M.cen){const C=M.cen.C.map((c,i)=>pt(add(c,M.cen.dv[i],g))),n=C.length;if(p('line')>.01){const m=p('line')*(n-1),k=Math.floor(m),q=C.slice(0,k+1);if(k<n-1){const f=m-k;q.push([mix(C[k][0],C[k+1][0],f),mix(C[k][1],C[k+1][1],f)])}stroke(q,rgb('med'),3.6)}C.forEach((c,i)=>{const o=nw('cen',i,n);if(o)ball(c,4,rgb('med',o))});if(p('line')>.9)label(M.cen.t,C[n>>1],-150,-(M.C&&M.zs?70:26*sc),'med')}
+ zs(true);if(p('spin')>.01)dial();
+ if(M.lines&&p('mesh')>.9&&!p('main')&&!mod.run){const l=M.lines[(M.lines.length>8?M.lines.length>>2:0)],q=Dm(l[l.length>>1]);label(M.Dm?'Surface médiane extraite':mod.line||mod===MODS.cir?'Lignes extraites':'Surface extraite',q,-60,-48,'med')}
+ inset();if(mod.top)topv()}
+/* --- vue 2D --- */
+function band(w,yy,lo,hi,mn,st,last){if(st>=last-1){fill([[12,yy(lo)],[w-12,yy(lo)],[w-12,yy(hi)],[12,yy(hi)]],rgb('zone',.6));[lo,hi].forEach(v=>stroke([[12,yy(v)],[w-12,yy(v)]],rgb('ink'),1.4,[7,4]))}if(st===last)mn.forEach(v=>stroke([[12,yy(v)],[w-12,yy(v)]],rgb('ink'),2.2))}
+function inset(){X=x2;const w=c2.clientWidth,h=c2.clientHeight,I=M.inset,last=mod.steps().length-1,st=S.step,k0=st<1?0:1;X.clearRect(0,0,w,h);const t=S.t,z=[I.lo,I.hi];
+ if(I.k==='line'){const r=rng([...I.e,...z]),c=I.fix?0:(z[0]+z[1])/2,k=h*.38/max(r.hi-c,c-r.lo,t/2,.004),yy=v=>h/2-(v-c)*k,xx=u=>w/2+u*(w/2-20);band(w,yy,c-t/2,c+t/2,z,st,last);if(I.fix)stroke([[12,yy(0)],[w-12,yy(0)]],rgb('asso'),1.5,[16,4,3,4]);
+  const q=I.e.map((v,i)=>[xx(I.xs[i]),yy(k0?v:c)]);let a=[];const row=()=>{if(a.length)stroke(a,rgb('med',I.one?1:.4),I.one?2.4:1.3);a=[]};if(!(mod===MODS.cyl))q.forEach((v,i)=>{if(i&&I.xs[i]<=I.xs[i-1])row();a.push(v)});row();q.forEach(v=>ball(v,2.7,rgb('med')));if(I.tan){a=[];I.tan.forEach((v,i)=>{if(i&&I.xs[i]<=I.xs[i-1]){stroke(a,rgb('asso',.8),1.6);a=[]}a.push([xx(I.xs[i]),yy(k0?v:c)])});stroke(a,rgb('asso',.8),1.6)}}
+ if(I.k==='polar'){const c=(z[0]+z[1])/2,R0=h*.36,k=h*.075/max((z[1]-z[0])/2,t/2,.004),rr=v=>R0+(v-c)*k,C=[w/2,h/2],ci=(v,s,d)=>{X.beginPath();X.arc(...C,rr(v),0,TAU);X.strokeStyle=rgb(s);X.lineWidth=d.length?1.4:2.2;X.setLineDash(d);X.stroke();X.setLineDash([])};if(st>=last-1){X.beginPath();X.arc(...C,rr(c+t/2),0,TAU);X.arc(...C,rr(c-t/2),0,TAU,true);X.fillStyle=rgb('zone',.6);X.fill();ci(c-t/2,'ink',[7,4]);ci(c+t/2,'ink',[7,4])}if(st===last){ci(z[0],'ink',[]);ci(z[1],'ink',[])}const q=I.e.map((v,j)=>[C[0]-rr(k0?v:c)*sin(I.th[j]-PI/2),C[1]-rr(k0?v:c)*cos(I.th[j]-PI/2)]);stroke(q,rgb('med',.6),1.8,[],1);q.forEach(v=>ball(v,3,rgb('med')))}
+ if(I.k==='bull'||I.k==='bar'){const ex=max(t/2,M.val/2,...I.q.map(q=>max(abs(q[0]-(I.fix?0:I.o[0])),abs(q[1]-(I.fix?0:I.o[1])))),.004),k=h*.42/ex,o=I.fix?[0,0]:I.o,C=[w/2,h/2],f=q=>[C[0]+(q[0]-o[0])*k*k0,C[1]-(q[1]-o[1])*k*k0],cir=(r,d,fl)=>{X.beginPath();if(I.k==='bar'){X.rect(C[0]-r*k,8,2*r*k,h-16)}else X.arc(...C,r*k,0,TAU);if(fl){X.fillStyle=rgb('zone',.6);X.fill()}X.strokeStyle=rgb('ink');X.lineWidth=d.length?1.4:2.2;X.setLineDash(d);X.stroke();X.setLineDash([])};
+  if(st>=last-1)cir(t/2,[7,4],1);if(st===last)cir(M.val/2,[]);const n=f([0,0]);stroke([[n[0]-10,n[1]],[n[0]+10,n[1]]],rgb('asso'),2);stroke([[n[0],n[1]-10],[n[0],n[1]+10]],rgb('asso'),2);const q=I.q.map(f);stroke(q,rgb('med'),2.2);q.forEach(v=>ball(v,3.4,rgb('med')))}
+ if(I.k==='trace'){const r=rng(I.T?I.g.flat():[...I.g[I.kk],...z]),c=(z[0]+z[1])/2,k=h*.38/max(r.hi-c,c-r.lo,t/2,.004),yy=v=>h/2-(v-c)*k,n=I.g[0].length,xx=i=>14+i/n*(w-28);band(w,yy,c-t/2,c+t/2,z,st,last);I.g.forEach((g,j)=>{if(!I.T&&j!==I.kk)return;stroke([...g,g[0]].map((v,i)=>[xx(i),yy(k0?v:c)]),rgb('med',j===I.kk?1:.4),j===I.kk?2.6:1.4)});if(P.spin>.5){const j=(((PI/2-ph)/TAU%1+1)%1)*n;stroke([[xx(j),8],[xx(j),h-8]],rgb('ink'),1.6);ball([xx(j),yy(I.g[I.kk][(j|0)%n])],5,rgb('ink'))}}
+ if($('cap').textContent!==I.cap)$('cap').textContent=I.cap}
+/* --- cadre du haut : section, cercle parfait et points --- */
+function topv(){X=xT;const w=cT.clientWidth,h=cT.clientHeight;if(!w)return;X.clearRect(0,0,w,h);const i=cl(S.sec-1,0,M.xs.length-1),x=M.xs[i],d=M.val,mx=max(d/2,S.t/2,.004),wide=w>560,C=[wide?h*.56:w/2,h/2],R0=h*.34,k=h*.095/mx,last=mod.steps().length-1,st=S.step;
+ const pos=(t,e)=>[C[0]+(R0+e*k)*cos(t),C[1]-(R0+e*k)*sin(t)],ci=(e,s,lw,ds=[])=>{X.beginPath();X.arc(...C,R0+e*k,0,TAU);X.strokeStyle=rgb(s);X.lineWidth=lw;X.setLineDash(ds);X.stroke();X.setLineDash([])},x0=h*1.16,x1=w-18,ux=t=>x0+t/TAU*(x1-x0),uy=e=>h/2-e*h*.33/mx;
+ if(st>=last-1){X.beginPath();X.arc(...C,R0+S.t/2*k,0,TAU);X.arc(...C,R0-S.t/2*k,0,TAU,true);X.fillStyle=rgb('zone',.6);X.fill();ci(S.t/2,'ink',1.3,[7,4]);ci(-S.t/2,'ink',1.3,[7,4]);if(wide){fill([[x0,uy(S.t/2)],[x1,uy(S.t/2)],[x1,uy(-S.t/2)],[x0,uy(-S.t/2)]],rgb('zone',.6));[1,-1].forEach(s=>stroke([[x0,uy(s*S.t/2)],[x1,uy(s*S.t/2)]],rgb('ink'),1.3,[7,4]))}}
+ if(st===last){ci(d/2,'ink',2);ci(-d/2,'ink',2);if(wide)[1,-1].forEach(s=>stroke([[x0,uy(s*d/2)],[x1,uy(s*d/2)]],rgb('ink'),2))}
+ const f=lin(145,0,TAU).map(t=>[t,M.rel(x,t)]);stroke(f.map(([t,e])=>pos(t,e)),rgb('soft',.8),1.4,[],1);ci(0,'asso',2.8);stroke([[C[0]-9,C[1]],[C[0]+9,C[1]]],rgb('asso'),1.6);stroke([[C[0],C[1]-9],[C[0],C[1]+9]],rgb('asso'),1.6);
+ if(wide){stroke(f.map(([t,e])=>[ux(t),uy(e)]),rgb('soft',.8),1.4);stroke([[x0,uy(0)],[x1,uy(0)]],rgb('asso'),2.8)}
+ const E=M.th.map(t=>M.rel(x,t));M.th.forEach((t,j)=>{const e=E[j],c=rgb(e>0?'med':'asso');stroke([pos(t,0),pos(t,e)],c,2);ball(pos(t,e),4.2,rgb('ink'));if(wide){stroke([[ux(t),uy(0)],[ux(t),uy(e)]],c,2);ball([ux(t),uy(e)],4.2,rgb('ink'))}});
+ X.font=font;X.textAlign='center';X.fillStyle=rgb('ink');X.fillText('Cercle parfait (bleu)',C[0],C[1]-26);X.fillText('et points mesurés',C[0],C[1]+34);if(wide){X.fillText('Même section, déroulée sur un tour',(x0+x1)/2,20);X.font='14px system-ui,sans-serif';X.fillText('0°',x0+6,h-10);X.fillText('180°',(x0+x1)/2,h-10);X.fillText('360°',x1-14,h-10)}X.textAlign='start';
+ const r=rng(E),q=`Écarts au cercle parfait : de ${r.lo>0?'+':'−'}${fr(abs(r.lo))} à ${r.hi>0?'+':'−'}${mm(abs(r.hi))}.`;if($('secv').textContent!==q)$('secv').textContent=q}
+
+/* ===== boucle et interface ===== */
+let lt=0,play=0,hold=0,spin=0;const lay=['body','real','pts','dpts','dat','ted','secs','fit','pairs','mid','cen','line','mesh','main','tan','spin','zone','min'],slow=['pts','dpts','secs','pairs','mid','cen','line','mesh','zone'];
+function tick(now){requestAnimationFrame(tick);const dt=min(.05,(now-lt)/1e3||0);lt=now;const D=mod.steps(),T=D[S.step][2];let busy=0;for(const k of lay){const a=P[k]||0,b=T[k]||0;if(a!==b){busy=1;const v=dt/(b>a?(k==='real'?1.5:slow.includes(k)?2:.8):.5);P[k]=calm||abs(b-a)<=v?b:a+Math.sign(b-a)*v}}
+ for(const k of['yaw','pit']){const d=VT[k]-V[k];if(abs(d)>.002){busy=1;V[k]=calm?VT[k]:V[k]+d*min(1,dt*7)}}
+ let run=0;if(P.spin>.01&&!calm&&spin<TAU*8){spin+=dt*1.7;run=1}if(play&&!busy){hold+=dt;if(hold>(T.spin?6:3.4)){hold=0;if(S.step<D.length-1)go(S.step+1);else setPlay(0)}}
+ if((busy||dirty||run)&&W){dirty=0;draw()}}
+function setPlay(v){play=v;hold=0;$('play').textContent=v?'Pause':'Lire les étapes'}
+function go(i){S.step=cl(i,0,mod.steps().length-1);hold=0;spin=0;ui();const b=$('steps').children[S.step],q=$('steps').parentNode;q.scrollTo({left:b.offsetLeft-q.offsetLeft-60,behavior:calm?'auto':'smooth'})}
+const PN={sym:'Symbole',val:'Valeur',arrow:'Flèche',ref:'Références',ted:'Cotes encadrées'};
+function ui(){const D=mod.steps();S.step=min(S.step,D.length-1);$('plan').innerHTML=mod.draw();const has=$('plan').querySelector('[data-k=ref]');
+ document.querySelectorAll('#plan .k').forEach(e=>e.classList.toggle('on',e.dataset.k===S.part));if(S.part==='arrow'){document.querySelector('#plan .lead').setAttribute('stroke','var(--med)');document.querySelector('#plan .tip').setAttribute('fill','var(--med)')}
+ $('parts').innerHTML=Object.keys(PN).filter(k=>mod.why[k]).map(k=>`<button data-k="${k}" aria-pressed="${k===S.part}">${PN[k]}</button>`).join('');const[y,z]=mod.why[S.part]();$('why').innerHTML=`<h3>${y}</h3><p>${z}</p>`;
+ $('vars').innerHTML=(mod.vars||[]).filter(v=>!(v.k==='ge'&&mod.hideGE?.())).map(v=>`<fieldset><legend>${v.l}</legend><div class="row">${v.o.map(o=>`<button data-var="${v.k}" data-val="${o[0]}" aria-pressed="${String(S[v.k])===String(o[0])}">${o[1]}</button>`).join('')}</div></fieldset>`).join('');
+ $('steps').innerHTML=D.map((s,i)=>`<button data-i="${i}" ${i===S.step?'aria-current="step"':''}>${s[0]}</button>`).join('');const s=D[S.step];$('txt').innerHTML=`<h3>${s[0]}</h3><p>${s[1]}</p>`;$('prev').disabled=!S.step;$('next').disabled=S.step===D.length-1;for(const b of['prev','next'])$(b).style.opacity=$(b).disabled?.45:1;
+ const v=M.val,ok=v<=S.t,done=S.step===D.length-1;$('val').textContent=mm(v);$('val').hidden=$('valL').hidden=!done;$('valL').textContent=mod.ts;$('tolv').textContent=mm(S.t);$('ok').textContent=done?(ok?'Conforme (hors incertitude)':'Non conforme (hors incertitude)'):'Verdict à la dernière étape';$('ok').style.cssText=done?(ok?'background:var(--ink);color:var(--bg)':'background:var(--med);color:var(--bg)'):'padding-left:0;color:var(--soft);font-weight:500';
+ $('shapes').innerHTML=Object.entries(shp()).map(([k,a])=>`<button data-s="${k}" aria-pressed="${k===S.shape}">${a[0]} <span style="font-weight:400">(${a[1]})</span></button>`).join('');
+ $('n').min=mod.nr[0];$('n').max=mod.nr[1];$('nl').textContent=mod.nl;for(const k of['A','t','ref','n','amp'])$(k).value=S[k];$('lref').hidden=$('lref').style.display=mod.datum&&!(mod.hideGE?.())?'':'none';
+ $('oA').textContent=mm(S.A);$('ot').textContent=mm(S.t,2);$('oref').textContent=mm(S.ref);$('on').textContent=S.n;$('oamp').textContent='× '+S.amp;$('secw').hidden=!mod.top;if(mod.top){$('sec').max=S.n;S.sec=min(S.sec,S.n);$('sec').value=S.sec;$('osec').textContent=S.sec+' sur '+S.n}dirty=1}
+function calc(){M=mod.build(S.n);const f=mod.build(mod.nr[1]*2+1),a=M.val,b=f.val;$('under').innerHTML=`Avec ce réglage (${S.n}), le défaut calculé vaut <b>${mm(a)}</b> ; avec un palpage plus dense (${mod.nr[1]*2+1}), <b>${mm(b)}</b>.`+(b-a>.0015?' L\'échantillonnage sous-estime le défaut.':'');
+ const cur=S.shape,all=Object.keys(shp()).map(k=>{S.shape=k;return[k,mod.build(S.n).read]});S.shape=cur;const q=max(.1,S.t,...all.flatMap(([,r])=>r.map(v=>v[1])))*1.06;
+ $('cmp').innerHTML=all.map(([k,r])=>`<div><h3>${shp()[k][0]}</h3><div class="cb">${r.map(([n,v])=>`<span>${n}</span><span class="tr"><i class="${v>S.t?'no':''}" style="width:${v/q*100}%"></i><u style="left:${S.t/q*100}%"></u></span><span>${fr(v)}</span>`).join('')}</div></div>`).join('')}
+const upd=()=>{calc();ui()};
+const LK={rect:['Rectitude','rectitude.html'],plan:['Planéité','planeite.html']},SL={cir:'circularite',cyl:'cylindricite',pl:'profil-ligne',ps:'profil-surface',par:'parallelisme',per:'perpendicularite',inc:'inclinaison',loc:'localisation',coa:'coaxialite',sym:'symetrie',bc:'battement-circulaire',bt:'battement-total'};
+function nav(){const ic=(k,n,h,x)=>`<a href="${h}" title="${n}" aria-label="${n}" ${x}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${G[k]}"/></svg></a>`;$('nav').innerHTML=['Forme','Profil','Orientation','Position','Battement'].map(g=>`<div><h3>${g}</h3><span>${g==='Forme'?Object.entries(LK).map(([k,v])=>ic(k,v[0],v[1],'')).join(''):''}${Object.entries(MODS).filter(([,m])=>m.g===g).map(([k,m])=>ic(m.s,m.nom,'#'+SL[k],k===S.id?'aria-current="page"':'')).join('')}</span></div>`).join('')}
+function open(id,keep){mod=MODS[id];S.id=id;if(!keep){S.v=mod.v0||'';S.shape=Object.keys(shp())[0];S.step=0;S.n=mod.n0;S.part='arrow';for(const k in P)delete P[k];setPlay(0)}
+ if(!shp()[S.shape])S.shape=Object.keys(shp())[0];if(!mod.why[S.part])S.part='arrow';S.n=cl(S.n,...mod.nr);$('ttl').textContent=mod.nom;$('intro').innerHTML=mod.intro;const x=src.slice();$('notes').innerHTML=[...mod.notes,['Échantillonnage et incertitude','Points, filtre et critères sont à déclarer avec la mesure. Le verdict affiché ignore l\'incertitude (ISO 14253-1).'],[x[0],x[1]+(xsrc[id]?', '+xsrc[id]:'')+'. Vérifiez l\'édition en vigueur.']].map(n=>`<div><h3>${n[0]}</h3><p>${n[1]}</p></div>`).join('');
+ nav();upd();Object.assign(VT,M.view||VW['3d']);size()}
+const fromHash=()=>Object.keys(SL).find(k=>SL[k]===location.hash.slice(1));
+addEventListener('hashchange',()=>{const k=fromHash();if(k&&k!==S.id)open(k)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-var],[data-i],[data-s],[data-v],#nav a[href^="#"]');if(!b)return;const d=b.dataset;
+ if(b.tagName==='A'){e.preventDefault();const k=Object.keys(SL).find(k=>'#'+SL[k]===b.getAttribute('href'));try{history.replaceState(null,'','#'+SL[k])}catch(_){location.hash=SL[k]}open(k);$('nav').querySelector('[aria-current]').focus({preventScroll:true})}
+ else if(d.k){S.part=d.k;ui()}
+ else if(d.var){S[d.var]=d.var==='ge'?+d.val:d.val;if(!shp()[S.shape])S.shape=Object.keys(shp())[0];setPlay(0);upd();document.querySelector(`[data-var=${d.var}][data-val="${d.val}"]`)?.focus({preventScroll:true})}
+ else if(d.i){setPlay(0);go(+d.i);$('steps').children[S.step].focus({preventScroll:true})}
+ else if(d.s){S.shape=d.s;upd();$('shapes').querySelector(`[data-s=${d.s}]`).focus({preventScroll:true})}
+ else if(d.v)Object.assign(VT,d.v==='3d'&&M.view||VW[d.v])});
+for(const k of['A','t','ref','n','amp'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;upd()});$('sec').addEventListener('input',e=>{S.sec=+e.target.value;ui()});
+$('play').onclick=()=>{if(!play&&S.step===mod.steps().length-1)go(0);setPlay(!play)};$('prev').onclick=()=>{setPlay(0);go(S.step-1)};$('next').onclick=()=>{setPlay(0);go(S.step+1)};
+let dr=0;c3.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY];c3.setPointerCapture(e.pointerId)});
+const turn=(a,b)=>{V.yaw=VT.yaw=V.yaw+a;V.pit=VT.pit=cl(V.pit+b,-1.5,1.5708);dirty=1};
+c3.addEventListener('pointermove',e=>{if(!dr)return;turn((e.clientX-dr[0])*.008,(e.clientY-dr[1])*.008);dr=[e.clientX,e.clientY]});for(const t of['pointerup','pointercancel'])c3.addEventListener(t,()=>dr=0);
+c3.addEventListener('keydown',e=>{const m={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(m){e.preventDefault();turn(...m)}});
+const theme=()=>{cols();dirty=1},mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+const ro=new ResizeObserver(size);ro.observe(c3);ro.observe(c2);ro.observe(cT);document.fonts?.ready.then(()=>dirty=1);
+const hot=undefined,boot=d=>{const ok=d&&typeof d==='object'&&MODS[d.id];if(ok)for(const k in S)if(typeof d[k]===typeof S[k])S[k]=d[k];cols();size();open(ok?S.id:fromHash()||'cyl',ok);requestAnimationFrame(tick)};
+hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

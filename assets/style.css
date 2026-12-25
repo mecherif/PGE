@@ -83,3 +83,16 @@ footer p{margin:.2em 0}
 }
 @media print{.topbar,.toc,footer{display:none}.layout{display:block}.prose{border:0;padding:0}}
 .prose .caption{font-size:.92rem;color:var(--muted);font-style:italic;margin:-.4em 0 1em}
+
+/* Sous-menu d'une rubrique et cartes de modules */
+.subnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.subnav a{padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.4);color:#fff;text-decoration:none;font-weight:500;font-size:.95rem}
+.subnav a:hover{background:rgba(255,255,255,.15)}
+.subnav a.active{background:#fff;color:var(--accent)}
+.kicker a{color:inherit}
+.cards.modules{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));margin-top:20px;padding-bottom:24px;gap:18px}
+.cards.modules .card-img{height:120px}
+.cards.modules h3{margin:0 0 6px;font-size:1.15rem}
+.cards.modules h3 a{color:var(--ink);text-decoration:none}
+.renvoi{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 18px;border-radius:0 8px 8px 0;margin:1.4em 0}
+@media print{.subnav{display:none}}

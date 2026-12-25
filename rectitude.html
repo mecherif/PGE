@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rectitude de l'axe d'un cylindre · Mémo ingénieur</title>
+<meta name="description" content="Cours interactif de conception. Lire la spécification, construire la ligne médiane extraite, placer la zone de tolérance.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/gps.css">
+<style>
+.gps .read{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;margin-top:20px}
+.gps #plan{width:100%;height:auto;display:block}
+.gps #plan .k{cursor:pointer}
+.gps #plan .k rect.h{fill:var(--bg)}
+.gps #plan .k.on rect.h{fill:var(--zone)}
+.gps #plan .k.on text,.gps #plan .k.on .s{fill:#141413;stroke:#141413}
+.gps #plan .k.on text{stroke:none}
+.gps #plan text{font:500 25px system-ui,sans-serif;fill:var(--ink)}
+.gps #why{min-height:9.5em;margin-top:16px}
+.gps fieldset{border:0;padding:0;margin:0 0 14px}
+.gps legend{font-weight:700;padding:0;margin-bottom:6px}
+@media(max-width:820px){.gps .read{grid-template-columns:minmax(0,1fr)}
+.gps #why{min-height:0}}
+.gps #steps{display:flex;gap:6px;padding:3px 3px 10px}
+.gps #steps button{flex:none;padding-inline:11px}
+@media(min-width:900px){.gps #steps{flex-wrap:wrap}}
+.gps .stage{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(18px,2.5vw,36px);margin-top:12px}
+.gps .view{background:var(--field);position:relative}
+.gps #c3{display:block;width:100%;height:clamp(320px,44vw,520px);touch-action:pan-y;cursor:grab}
+.gps #c2{display:block;width:100%;height:230px;background:var(--field)}
+.gps .bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+.gps #txt{min-height:11em}
+.gps #out{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;margin:14px 0 0}
+.gps #out b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.gps #ok{display:inline-block;padding:3px 9px;font-weight:700}
+.gps .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 32px;margin-top:18px}
+.gps .ctl label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+.gps .ctl output{font-variant-numeric:tabular-nums}
+.gps input[type=range]{grid-column:1/-1;width:100%;height:36px;accent-color:var(--ink);margin:0;font-size:16px}
+@media(max-width:900px){.gps .stage{grid-template-columns:minmax(0,1fr)}
+.gps #txt{min-height:0}}
+.gps #cmp{display:grid;gap:22px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));margin-top:18px}
+.gps .cb{display:grid;grid-template-columns:8.2em 1fr 3.4em;gap:3px 10px;align-items:center;font-variant-numeric:tabular-nums}
+.gps .tr{position:relative;height:18px}
+.gps .tr i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.gps .tr i.no{background:var(--med)}
+.gps .tr u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--zone);outline:1px solid #141413}
+.gps .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px}
+.gps .notes p{margin:0}
+.gps a{color:inherit}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">M</span>Mémo ingénieur</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html" class="active">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html">Robotique</a></nav>
+</div></div>
+<main>
+<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg')"></div>
+  <div class="page-head-text"><p class="kicker"><a href="conception.html">Conception</a> · <a href="tolerances-geometriques.html">Tolérances géométriques</a> · module interactif</p>
+  <h1>Rectitude de l'axe d'un cylindre</h1><p class="lead">Lire la spécification, construire la ligne médiane extraite, placer la zone de tolérance.</p>
+  <nav class="subnav" aria-label="Conception"><a href="conception.html">Mémo conception</a><a href="defauts-piece.html">Défauts d'une pièce</a><a href="tolerances-geometriques.html" class="active">Tolérances géométriques</a><a href="ajustements.html">Ajustements</a><a href="etats-de-surface.html">États de surface</a></nav></div>
+</header>
+<div class="gps">
+<section class="band field">
+<nav class="symnav" aria-label="Caractéristiques géométriques"><div><h3>Forme</h3><span><a href="rectitude.html" aria-current="page" title="Rectitude" aria-label="Rectitude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"></path></svg></a><a href="planeite.html" title="Planéité" aria-label="Planéité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h14l6-12H8z"></path></svg></a><a href="tolerances-geometriques.html#circularite" title="Circularité" aria-label="Circularité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0z"></path></svg></a><a href="tolerances-geometriques.html#cylindricite" title="Cylindricité" aria-label="Cylindricité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 .01 0zM3 20L9 4M15 20L21 4"></path></svg></a></span></div><div><h3>Profil</h3><span><a href="tolerances-geometriques.html#profil-ligne" title="Profil d'une ligne" aria-label="Profil d'une ligne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0"></path></svg></a><a href="tolerances-geometriques.html#profil-surface" title="Profil d'une surface" aria-label="Profil d'une surface"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0z"></path></svg></a></span></div><div><h3>Orientation</h3><span><a href="tolerances-geometriques.html#parallelisme" title="Parallélisme" aria-label="Parallélisme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20L12 4M12 20L19 4"></path></svg></a><a href="tolerances-geometriques.html#perpendicularite" title="Perpendicularité" aria-label="Perpendicularité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M3 20h18"></path></svg></a><a href="tolerances-geometriques.html#inclinaison" title="Inclinaison" aria-label="Inclinaison"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19H3L19 6"></path></svg></a></span></div><div><h3>Position</h3><span><a href="tolerances-geometriques.html#localisation" title="Localisation" aria-label="Localisation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a6 6 0 1 0 .01 0zM12 2v20M2 12h20"></path></svg></a><a href="tolerances-geometriques.html#coaxialite" title="Coaxialité" aria-label="Coaxialité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0zM12 7.5a4.5 4.5 0 1 0 .01 0z"></path></svg></a><a href="tolerances-geometriques.html#symetrie" title="Symétrie" aria-label="Symétrie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10M3 12h18M7 18h10"></path></svg></a></span></div><div><h3>Battement</h3><span><a href="tolerances-geometriques.html#battement-circulaire" title="Battement circulaire" aria-label="Battement circulaire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20L17 5M17 5l-6 3M17 5l-1 7"></path></svg></a><a href="tolerances-geometriques.html#battement-total" title="Battement total" aria-label="Battement total"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L11 6M11 6l-5 3M11 6l0 6M13 19L20 6M20 6l-5 3M20 6l0 6M4 19h9"></path></svg></a></span></div></nav>
+
+<p style="margin-top:12px">Le cadre ne vise pas un axe idéal, toujours droit, mais la <strong>ligne médiane extraite</strong>, qu'il faut construire à partir de la surface mesurée.</p>
+<div class="read">
+<svg id="plan" viewBox="0 0 640 330" role="img" aria-label="Plan du cylindre avec sa cote et son cadre de tolérance de rectitude">
+<g stroke="var(--ink)" fill="none" stroke-width="2.5"><rect x="80" y="150" width="380" height="120" fill="var(--bg)" stroke-width="4"/><path d="M50 210h440" stroke-width="1.5" stroke-dasharray="34 7 6 7"/><path d="M460 150h62M460 270h62M510 150v120" stroke-width="1.5"/></g>
+<path d="M510 151l-5 17h10zM510 269l-5-17h10z" fill="var(--ink)"/><text x="522" y="218">⌀30</text><text x="522" y="246" style="font-size:20px">±0,1</text>
+<g class="k" data-k="arrow"><path id="lead" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path id="tip" fill="var(--ink)"/><path id="hit" fill="none" stroke="transparent" stroke-width="34"/></g>
+<g class="k" data-k="sym"><rect class="h" x="210" y="40" width="62" height="54" stroke="var(--ink)" stroke-width="2.5"/><path class="s" d="M224 67h34" stroke="var(--ink)" stroke-width="3"/></g>
+<g class="k" data-k="dia"><rect class="h" x="272" y="40" width="46" height="54"/><text id="diaT" x="295" y="76" text-anchor="middle">⌀</text></g>
+<g class="k" data-k="val"><rect class="h" x="318" y="40" width="82" height="54"/><text id="valT" x="354" y="76" text-anchor="middle">0,05</text></g>
+<path d="M272 40h128v54H272" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+</svg>
+<div>
+<h2>Lire la spécification</h2>
+<div class="row" id="parts" role="group" aria-label="Parties de l'indication"><button data-k="sym">Symbole</button><button data-k="dia">⌀</button><button data-k="val">Valeur</button><button data-k="arrow">Flèche</button><button data-k="ref">Références</button></div>
+<div id="why" aria-live="polite"></div>
+<fieldset><legend>Position de la flèche</legend><div class="row"><button id="mAxis" data-arrow="1">Alignée avec la cote</button><button id="mGen" data-arrow="0">Décalée de la cote</button></div></fieldset>
+<fieldset id="fDia"><legend>Symbole ⌀ devant la valeur</legend><div class="row"><button id="dOn" data-dia="1">Présent</button><button id="dOff" data-dia="0">Absent</button></div></fieldset>
+</div></div>
+</section>
+
+<section class="band">
+<h2>Construire l'élément, puis placer la zone</h2>
+<div class="scroll"><div id="steps"></div></div>
+<div class="stage">
+<div><div class="view"><canvas id="c3" tabindex="0" role="img" aria-label="Vue 3D du cylindre à l'étape choisie. Flèches du clavier pour tourner."></canvas></div>
+<div class="bar"><button id="play">Lire les étapes</button><button id="prev">Précédente</button><button id="next">Suivante</button><button data-v="3d">Vue 3D</button><button data-v="side">De face</button><button data-v="end">En bout</button></div></div>
+<div><div id="txt" aria-live="polite"></div><canvas id="c2" role="img" aria-labelledby="cap"></canvas><small id="cap"></small>
+<div id="out"><b id="val"></b><span id="valL"></span><b id="tolv"></b><span>tolérance</span></div><p style="margin-top:8px"><span id="ok"></span></p></div>
+</div>
+<h3 style="margin-top:18px">Modifier la pièce et la mesure</h3>
+<div class="row" id="shapes" role="group" aria-label="Forme du défaut"></div>
+<div class="ctl">
+<label for="A">Amplitude du défaut<output id="oA"></output><input type="range" id="A" min="0" max="0.15" step="0.005"></label>
+<label for="t">Tolérance<output id="ot"></output><input type="range" id="t" min="0.01" max="0.15" step="0.01"></label>
+<label for="phi">Orientation<output id="ophi"></output><input type="range" id="phi" min="0" max="180" step="5"></label>
+<label for="ov">Ovalisation<output id="oov"></output><input type="range" id="ov" min="0" max="0.06" step="0.005"></label>
+<label for="n">Sections mesurées<output id="on"></output><input type="range" id="n" min="3" max="25" step="1"></label>
+<label for="amp">Grossissement des écarts<output id="oamp"></output><input type="range" id="amp" min="1" max="120" step="1"></label>
+</div>
+<p id="under" style="margin-top:14px"></p>
+<small>Pièce fictive, ⌀30 × 120 mm. 24 points par section, calcul linéarisé (écarts très petits devant le diamètre).</small>
+</section>
+
+<section class="band field">
+<h2>Un même défaut, trois lectures</h2>
+<p>Chaque spécification ne voit qu'une partie du défaut. Le trait jaune marque la tolérance réglée plus haut ; une barre rouge la dépasse.</p>
+<div id="cmp"></div>
+</section>
+<section class="band">
+<h2>Ce que le cadre ne dit pas</h2>
+<div class="notes" style="margin-top:16px">
+<div><h3>Échantillonnage et filtrage</h3><p>Nombre de sections, de points et filtre changent le résultat. Sans indication sur le plan, ils sont à déclarer avec la mesure.</p></div>
+<div><h3>Position et orientation</h3><p>Une tolérance de forme n'a pas de référence. Un axe droit mais incliné ou décalé reste conforme.</p></div>
+<div><h3>Taille</h3><p>Par principe d'indépendance (ISO 8015), une taille locale correcte ne limite pas la courbure. Ⓔ ou Ⓜ créent un lien entre les deux ; ils ne sont pas traités ici.</p></div>
+<div><h3>Critère d'association</h3><p>Moindres carrés pour construire la ligne médiane, minimax pour évaluer son défaut. Évaluer aussi par moindres carrés donne une valeur égale ou supérieure.</p></div>
+<div><h3>Incertitude</h3><p>Le verdict affiché compare deux nombres. Une décision réelle suit une règle qui tient compte de l'incertitude (ISO 14253-1).</p></div>
+<div><h3>Textes à consulter</h3><p>ISO 1101:2017 (tolérancement, minimax par défaut), ISO 17450-1 (opérations), ISO 17450-3:2016 (ligne médiane extraite). Vérifiez l'édition en vigueur.</p></div>
+</div>
+</section>
+</div>
+</main>
+<footer><div class="wrap">
+  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste</p>
+
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,R=15,L=60,NT=24,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mm=(v,d=3)=>v.toFixed(d).replace('.',',')+' mm',cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ez=x=>x*x*(3-2*x);
+let S={axis:1,dia:1,part:'arrow',step:0,shape:'arc',A:.07,t:.05,phi:35,ov:.02,n:13,amp:80};
+const SH={arc:['Arc','flexion simple'],s:['En S','double flexion'],hel:['Hélice','flexion hors plan'],barrel:['Tonneau','diamètre variable, axe droit']};
+
+/* --- modèle : écart radial de la surface réelle --- */
+function mid(s,p){const f=p.phi*Math.PI/180,A=p.A;let a=0,b=0;
+ if(p.shape==='arc')a=A*(1/3-s*s);if(p.shape==='s')a=2*A*(s*s*s-.75*s);
+ if(p.shape==='hel'){a=A/2*Math.cos(Math.PI*s);b=A/2*Math.sin(Math.PI*s)}
+ return[a*Math.cos(f)-b*Math.sin(f)+.012*s,a*Math.sin(f)+b*Math.cos(f)-.02*s]}
+function dev(th,u,p){const s=u/L,[y,z]=mid(s,p);
+ return y*Math.cos(th)+z*Math.sin(th)+p.ov/2*Math.cos(2*th+.6)+(p.shape==='barrel'?p.A*(1/3-s*s):0)+.0012*Math.sin(5*th+3*s)+.0008*Math.sin(3*th-9*s)}
+function wfit(u,v,w){let a=0,b=0,c=0,d=0,e=0;u.forEach((x,i)=>{const k=w[i];a+=k;b+=k*x;c+=k*x*x;d+=k*v[i];e+=k*x*v[i]});const q=a*c-b*b;return Math.abs(q)<1e-14?[d/a,0]:[(d*c-e*b)/q,(a*e-b*d)/q]}
+/* zone cylindrique minimale : droite minimax, algorithme de Lawson */
+function minCyl(u,y,z){let w=u.map(()=>1/u.length),best={d:1e9};
+ for(let k=0;k<700;k++){const a=wfit(u,y,w),b=wfit(u,z,w),d=u.map((x,i)=>Math.hypot(y[i]-a[0]-a[1]*x,z[i]-b[0]-b[1]*x)),m=Math.max(...d);
+  if(2*m<best.d)best={d:2*m,a,b};if(m<1e-9)break;let q=0;w=w.map((x,i)=>{const v=x*d[i];q+=v;return v});w=w.map(x=>x/q)}
+ return best}
+/* bande minimale, solution exacte par les pentes des couples de points */
+function strip(u,v){let best={d:1e9};for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++){const m=(v[j]-v[i])/(u[j]-u[i]);let lo=1e9,hi=-1e9;for(let k=0;k<u.length;k++){const e=v[k]-m*u[k];if(e<lo)lo=e;if(e>hi)hi=e}if(hi-lo<best.d)best={d:hi-lo,a:[(hi+lo)/2,m]}}return best}
+function solve(p,n,full=1){const u=[...Array(n)].map((_,i)=>-L*.95+i*L*1.9/(n-1)),y=[],z=[],r=[],P=[];
+ u.forEach(x=>{let a=0,b=0,c=0;const q=[];for(let j=0;j<NT;j++){const th=j*TAU/NT,e=dev(th,x,p);q.push(e);a+=e*Math.cos(th);b+=e*Math.sin(th);c+=e}P.push(q);y.push(2*a/NT);z.push(2*b/NT);r.push(c/NT)});
+ const w=u.map(()=>1),ls=[wfit(u,y,w),wfit(u,z,w)],o={u,y,z,r,P,ls,r0:r.reduce((a,b)=>a+b)/n,cyl:minCyl(u,y,z)};
+ o.g=2*Math.max(...u.map((x,i)=>Math.hypot(y[i]-ls[0][0]-ls[0][1]*x,z[i]-ls[1][0]-ls[1][1]*x)));
+ if(full){o.pl=strip(u,y);o.gen={d:-1};for(let j=0;j<NT;j++){const s=strip(u,P.map(q=>q[j]));if(s.d>o.gen.d)o.gen={...s,j}}}
+ return o}
+let M=solve(S,S.n);
+const mode=()=>S.axis?(S.dia?'cyl':'pl'):'gen',val=o=>o[mode()].d;
+
+/* --- étapes --- */
+const G=[['Modèle nominal','Le plan décrit un cylindre parfait, d\'axe parfaitement droit. Rien de réel ne correspond à cette géométrie.',{surf:1,nom:1}],
+['Surface réelle','<b>Partition</b> : on isole la surface cylindrique réelle du reste de la pièce. Ses écarts sont grossis à l\'écran ; ramenez le grossissement à 1 et ils disparaissent.',{surf:1,real:1}],
+['Extraction','On palpe un nombre fini de points. Tout ce qui se passe entre eux est perdu.',{surf:.6,real:1,pts:1}],
+['Cylindre associé','<b>Association</b> d\'un cylindre idéal aux points, par moindres carrés totaux. Il ne sert qu\'à donner une direction : son axe est droit par construction.',{surf:.16,real:1,pts:.6,asso:1}]];
+const defs=()=>S.axis?[...G,
+['Sections','<b>Construction</b> de plans perpendiculaires à l\'axe du cylindre associé, et non à l\'axe nominal.',{surf:.16,real:1,pts:.8,ax:1,planes:1}],
+['Cercles et centres','Dans chaque section, on <b>associe</b> un cercle des moindres carrés. Son rayon reste libre ; seul son centre est conservé.',{surf:.1,real:1,pts:.7,ax:1,circ:1,cen:1}],
+['Ligne médiane','<b>Collection</b> des centres : c\'est la ligne médiane extraite, l\'élément tolérancé. Elle n\'est pas droite.',{surf:.12,real:1,ax:1,cen:1,line:1}],
+['Zone de tolérance',()=>S.dia?`Un cylindre de diamètre ${mm(S.t,2)}, libre en position et en orientation. On cherche s'il existe un placement qui contient toute la ligne médiane.`:`Deux plans parallèles distants de ${mm(S.t,2)}, perpendiculaires à la direction de la flèche (verticale ici). Dans l'autre direction, rien n'est limité.`,{surf:.07,real:1,cen:1,line:1,zone:1}],
+['Valeur du défaut',()=>`La plus petite zone contenant la ligne médiane (critère <b>minimax</b>, par défaut) donne le défaut. ${S.dia?`Avec une droite des moindres carrés, on lirait ${mm(M.g)}.`:''}`,{surf:.07,real:1,cen:1,line:1,min:1,zone:.5}]]
+:[...G,
+['Plans axiaux','<b>Construction</b> de plans contenant l\'axe du cylindre associé.',{surf:.16,real:1,pts:.7,ax:1,axpl:1}],
+['Lignes extraites','Chaque plan coupe la surface selon une génératrice extraite. L\'élément tolérancé est chacune de ces lignes, prise séparément.',{surf:.16,real:1,ax:1,gens:1}],
+['Zone de tolérance',()=>`Deux droites parallèles distantes de ${mm(S.t,2)}, dans le plan axial. La zone s'ajuste à chaque ligne ; la plus défavorable est montrée.`,{surf:.1,real:1,gens:.25,gw:1,zone:1}],
+['Valeur du défaut','La plus petite bande contenant la ligne la plus défavorable donne le défaut (critère <b>minimax</b>, par défaut).',{surf:.1,real:1,gens:.2,gw:1,min:1,zone:.5}]];
+
+/* --- couleurs, vues, rendu --- */
+const pr=document.createElement('span');pr.hidden=true;document.querySelector('.gps').append(pr);let K={};
+function cols(){for(const k of['bg','ink','soft','field','line','zone','med','asso','metal']){pr.style.color=`var(--${k})`;const m=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number);K[k]=m.slice(0,3)}}
+const rgb=(k,a=1)=>`rgba(${K[k].join()},${a})`;
+const c3=$('c3'),x3=c3.getContext('2d'),c2=$('c2'),x2=c2.getContext('2d'),off=document.createElement('canvas'),xo=off.getContext('2d');
+const V={yaw:-.55,pit:.38},VT={yaw:-.55,pit:.38},P={};let W,H,sc,dirty=1,X;
+function size(){const d=Math.min(devicePixelRatio||1,2);for(const c of[c3,c2]){c.width=c.clientWidth*d;c.height=c.clientHeight*d;c.getContext('2d').setTransform(d,0,0,d,0,0)}off.width=c3.width;off.height=c3.height;xo.setTransform(d,0,0,d,0,0);W=c3.clientWidth;H=c3.clientHeight;sc=Math.min(W/146,H/84);dirty=1}
+let cy,sy,cp,sp;const rot=(u,y,z)=>{const a=-u*sy+z*cy;return[u*cy+z*sy,y*cp-a*sp,y*sp+a*cp]};
+const pt=(u,y,z)=>{const p=rot(u,y,z);return[W/2+p[0]*sc,H/2-p[1]*sc,p[2]]};
+const path=(c,a,close)=>{c.beginPath();a.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(close)c.closePath()};
+const stroke=(a,col,w=2,dash=[],close)=>{path(X,a,close);X.strokeStyle=col;X.lineWidth=w;X.setLineDash(dash);X.lineJoin='round';X.stroke();X.setLineDash([])};
+const ring=(u,y,z,r,sl=[0,0])=>[...Array(49)].map((_,i)=>{const t=i*TAU/48,a=r*Math.cos(t),b=r*Math.sin(t);return pt(u-sl[0]*a-sl[1]*b,y+a,z+b)});
+/* cylindre idéal le long d'une droite (a,b), écarts grossis */
+function tube(a,b,r,col,fill,w=2,dash=[]){const g=S.amp,c=u=>[u,g*(a[0]+a[1]*u),g*(b[0]+b[1]*u)],e=[-L,L].map(u=>c(u)),d=rot(1,g*a[1],g*b[1]),q=Math.hypot(d[0],d[1]),sl=[g*a[1],g*b[1]];
+ const rs=e.map(p=>ring(...p,r,sl));if(q>.05){const n=[-d[1]/q*r*sc,d[0]/q*r*sc],s=e.map(p=>pt(...p)),k=[[s[0][0]+n[0],s[0][1]-n[1]],[s[1][0]+n[0],s[1][1]-n[1]],[s[1][0]-n[0],s[1][1]+n[1]],[s[0][0]-n[0],s[0][1]+n[1]]];
+  if(fill){X.fillStyle=fill;path(X,k,1);X.fill()}stroke([k[0],k[1]],col,w,dash);stroke([k[3],k[2]],col,w,dash)}
+ rs.forEach(r=>{if(fill){X.fillStyle=fill;path(X,r,1);X.fill()}stroke(r,col,w,dash)})}
+function label(t,p,dx,dy,col){X.font='500 15px system-ui,sans-serif';const w=X.measureText(t).width,x=cl(p[0]+dx,8,W-w-8),y=cl(p[1]+dy,18,H-10);X.strokeStyle=rgb(col,.9);X.lineWidth=1;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(cl(p[0],x,x+w),y+(dy<0?5:-15));X.stroke();X.fillStyle=rgb('field',.92);X.fillRect(x-4,y-15,w+8,21);X.fillStyle=rgb('ink');X.fillText(t,x,y)}
+function surface(al,re){if(al<.01)return;const g=S.amp*re,NU=30,N=48;xo.clearRect(0,0,W,H);
+ const q=(i,j)=>{const u=-L+i*2*L/NU,t=j*TAU/N,r=R+g*dev(t,u,S);return pt(u,r*Math.cos(t),r*Math.sin(t))};
+ const side=rot(1,0,0)[2]>0?NU:0,rows=[...Array(NU+1)].map((_,i)=>[...Array(N+1)].map((_,j)=>q(i,j)));
+ for(let j=0;j<N;j++){const t=(j+.5)*TAU/N,n=rot(0,Math.cos(t),Math.sin(t));if(n[2]<-.12)continue;const li=cl(.42+.5*n[1]+.32*n[2]-.18*n[0],.12,1.25),sp2=Math.pow(cl(n[1]*.62+n[2]*.72),14)*70;
+  xo.fillStyle=xo.strokeStyle=`rgb(${K.metal.map(v=>cl(v*(.5+li*.62)+sp2,0,255)|0)})`;xo.lineWidth=1;
+  for(let i=0;i<NU;i++){path(xo,[rows[i][j],rows[i+1][j],rows[i+1][j+1],rows[i][j+1]],1);xo.fill();xo.stroke()}}
+ path(xo,rows[side],1);xo.fillStyle=`rgb(${K.metal.map(v=>cl(v*1.22,0,255)|0)})`;xo.fill();xo.strokeStyle=rgb('ink',.5);xo.stroke();
+ x3.globalAlpha=al;x3.drawImage(off,0,0,W,H);x3.globalAlpha=1}
+const at=(l,u,g=S.amp)=>[u,g*(l[0][0]+l[0][1]*u),g*(l[1][0]+l[1][1]*u)];
+function draw(){X=x3;cy=Math.cos(V.yaw);sy=Math.sin(V.yaw);cp=Math.cos(V.pit);sp=Math.sin(V.pit);X.clearRect(0,0,W,H);const g=S.amp,re=ez(P.real||0),n=S.n,p=k=>P[k]||0,sl=[g*M.ls[0][1],g*M.ls[1][1]],vis=(k,i,m=n)=>cl(p(k)*(m+2)-i);
+ surface(p('surf'),re);
+ if(p('nom')>.02){X.globalAlpha=p('nom');stroke([pt(-L-9,0,0),pt(L+9,0,0)],rgb('ink'),1.8,[16,4,3,4]);label('Axe nominal',pt(-L-6,0,0),-10,-34,'ink');X.globalAlpha=1}
+ const P3=(i,j)=>{const t=j*TAU/NT,r=R+g*M.P[i][j],a=r*Math.cos(t),b=r*Math.sin(t);return pt(M.u[i]-sl[0]*a-sl[1]*b,a,b)};
+ if(p('planes')>.01)for(let i=0;i<n;i++){const a=vis('planes',i);if(!a)continue;const q=ring(...at(M.ls,M.u[i]),R*1.28,sl);X.fillStyle=rgb('asso',.07*a);path(X,q,1);X.fill();stroke(q,rgb('asso',.75*a),1.3)}
+ if(p('axpl')>.01||p('gens')>.01)for(let j=0;j<NT;j+=2){const a=vis('axpl',j/2,NT/2),t=j*TAU/NT,c=Math.cos(t),s=Math.sin(t);if(a){const k=1.3*R,e=[-L,L].map(u=>at(M.ls,u)),q=[pt(...e[0]),pt(...e[1]),pt(L,e[1][1]+k*c,e[1][2]+k*s),pt(-L,e[0][1]+k*c,e[0][2]+k*s)];X.fillStyle=rgb('asso',.06*a);path(X,q,1);X.fill();stroke(q,rgb('asso',.6*a),1.1,[],1)}}
+ if(p('gens')>.01)for(let j=0;j<NT;j++){const a=(S.step===5?vis('gens',j*.3,NT*.3):p('gens')*1.4)*Math.min(1,p('gens')*4);if(a)stroke(M.u.map((_,i)=>P3(i,j)),rgb('med',a),1.8)}
+ if(p('asso')>.02){X.globalAlpha=p('asso');tube(...M.ls,R+g*M.r0,rgb('asso'),rgb('asso',.08),2.2);X.globalAlpha=1}
+ const ax=Math.max(p('asso'),p('ax'));if(ax>.02){X.globalAlpha=ax;stroke([pt(...at(M.ls,-L-8)),pt(...at(M.ls,L+8))],rgb('asso'),1.8,[16,4,3,4]);label('Axe du cylindre associé',pt(...at(M.ls,-L-6)),-10,-58,'asso');X.globalAlpha=1}
+ if(p('pts')>.01){const m=S.step===2?p('pts'):1;for(let i=0;i<n;i++){const a=cl(m*(n+1)-i)*Math.min(1,p('pts')*1.2);if(!a)continue;for(let j=0;j<NT;j++){const q=P3(i,j),t=j*TAU/NT;X.fillStyle=rgb('ink',a*(rot(0,Math.cos(t),Math.sin(t))[2]>-.05?1:p('surf')>.4?0:.3));X.beginPath();X.arc(q[0],q[1],2.2,0,TAU);X.fill()}}}
+ if(p('circ')>.01)for(let i=0;i<n;i++){const a=vis('circ',i);if(a)stroke(ring(M.u[i],g*M.y[i],g*M.z[i],R+g*M.r[i],sl),rgb('asso',a*.85),1.6)}
+ const C=M.u.map((u,i)=>pt(u,g*M.y[i],g*M.z[i]));
+ /* zones */
+ const md=mode(),zone=(d,al,kind,mv)=>{if(al<.01)return;X.globalAlpha=al;const dk=rgb('ink',.95),f=rgb('zone',kind?.55:.36);
+  if(md==='cyl'){const a=M.cyl.a.slice(),b=M.cyl.b.slice();a[0]+=mv*.09;b[1]+=mv*.0011;tube(a,b,g*d/2,kind?dk:rgb('ink',.8),f,kind?1.6:1.4,kind?[]:[7,4])}
+  if(md==='pl'){const a=M.pl.a,l=[a,M.ls[1]],h=[1,-1].map(k=>[[-L,-1],[L,-1],[L,1],[-L,1]].map(([u,w])=>{const c=at(l,u);return pt(u,c[1]+k*g*d/2+mv*7,c[2]+w*R*.8)}));h.forEach(q=>{X.fillStyle=f;path(X,q,1);X.fill();stroke(q,dk,1.4,kind?[]:[7,4],1)})}
+  if(md==='gen'){const t=M.gen.j*TAU/NT,e=(u,k)=>{const r=R+g*(M.gen.a[0]+M.gen.a[1]*u+k*d/2)+mv*6;return pt(u,r*Math.cos(t),r*Math.sin(t))},q=[e(-L,1),e(L,1),e(L,-1),e(-L,-1)];X.fillStyle=rgb('zone',.6);path(X,q,1);X.fill();stroke(q,dk,1.4,kind?[]:[7,4],1)}
+  X.globalAlpha=1};
+ const mv=S.step===defs().length-2?Math.pow(1-ez(p('zone')),1)*Math.cos(p('zone')*7):0;zone(S.t,Math.min(1,p('zone')*2.5)*(p('min')>.01?1-.6*p('min'):1),0,mv);zone(val(M),p('min'),1,0);
+ if(p('line')>.01){const m=p('line')*(n-1),k=Math.floor(m),q=C.slice(0,k+1);if(k<n-1){const f=m-k;q.push([C[k][0]+(C[k+1][0]-C[k][0])*f,C[k][1]+(C[k+1][1]-C[k][1])*f])}stroke(q,rgb('med'),3.6)}
+ if(p('cen')>.01)C.forEach((c,i)=>{const a=vis('cen',i);if(a){X.fillStyle=rgb('med',a);X.beginPath();X.arc(c[0],c[1],4,0,TAU);X.fill()}});
+ if(p('gw')>.01){X.globalAlpha=p('gw');const q=M.u.map((_,i)=>P3(i,M.gen.j));stroke(q,rgb('med'),3.6);label('Génératrice la plus défavorable',q[n>>1],-70,-46,'med');X.globalAlpha=1}
+ if(p('line')>.9)label('Ligne médiane extraite',C[n>>1],-60,(R+9)*-sc*.75,'med');
+ const last=md==='cyl'?[M.cyl.a,M.cyl.b]:md==='pl'?[M.pl.a,M.ls[1]]:0;
+ if(last&&p('zone')>.95)label(`Zone ${S.dia?'⌀':''}${S.t.toFixed(2).replace('.',',')}`,pt(...at(last,L*.8)),-20,R*sc*.95,'ink');
+ inset()}
+/* --- vue 2D associée --- */
+function inset(){X=x2;const w=c2.clientWidth,h=c2.clientHeight,st=S.step,D=defs(),z=st>=D.length-2,md=mode(),g=S.amp,n=S.n;X.clearRect(0,0,w,h);let cap='';
+ const dot=(x,y,c,r=3)=>{X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,TAU);X.fill()};
+ if((z&&md==='gen')||(!S.axis&&st===5)){const o=M.gen,v=M.P.map(q=>q[o.j]),e=M.u.map((u,i)=>v[i]-o.a[0]-o.a[1]*u),k=(h*.36)/Math.max(o.d,S.t,.004),xx=u=>w/2+u/L*(w/2-18),yy=a=>h/2-a*k;
+  if(z){X.fillStyle=rgb('zone',.6);X.fillRect(18,yy(S.t/2),w-36,S.t*k);stroke([[18,yy(S.t/2)],[w-18,yy(S.t/2)]],rgb('ink'),1.4,[7,4]);stroke([[18,yy(-S.t/2)],[w-18,yy(-S.t/2)]],rgb('ink'),1.4,[7,4])}
+  if(st===D.length-1)[1,-1].forEach(s=>stroke([[18,yy(s*o.d/2)],[w-18,yy(s*o.d/2)]],rgb('ink'),2));
+  stroke(M.u.map((u,i)=>[xx(u),yy(e[i])]),rgb('med'),2.6);M.u.forEach((u,i)=>dot(xx(u),yy(e[i]),rgb('med')));cap='Profil de la génératrice la plus défavorable'+(z?', zone en jaune':'')}
+ else if(z){const l=md==='cyl'?[M.cyl.a,M.cyl.b]:[M.pl.a,M.ls[1]],q=M.u.map((u,i)=>[M.z[i]-l[1][0]-l[1][1]*u,M.y[i]-l[0][0]-l[0][1]*u]),ext=Math.max(S.t,val(M),.01),k=h*.42/ext*1,X0=w/2,Y0=h/2,k2=k*(md==='pl'?Math.min(1,ext/Math.max(...q.map(a=>Math.abs(a[0])*1.1),1e-6)*1):1);
+  if(md==='cyl'){X.beginPath();X.arc(X0,Y0,S.t/2*k*2*.5*2/2,0,TAU);X.fillStyle=rgb('zone',.6);X.fill();X.strokeStyle=rgb('ink');X.setLineDash([7,4]);X.lineWidth=1.5;X.stroke();X.setLineDash([]);if(st===D.length-1){X.beginPath();X.arc(X0,Y0,M.cyl.d/2*k,0,TAU);X.lineWidth=2.2;X.stroke()}}
+  else{X.fillStyle=rgb('zone',.6);X.fillRect(12,Y0-S.t/2*k,w-24,S.t*k);[1,-1].forEach(s=>stroke([[12,Y0+s*S.t/2*k],[w-12,Y0+s*S.t/2*k]],rgb('ink'),1.5,[7,4]));if(st===D.length-1)[1,-1].forEach(s=>stroke([[12,Y0+s*M.pl.d/2*k],[w-12,Y0+s*M.pl.d/2*k]],rgb('ink'),2.2))}
+  const s=q.map(a=>[X0-a[0]*k2,Y0-a[1]*k]);stroke(s,rgb('med'),2.2);s.forEach(a=>dot(a[0],a[1],rgb('med'),3.4));cap='Centres vus dans l\'axe de la zone, zone en jaune'+(st===D.length-1?', plus petite zone en trait plein':'')}
+ else{const pk=st===5?P.circ:st===4?P.planes:st===2?P.pts:1,i=cl(Math.floor((pk||0)*(n+2))-1,0,n-1),re=ez(P.real||0),k=h*.4/(R*1.25),f=j=>{const t=j*TAU/96,r=(R+g*re*dev(t,M.u[i],S))*k;return[w/2-r*Math.sin(t),h/2-r*Math.cos(t)]};
+  path(X,[...Array(96)].map((_,j)=>f(j)),1);X.fillStyle=rgb('metal',.45);X.fill();stroke([...Array(97)].map((_,j)=>f(j)),rgb('ink',.7),1.6);
+  stroke([[w/2-9,h/2],[w/2+9,h/2]],rgb('ink'),1.4);stroke([[w/2,h/2-9],[w/2,h/2+9]],rgb('ink'),1.4);
+  if(st>=2)for(let j=0;j<NT;j++){const a=f(j*4);dot(a[0],a[1],rgb('ink'),2.8)}
+  if(S.axis&&st>=5){const a=w/2-g*M.z[i]*k,b=h/2-g*M.y[i]*k;X.beginPath();X.arc(a,b,(R+g*M.r[i])*k,0,TAU);X.strokeStyle=rgb('asso');X.lineWidth=2.4;X.stroke();dot(a,b,rgb('med'),5)}
+  cap=st===0?'Section nominale':`Section ${i+1} sur ${n}. Croix : axe nominal`+(S.axis&&st>=5?' ; point rouge : centre du cercle associé':'')}
+ if($('cap').textContent!==cap)$('cap').textContent=cap}
+
+/* --- boucle --- */
+let last=0,play=0,hold=0;
+function tick(now){const dt=Math.min(.05,(now-last)/1e3||0);last=now;const D=defs(),T=D[S.step][2];let busy=0;
+ for(const k of['surf','real','nom','pts','asso','ax','planes','circ','cen','line','axpl','gens','gw','zone','min']){const a=P[k]||0,b=T[k]||0;if(a!==b){busy=1;const v=dt/(b>a?(['surf','nom','ax','gw','asso','min'].includes(k)?.8:2.2):.5);P[k]=calm||Math.abs(b-a)<=v?b:a+Math.sign(b-a)*v}}
+ for(const k of['yaw','pit']){const d=VT[k]-V[k];if(Math.abs(d)>.002){busy=1;V[k]=calm?VT[k]:V[k]+d*Math.min(1,dt*7)}}
+ if(play&&!busy){hold+=dt;if(hold>3.2){hold=0;if(S.step<D.length-1)go(S.step+1);else setPlay(0)}}
+ if((busy||dirty)&&W){dirty=0;draw()}requestAnimationFrame(tick)}
+function setPlay(v){play=v;hold=0;$('play').textContent=v?'Pause':'Lire les étapes'}
+function go(i){S.step=cl(i,0,defs().length-1);hold=0;ui();const b=$('steps').children[S.step],sc=$('steps').parentNode;sc.scrollTo({left:b.offsetLeft-sc.offsetLeft-60,behavior:calm?'auto':'smooth'})}
+
+/* --- textes et commandes --- */
+const why={sym:()=>['Symbole : rectitude','Une tolérance de forme. Elle s\'applique à une ligne, jamais à une surface entière.'],
+dia:()=>!S.axis?['⌀ : sans objet ici','Pour une génératrice, la zone est plane : deux droites parallèles. Un ⌀ n\'y a pas de sens.']:S.dia?['⌀ : zone cylindrique','La valeur est un diamètre. La ligne médiane est limitée dans toutes les directions autour de l\'axe.']:['Sans ⌀ : zone entre deux plans','La limitation n\'agit que dans une direction. L\'indication est à compléter par un indicateur de plan d\'orientation.'],
+val:()=>['Valeur : '+mm(S.t,2),S.axis?(S.dia?'Diamètre de la zone. Un point de la ligne médiane peut donc s\'écarter de '+mm(S.t/2)+' au plus de l\'axe de la zone.':'Distance entre les deux plans parallèles.'):'Distance entre les deux droites parallèles.'],
+arrow:()=>S.axis?['Flèche alignée avec la cote : élément médian','Dans le prolongement de la ligne de cote, elle désigne la ligne médiane extraite du cylindre.']:['Flèche décalée : élément intégral','Hors du prolongement de la cote, elle désigne la surface. Pour une rectitude : chaque génératrice extraite.'],
+ref:()=>S.axis&&!S.dia?['Aucune référence dans le cadre','La zone de tolérance n\'est pas contrainte en position. La direction de sa largeur est fixée par l\'indicateur de plan d\'orientation, qui s\'appuie sur une référence. La rectitude ne contraint que la forme.']:['Aucune référence','La zone de tolérance n\'est contrainte ni en position ni en orientation. La rectitude ne contraint que la forme.']};
+const press=(b,v)=>b.setAttribute('aria-pressed',!!v);
+function ui(){const D=defs();S.step=Math.min(S.step,D.length-1);
+ $('lead').setAttribute('d',S.axis?'M400 67h110v82':'M210 67h-60v82');$('hit').setAttribute('d',S.axis?'M400 67h110v82':'M210 67h-60v82');$('tip').setAttribute('d',S.axis?'M510 149l-7-22h14z':'M150 149l-7-22h14z');
+ const d=S.axis&&S.dia;$('diaT').textContent=d?'⌀':'';$('valT').textContent=S.t.toFixed(2).replace('.',',');
+ document.querySelectorAll('#plan .k').forEach(e=>e.classList.toggle('on',e.dataset.k===S.part));document.querySelectorAll('#parts button').forEach(e=>press(e,e.dataset.k===S.part));
+ $('lead').setAttribute('stroke',S.part==='arrow'?'var(--med)':'var(--ink)');$('tip').setAttribute('fill',S.part==='arrow'?'var(--med)':'var(--ink)');
+ const[y,z]=why[S.part]();$('why').innerHTML=`<h3>${y}</h3><p>${z}</p>`;
+ document.querySelectorAll('[data-arrow]').forEach(b=>press(b,+b.dataset.arrow===S.axis));document.querySelectorAll('[data-dia]').forEach(b=>{press(b,S.axis?+b.dataset.dia===S.dia:b.dataset.dia==='0');b.disabled=!S.axis;b.style.opacity=S.axis?1:.45});
+ $('steps').innerHTML=D.map((s,i)=>`<button data-i="${i}" ${i===S.step?'aria-current="step"':''}>${s[0]}</button>`).join('');
+ const s=D[S.step];$('txt').innerHTML=`<h3>${s[0]}</h3><p>${typeof s[1]==='function'?s[1]():s[1]}</p>`;
+ $('prev').disabled=!S.step;$('next').disabled=S.step===D.length-1;for(const b of['prev','next'])$(b).style.opacity=$(b).disabled?.45:1;
+ const v=val(M),ok=v<=S.t,done=S.step===D.length-1;$('val').textContent=mm(v);$('val').hidden=$('valL').hidden=!done;$('valL').textContent='défaut de rectitude';$('tolv').textContent=mm(S.t);
+ $('ok').textContent=done?(ok?'Conforme (hors incertitude)':'Non conforme (hors incertitude)'):'Verdict à la dernière étape';$('ok').style.cssText=done?(ok?'background:var(--ink);color:var(--bg)':'background:var(--med);color:var(--bg)'):'padding-left:0;color:var(--soft);font-weight:500';
+ $('shapes').innerHTML=Object.entries(SH).map(([k,a])=>`<button data-s="${k}" aria-pressed="${k===S.shape}">${a[0]} <span style="font-weight:400">(${a[1]})</span></button>`).join('');
+ for(const k of['A','t','phi','ov','n','amp'])$(k).value=S[k];
+ $('oA').textContent=mm(S.A);$('ot').textContent=mm(S.t,2);$('ophi').textContent=S.phi+'°';$('oov').textContent=mm(S.ov);$('on').textContent=S.n;$('oamp').textContent='× '+S.amp;dirty=1}
+function calc(){M=solve(S,S.n);const f=solve(S,61),a=val(M),b=val(f);$('under').innerHTML=`Avec ${S.n} sections, le défaut calculé vaut <b>${mm(a)}</b> ; avec 61 sections, <b>${mm(b)}</b>.`+(b-a>.0015?' L\'échantillonnage sous-estime le défaut.':'');
+ const sc=Math.max(.16,S.t),all=Object.keys(SH).map(k=>[k,solve({...S,shape:k},S.n)]);
+ $('cmp').innerHTML=all.map(([k,o])=>`<div><h3>${SH[k][0]}</h3><div class="cb">${[['Axe, avec ⌀',o.cyl.d],['Axe, sans ⌀',o.pl.d],['Génératrices',o.gen.d]].map(([n,v])=>`<span>${n}</span><span class="tr"><i class="${v>S.t?'no':''}" style="width:${v/sc*100}%"></i><u style="left:${S.t/sc*100}%"></u></span><span>${v.toFixed(3).replace('.',',')}</span>`).join('')}</div></div>`).join('')}
+const upd=()=>{calc();ui()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-arrow],[data-dia],[data-i],[data-s],[data-v]');if(!b)return;const d=b.dataset;
+ if(d.k){S.part=d.k;ui()}
+ else if(d.arrow){S.axis=+d.arrow;S.part='arrow';setPlay(0);upd()}
+ else if(d.dia){S.dia=+d.dia;S.part='dia';upd()}
+ else if(d.i){setPlay(0);go(+d.i);$('steps').children[S.step].focus({preventScroll:true})}
+ else if(d.s){S.shape=d.s;upd();$('shapes').querySelector(`[data-s=${d.s}]`).focus({preventScroll:true})}
+ else if(d.v){Object.assign(VT,{'3d':{yaw:-.55,pit:.38},side:{yaw:0,pit:0},end:{yaw:-1.5708,pit:0}}[d.v])}});
+for(const k of['A','t','phi','ov','n','amp'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;upd()});
+$('play').onclick=()=>{if(!play&&S.step===defs().length-1)go(0);setPlay(!play)};$('prev').onclick=()=>{setPlay(0);go(S.step-1)};$('next').onclick=()=>{setPlay(0);go(S.step+1)};
+let dr=0;c3.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY];c3.setPointerCapture(e.pointerId)});
+const turn=(a,b)=>{V.yaw=VT.yaw=V.yaw+a;V.pit=VT.pit=cl(V.pit+b,-1.4,1.4);dirty=1};
+c3.addEventListener('pointermove',e=>{if(!dr)return;turn((e.clientX-dr[0])*.008,(e.clientY-dr[1])*.008);dr=[e.clientX,e.clientY]});for(const t of['pointerup','pointercancel'])c3.addEventListener(t,()=>dr=0);
+c3.addEventListener('keydown',e=>{const m={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(m){e.preventDefault();turn(...m)}});
+const theme=()=>{cols();dirty=1},mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+const ro=new ResizeObserver(size);ro.observe(c3);ro.observe(c2);document.fonts?.ready.then(()=>dirty=1);
+const hot=undefined,boot=d=>{if(d&&typeof d==='object')for(const k in S)if(typeof d[k]===typeof S[k])S[k]=d[k];if(!SH[S.shape])S.shape='arc';if(!why[S.part])S.part='arrow';cols();size();upd();requestAnimationFrame(tick)};
+hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

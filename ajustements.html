@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajustements et jeux · Mémo ingénieur</title>
+<meta name="description" content="Cours interactif de conception. Assemblage arbre et alésage, position des lettres et lecture des tableaux de tolérances normalisées.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/gps.css">
+<style>
+.gps canvas{display:block;width:100%}
+.gps #cM{height:430px;background:var(--bg);margin-top:18px}
+.gps #cL{height:520px;cursor:pointer}
+.gps .gr legend{font-size:19px}
+.gps .gh legend{color:var(--asso)}
+.gps .gs legend{color:var(--med)}
+.gps .gh input{accent-color:var(--asso)!important}
+.gps .gs input{accent-color:var(--med)!important}
+.gps .set b{font-size:18px}
+.gps .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:18px 36px;margin-top:16px;align-items:start}
+.gps .set label.s{display:grid;grid-template-columns:1fr auto;font-weight:500}
+.gps .set output{font-weight:700}
+.gps input[type=range]{grid-column:1/-1;width:100%;height:40px;accent-color:var(--ink);margin:0}
+.gps input[type=number]{font:500 18px system-ui,sans-serif;width:7em;min-height:44px;padding:6px 10px;border:1.5px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink)}
+.gps fieldset{border:0;padding:0;margin:0}
+.gps legend{font-weight:700;padding:0;margin-bottom:6px}
+.gps #res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px 30px;margin-top:18px}
+.gps #res b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+@media(max-width:820px){.gps .set{grid-template-columns:minmax(0,1fr)}
+.gps #cM{height:560px}}
+.gps table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;min-width:100%}
+.gps th,.gps td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.gps th{font-weight:700}
+.gps td:first-child,.gps th:first-child{text-align:left;position:sticky;left:0;background:var(--field);font-weight:500}
+.gps tr.r td{background:color-mix(in srgb,var(--zone) 28%,var(--field))}
+.gps td.x{background:var(--zone)!important;color:#141413;font-weight:700;outline:2px solid #141413;outline-offset:-2px}
+.gps th.x{text-decoration:underline;text-underline-offset:4px}
+.gps .box{overflow:auto;max-height:430px;margin:10px 0 6px}
+.gps .box thead th{position:sticky;top:0;background:var(--field);z-index:1}
+.gps .box thead th:first-child{z-index:2}
+.gps #calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px 44px;margin-top:20px}
+.gps #calc ol{margin:0;padding-left:1.3em}
+.gps #calc li{margin-bottom:7px}
+.gps #com{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 34px;margin-top:16px}
+.gps #com div{display:grid;grid-template-columns:7em 1fr;gap:12px;align-items:center}
+.gps #com small{line-height:1.35}
+.gps #q input{width:8em}
+.gps .n3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px;margin-top:16px}
+.gps .n3 p{margin:0}
+.gps .wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:18px 40px;align-items:center}
+.gps #cI{height:340px;background:var(--bg)}
+@media(max-width:760px){.gps .wide{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">M</span>Mémo ingénieur</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html" class="active">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html">Robotique</a></nav>
+</div></div>
+<main>
+<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg')"></div>
+  <div class="page-head-text"><p class="kicker"><a href="conception.html">Conception</a> · module interactif</p>
+  <h1>Ajustements et jeux</h1><p class="lead">Assemblage arbre et alésage, position des lettres et lecture des tableaux de tolérances normalisées.</p>
+  <nav class="subnav" aria-label="Conception"><a href="conception.html">Mémo conception</a><a href="defauts-piece.html">Défauts d'une pièce</a><a href="tolerances-geometriques.html">Tolérances géométriques</a><a href="ajustements.html" class="active">Ajustements</a><a href="etats-de-surface.html">États de surface</a></nav></div>
+</header>
+<div class="gps">
+<section class="band field">
+<p style="margin-top:12px">Dans <strong id="code"></strong>, la <strong>lettre</strong> place la tolérance par rapport au diamètre nominal, le <strong>chiffre</strong> fixe sa largeur. Majuscule pour l'alésage, minuscule pour l'arbre.</p>
+<div class="set">
+<fieldset class="gr gh"><legend>Alésage <output id="oh"></output></legend>
+<label class="s" for="leth">Lettre (position)<b id="oLh"></b><input type="range" id="leth" min="0" max="16" step="1"></label>
+<label class="s" for="quah">Qualité (largeur)<b id="oQh"></b><input type="range" id="quah" min="5" max="12" step="1"></label></fieldset>
+<fieldset class="gr gs"><legend>Arbre <output id="os"></output></legend>
+<label class="s" for="lets">Lettre (position)<b id="oLs"></b><input type="range" id="lets" min="0" max="16" step="1"></label>
+<label class="s" for="quas">Qualité (largeur)<b id="oQs"></b><input type="range" id="quas" min="5" max="12" step="1"></label></fieldset>
+<fieldset><legend><label for="dia">Diamètre nominal (mm)</label></legend><input type="number" id="dia" min="1" max="500" step="1" inputmode="decimal"></fieldset>
+</div>
+<canvas id="cM" role="img" aria-label="Assemblage de l'arbre dans l'alésage et zones de tolérance"></canvas>
+<div class="row" style="margin-top:10px"><button id="go">Remonter l'arbre</button><button data-m="1">Pièces au jeu maxi</button><button data-m="0">Pièces moyennes</button><button data-m="-1">Pièces au jeu mini</button></div>
+<div id="res" aria-live="polite"></div>
+</section>
+<section class="band">
+<h2>La position des lettres</h2>
+<p>Chaque rectangle est un intervalle de tolérance, dessiné à l'échelle pour votre diamètre et votre qualité. Cliquez sur une lettre pour l'essayer dans l'assemblage.</p>
+<canvas id="cL" style="margin-top:12px" role="img" aria-label="Position des intervalles de tolérance pour les lettres A à U et a à u"></canvas>
+<div class="tr3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px 38px;margin-top:18px">
+<div><h3>De A à G, de a à g</h3><p>L'alésage est plus grand que le nominal, l'arbre plus petit. Avec H ou h en face, il y a toujours du jeu.</p></div>
+<div><h3>H et h touchent le zéro</h3><p>H part du nominal vers le plus, h du nominal vers le moins. Ce sont les deux bases du système d'ajustements.</p></div>
+<div><h3>De K à U, de k à u</h3><p>L'arbre dépasse le nominal, l'alésage passe en dessous. Avec H ou h en face, l'ajustement devient incertain, puis serré. JS et js sont centrés sur le zéro.</p></div></div>
+</section>
+<section class="band field">
+<h2>Lire les tableaux</h2>
+<p>Deux tableaux suffisent. Les cases jaunes sont celles de l'ajustement en cours.</p>
+<h3 style="margin-top:18px">1. Largeur de l'intervalle : IT, en µm</h3>
+<div class="box" id="tIT"></div>
+<h3 style="margin-top:22px">2. Position : écart fondamental de l'arbre, en µm</h3>
+<p>De a à h, c'est l'écart supérieur es. De k à u, c'est l'écart inférieur ei.</p>
+<div class="box" id="tFD"></div>
+<h3 style="margin-top:22px">3. Calcul des cotes limites</h3>
+<div id="calc"></div>
+</section>
+<section class="band">
+<h2>Ajustements courants</h2>
+<p>En système à alésage normal, le plus répandu : l'alésage reste H, seul l'arbre change. Usages indicatifs.</p>
+<div id="com"></div>
+<h2 style="margin-top:40px">À vous de lire</h2>
+<div id="q"></div>
+</section>
+<section class="band field">
+<h2>Points de vigilance</h2>
+<div class="n3">
+<div class="wide"><div><h3>Le chiffre n'est pas une valeur</h3><p>IT7 vaut 10 µm à 3 mm et 63 µm à 500 mm. À qualité égale, la tolérance grandit avec le diamètre, mais de moins en moins vite.</p><p id="itN" style="margin-top:10px" aria-live="polite"></p><p style="margin-top:10px"><small>Paliers : valeurs du tableau, par plage de diamètres. Tirets : formule d'origine, proche d'une racine cubique du diamètre.</small></p></div><canvas id="cI" role="img" aria-label="Courbes de la tolérance IT en fonction du diamètre nominal"></canvas></div>
+<div><h3>Un code ne suffit plus</h3><p>Par défaut, la taille se vérifie entre deux points. Un arbre courbe peut donc respecter g6 et ne pas entrer. Pour garantir l'assemblage, ajoutez l'exigence d'enveloppe Ⓔ.</p></div>
+
+<div><h3>Cas de l'alésage serré</h3><p>Pour K, M, N (jusqu'à IT8) et P à U (jusqu'à IT7), on ajoute Δ = ITn − ITn−1. H7/p6 et P7/h6 donnent ainsi le même serrage.</p></div>
+<div><h3>Température</h3><p>Les cotes valent à 20 °C. Un alésage en aluminium et un arbre en acier perdent ou gagnent du jeu en service : environ 0,3 µm par °C pour ⌀25.</p></div>
+<div><h3>Pièces moyennes</h3><p>Jeu maxi et mini sont des cas extrêmes. En série, la plupart des couples se situent près du jeu moyen, sauf si le procédé est décalé.</p></div>
+<div><h3>Source des valeurs</h3><p>ISO 286-1:2010. Tableaux ressaisis pour l'enseignement et recoupés ; pour un plan de fabrication, vérifiez dans la norme. Lettres peu courantes (cd, ef, fg, j, v à zc) non traitées.</p></div>
+</div>
+</section>
+</div>
+</main>
+<footer><div class="wrap">
+  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste</p>
+
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),{abs,max,min,sin,round}=Math,cl=(v,a,b)=>max(a,min(b,v)),sg=v=>v===0?'0':(v>0?'+':'−')+String(abs(v)).replace('.',','),n1=v=>(v<0?'−':'')+String(abs(round(v*10)/10)).replace('.',','),mm=v=>v.toFixed(4).replace(/0$/,'').replace('.',',');
+const E=[3,6,10,18,30,50,80,120,180,250,315,400,500],IT={4:[3,4,4,5,6,7,8,10,12,14,16,18,20],5:[4,5,6,8,9,11,13,15,18,20,23,25,27],6:[6,8,9,11,13,16,19,22,25,29,32,36,40],7:[10,12,15,18,21,25,30,35,40,46,52,57,63],8:[14,18,22,27,33,39,46,54,63,72,81,89,97],9:[25,30,36,43,52,62,74,87,100,115,130,140,155],10:[40,48,58,70,84,100,120,140,160,185,210,230,250],11:[60,75,90,110,130,160,190,220,250,290,320,360,400],12:[100,120,150,180,210,250,300,350,400,460,520,570,630]};
+const F=[3,6,10,14,18,24,30,40,50,65,80,100,120,140,160,180,200,225,250,280,315,355,400,450,500],mi=F.map(v=>E.findIndex(e=>v<=e)),sp=a=>mi.map(i=>a[i]);
+const L=['a','b','c','d','e','f','g','h','js','k','m','n','p','r','s','t','u'];
+const FD={a:[-270,-270,-280,-290,-290,-300,-300,-310,-320,-340,-360,-380,-410,-460,-520,-580,-660,-740,-820,-920,-1050,-1200,-1350,-1500,-1650],b:[-140,-140,-150,-150,-150,-160,-160,-170,-180,-190,-200,-220,-240,-260,-280,-310,-340,-380,-420,-480,-540,-600,-680,-760,-840],c:[-60,-70,-80,-95,-95,-110,-110,-120,-130,-140,-150,-170,-180,-200,-210,-230,-240,-260,-280,-300,-330,-360,-400,-440,-480],
+d:sp([-20,-30,-40,-50,-65,-80,-100,-120,-145,-170,-190,-210,-230]),e:sp([-14,-20,-25,-32,-40,-50,-60,-72,-85,-100,-110,-125,-135]),f:sp([-6,-10,-13,-16,-20,-25,-30,-36,-43,-50,-56,-62,-68]),g:sp([-2,-4,-5,-6,-7,-9,-10,-12,-14,-15,-17,-18,-20]),h:sp(Array(13).fill(0)),k:sp([0,1,1,1,2,2,2,3,3,4,4,4,5]),m:sp([2,4,6,7,8,9,11,13,15,17,20,21,23]),n:sp([4,8,10,12,15,17,20,23,27,31,34,37,40]),p:sp([6,12,15,18,22,26,32,37,43,50,56,62,68]),
+r:[10,15,19,23,23,28,28,34,34,41,43,51,54,63,65,68,77,80,84,94,98,108,114,126,132],s:[14,19,23,28,28,35,35,43,43,53,59,71,79,92,100,108,122,130,140,158,170,190,208,232,252],t:[null,null,null,null,null,null,41,48,54,66,75,91,104,122,134,146,166,180,196,218,240,268,294,330,360],u:[18,23,28,33,33,41,48,60,70,87,102,124,144,170,190,210,236,258,284,315,350,390,435,490,540]};
+/* écarts [inférieur, supérieur] en µm ; null si la classe n'est pas définie */
+function shaft(l,q,D){const i=F.findIndex(v=>D<=v),t=IT[q][mi[i]];if(l==='js')return{lo:-t/2,hi:t/2,t,fd:null,i};let f=FD[l][i];if(f===null)return null;if(l==='k'&&q>7)f=0;return'abcdefgh'.includes(l)?{lo:f-t,hi:f,t,fd:f,i}:{lo:f,hi:f+t,t,fd:f,i}}
+function hole(l,q,D){const i=F.findIndex(v=>D<=v),j=mi[i],t=IT[q][j];if(l==='js')return{lo:-t/2,hi:t/2,t,fd:null,i,dl:0};let f=FD[l][i];if(f===null)return null;if('abcdefgh'.includes(l))return{lo:-f,hi:-f+t,t,fd:f,i,dl:0};
+ const lim=l==='k'||l==='m'||l==='n'?8:7,use=D>3&&q<=lim,dl=use?t-IT[q-1][j]:0;if(l==='k'&&q>8){if(D>3)return null;f=0}if(l==='n'&&q>8&&D>3)f=0;let hi=-f+dl;if(l==='m'&&q===6&&D>250&&D<=315)hi=-9;return{lo:hi-t,hi,t,fd:f,i,dl}}
+const S={D:25,h:'h',hq:7,s:'g',sq:6,m:0};const up=l=>l==='js'?'JS':l.toUpperCase();let Hh,Ss,rz;
+const near=(fn,l,q,D,dir)=>{let i=L.indexOf(l);for(let k=0;k<17;k++){const r=fn(L[i],q,D);if(r)return L[i];i=(i+dir+17)%17}return'h'};
+const pr=document.createElement('span');pr.hidden=true;document.querySelector('.gps').append(pr);let K={};function cols(){for(const k of['bg','ink','soft','field','line','zone','med','asso','metal']){pr.style.color=`var(--${k})`;K[k]=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number).slice(0,3)}}
+const rgb=(k,a=1)=>`rgba(${K[k].join()},${a})`;let X,w,h;const ctx=c=>{const d=min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;if(c.width!==round(w*d)||c.height!==round(h*d)){c.width=round(w*d);c.height=round(h*d)}X=c.getContext('2d');X.setTransform(d,0,0,d,0,0);X.clearRect(0,0,w,h)};
+const line=(a,c,l=2,ds=[])=>{X.beginPath();a.forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.strokeStyle=c;X.lineWidth=l;X.setLineDash(ds);X.stroke();X.setLineDash([])},rect=(x,y,W,H,c)=>{X.fillStyle=c;X.fillRect(x,y,W,H)},poly=(a,c)=>{X.beginPath();a.forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.closePath();X.fillStyle=c;X.fill()};
+const txt=(t,x,y,al='center',c='ink',f='500 15px',bg)=>{X.font=f+' system-ui,sans-serif';const m=X.measureText(t).width,x0=al==='end'?x-m:al==='center'?x-m/2:x;if(bg){rect(x0-3,y-14,m+6,19,rgb(bg,.9))}X.fillStyle=rgb(c);X.fillText(t,x0,y)};
+const arr=(x,a,b,c)=>{line([[x,a],[x,b]],c,2);const s=b>a?1:-1;if(abs(b-a)>16){poly([[x,a],[x-4,a+8*s],[x+4,a+8*s]],c);poly([[x,b],[x-4,b-8*s],[x+4,b-8*s]],c)}};
+const hatch=(x,y,W,H,c)=>{X.save();X.beginPath();X.rect(x,y,W,H);X.clip();X.strokeStyle=c;X.lineWidth=1;for(let i=-H;i<W;i+=11){X.beginPath();X.moveTo(x+i,y+H);X.lineTo(x+i+H,y);X.stroke()}X.restore()};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let T=calm?1:0,ph=0;
+function drawM(){ctx($('cM'));const nar=w<700,aw=nar?w:w*.6,ah=nar?h*.55:h,zx=nar?0:aw,zy=nar?ah:0,zw=w-zx,zh=h-zy;
+ /* pièces choisies : m = 1 jeu maxi, 0 moyennes, -1 jeu mini */
+ const f=(S.m+1)/2,dh=Hh.lo+(Hh.hi-Hh.lo)*f,ds=Ss.hi-(Ss.hi-Ss.lo)*f,j=dh-ds,cx=aw*.06,cw=aw*.88,x0=cx+cw*.42,x1=cx+cw,cy=ah/2,R=ah*.2,span=max(abs(Hh.hi),abs(Hh.lo),abs(Ss.hi),abs(Ss.lo),12),k=min(ah*.1/span,1.6),rh=R+dh*k,rs=R+ds*k,B=ah*.42,press=j<0;
+ const p=press?(T<.35?T/.35*.42:.42+(T-.35)/.65*.58):1-(1-T)**2,shx=x1+26-(1-p)*(x1-x0+70),fl=!press&&T>=1&&!calm?sin(ph)*j*k*.96:0,y=cy+fl;
+ for(const s of[-1,1]){const a=s<0?cy-B:cy+rh;rect(x0,a,x1-x0,B-rh,rgb('asso',.2));hatch(x0,a,x1-x0,B-rh,rgb('asso',.55));line([[x0,a],[x1,a],[x1,a+B-rh],[x0,a+B-rh],[x0,a]],rgb('asso'),2)}
+ const sx0=min(shx-(x1-x0)-120,cx-40);X.save();X.beginPath();X.rect(0,0,aw,ah);X.clip();const g=X.createLinearGradient(0,y-rs,0,y+rs),mt=(q)=>`rgb(${K.metal.map(v=>cl(v*q,0,255)|0)})`;g.addColorStop(0,mt(.8));g.addColorStop(.3,mt(1.35));g.addColorStop(1,mt(.6));X.fillStyle=g;X.beginPath();X.moveTo(sx0,y-rs);X.lineTo(shx-6,y-rs);X.lineTo(shx,y-rs+7);X.lineTo(shx,y+rs-7);X.lineTo(shx-6,y+rs);X.lineTo(sx0,y+rs);X.fill();X.strokeStyle=rgb('med');X.lineWidth=2;X.stroke();
+ const xe=min(shx,x1);if(xe>x0){if(press)for(const s of[-1,1]){const a=s<0?cy-rs:cy+rh;rect(x0,a,xe-x0,rs-rh,rgb('med',.75))}else{rect(x0,cy-rh,xe-x0,max(0,rh-rs+fl),rgb('zone'));rect(x0,y+rs,xe-x0,max(0,rh-rs-fl),rgb('zone'))}}X.restore();
+ line([[cx-20,cy],[x1+34,cy]],rgb('ink',.8),1.3,[18,5,4,5]);
+ if(press&&T<1){const xa=cx+4;poly([[xa,cy-9],[xa+34,cy-9],[xa+34,cy-20],[xa+58,cy],[xa+34,cy+20],[xa+34,cy+9],[xa,cy+9]],rgb('med'));txt('effort de presse',xa+62,cy+38,'start')}
+ txt(`Alésage ⌀${S.D} ${up(S.h)}${S.hq}`,(x0+x1)/2,cy-B-10,'center','ink','700 16px');txt(`Arbre ⌀${S.D} ${S.s}${S.sq}`,cx+cw*.2,cy-rs-14,'center','ink','700 16px','bg');
+ const q=j>=0?`Jeu ${n1(j)} µm`:`Serrage ${n1(-j)} µm`;txt(q,(x0+x1)/2,cy+5,'center','ink','700 18px','bg');txt('Écarts grossis environ '+round(k*2*1000*S.D/(2*R)/10)*10+' fois',cx,ah-8,'start','soft','14px');
+ /* zones de tolérance */
+ const lo=min(0,Hh.lo,Ss.lo),hi=max(0,Hh.hi,Ss.hi),pd=44,ky=(zh-2*pd)/max(hi-lo,8),Y=v=>zy+pd+(hi-v)*ky,bw=min(zw*.17,84),hx=zx+zw*.27,sx=zx+zw*.53,ax=zx+zw*.82;if(!nar)line([[zx+8,20],[zx+8,h-20]],rgb('line'),1);else line([[10,zy],[w-10,zy]],rgb('line'),1);
+ line([[zx+zw*.1,Y(0)],[zx+zw*.98,Y(0)]],rgb('ink'),2.4);txt('0',zx+zw*.1-4,Y(0)+5,'end','ink','700 15px');
+ for(const[o,x,c,t]of[[Hh,hx,'asso',up(S.h)+S.hq],[Ss,sx,'med',S.s+S.sq]]){rect(x,Y(o.hi),bw,max(2,Y(o.lo)-Y(o.hi)),rgb(c,.85));const H=Y(o.lo)-Y(o.hi);txt(t,x+bw/2,H>24?(Y(o.hi)+Y(o.lo))/2+6:Y(o.hi)-24,'center',H>24?'bg':'ink','700 17px');txt(sg(o.hi),x+bw/2,Y(o.hi)-6);txt(sg(o.lo),x+bw/2,Y(o.lo)+18)}
+ const J=(a,b,x,t)=>{line([[hx+bw,Y(a)],[x+6,Y(a)]],rgb('ink',.35),1,[4,4]);line([[sx+bw,Y(b)],[x+6,Y(b)]],rgb('ink',.35),1,[4,4]);arr(x,Y(a),Y(b),rgb(a>=b?'ink':'med'));txt(t,x+7,(Y(a)+Y(b))/2+5,'start','ink','500 14px','bg')};J(Hh.hi,Ss.lo,zx+zw*.74,n1(Hh.hi-Ss.lo));J(Hh.lo,Ss.hi,zx+zw*.86,n1(Hh.lo-Ss.hi));txt('Écarts en µm ; flèches : jeux maxi et mini',zx+zw/2,zy+zh-8,'center','soft','14px')}
+let colsL=[];
+function drawL(){ctx($('cL'));colsL=[];const pad=w<600?26:46,cw=(w-pad-8)/17,ph2=(h-30)/2,A=(l,fn)=>fn(l,fn===hole?S.hq:S.sq,S.D),r=L.map(l=>[A(l,hole),A(l,shaft)]),big=max(20,...L.slice(3).flatMap((l,i)=>r[i+3].flatMap(o=>o?[abs(o.lo),abs(o.hi)]:[]))),k=(ph2/2-30)/big;
+ [[0,hole,'asso','Alésages, qualité '+S.hq,S.h],[1,shaft,'med','Arbres, qualité '+S.sq,S.s]].forEach(([p,fn,c,t,cur])=>{const top=p*(ph2+30),z=top+ph2/2+(p?-6:10);rect(0,top,w,ph2,rgb('field',.75));txt(t,w-10,top+20,'end','ink','700 16px');
+  L.forEach((l,i)=>{const o=r[i][p],x=pad+i*cw,on=l===cur;colsL.push([x,x+cw,top,top+ph2,p,l]);if(on)rect(x,top+28,cw,ph2-28,rgb('zone',.55));const name=p?l:up(l),yn=top+ph2-8;txt(name,x+cw/2,yn,'center',o?'ink':'line',(on?'700 ':'500 ')+(cw<26?'13px':'17px'));if(!o)return;const cp=v=>cl(v,-big*1.02,big*1.02),y0=z-cp(o.hi)*k,y1=z-cp(o.lo)*k;const out=abs(o.fd||0)>big;if(out){const s=o.lo>0?-1:1,ye=z+s*big*k;rect(x+cw*.2,min(ye,ye-s*22),cw*.6,22,rgb(c,.5));poly([[x+cw/2-7,ye],[x+cw/2+7,ye],[x+cw/2,ye+s*10]],rgb(c));if(cw>38)txt(sg(p?o.hi:o.lo),x+cw/2,ye-s*(s>0?30:40),'center','ink','14px')}else rect(x+cw*.16,y0,cw*.68,max(2.5,y1-y0),rgb(c,on?1:.8))});
+  line([[pad-6,z],[w-6,z]],rgb('ink'),2.4);txt('0',pad-10,z+5,'end','ink','700 15px');if(w>=600){txt('+',pad-12,z-34,'end','soft','700 18px');txt('−',pad-12,z+46,'end','soft','700 18px')}})}
+const rg=(a,i)=>i?`${a[i-1]} à ${a[i]}`:`jusqu'à ${a[0]}`;
+function tables(){const j=mi[Hh.i],Q=[4,5,6,7,8,9,10,11,12],use=[S.hq,S.sq,...(Hh.dl?[S.hq-1]:[])];$('tIT').innerHTML=`<table><thead><tr><th>⌀ (mm)</th>${Q.map(q=>`<th class="${use.includes(q)?'x':''}">IT${q}</th>`).join('')}</tr></thead><tbody>${E.map((_,i)=>`<tr class="${i===j?'r':''}"><td>${rg(E,i)}</td>${Q.map(q=>`<td class="${i===j&&use.includes(q)?'x':''}">${IT[q][i]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const C=L.filter(l=>l!=='js');$('tFD').innerHTML=`<table><thead><tr><th>⌀ (mm)</th>${C.map(l=>`<th class="${l===S.s||l===S.h?'x':''}">${l}</th>`).join('')}</tr></thead><tbody>${F.map((_,i)=>`<tr class="${i===Hh.i?'r':''}"><td>${rg(F,i)}</td>${C.map(l=>`<td class="${i===Hh.i&&(l===S.s||l===S.h)?'x':''}">${FD[l][i]===null?'–':sg(FD[l][i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;for(const t of['tIT','tFD']){const b=$(t),r=b.querySelector('.r');b.scrollTop=max(0,r.offsetTop-b.clientHeight/2)}
+ const D=S.D,ln=(a)=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`,H=up(S.h)+S.hq,A=S.s+S.sq;let a=[`Ligne « ${rg(E,j)} mm », colonne IT${S.hq} : <b>${Hh.t} µm</b>.`];
+ if(S.h==='js')a.push(`JS est centré : écarts ± ${n1(Hh.t/2)} µm.`);else if('abcdefgh'.includes(S.h))a.push(S.h==='h'?'H : l\'écart inférieur EI est nul.':`L'alésage est le miroir de l'arbre ${S.h} : EI = −es = <b>${sg(Hh.lo)}</b>.`,`ES = EI + IT${S.hq} = <b>${sg(Hh.hi)}</b>.`);else a.push(Hh.dl?`Δ = IT${S.hq} − IT${S.hq-1} = ${Hh.t} − ${Hh.t-Hh.dl} = <b>${Hh.dl}</b>.`:'Pas de correction Δ dans ce cas.',`ES = −ei${Hh.dl?' + Δ':''} = <b>${sg(Hh.hi)}</b>.`,`EI = ES − IT${S.hq} = <b>${sg(Hh.lo)}</b>.`);
+ a.push(`Alésage entre <b>${mm(D+Hh.lo/1e3)}</b> et <b>${mm(D+Hh.hi/1e3)} mm</b>.`);let b=[`Ligne « ${rg(E,j)} mm », colonne IT${S.sq} : <b>${Ss.t} µm</b>.`];if(S.s==='js')b.push(`js est centré : écarts ± ${n1(Ss.t/2)} µm.`);else if('abcdefgh'.includes(S.s))b.push(`Ligne « ${rg(F,Ss.i)} mm », colonne ${S.s} : es = <b>${sg(Ss.hi)}</b>.`,`ei = es − IT${S.sq} = <b>${sg(Ss.lo)}</b>.`);else b.push(`Ligne « ${rg(F,Ss.i)} mm », colonne ${S.s} : ei = <b>${sg(Ss.lo)}</b>${S.s==='k'&&S.sq>7?' (nul au-delà de IT7)':''}.`,`es = ei + IT${S.sq} = <b>${sg(Ss.hi)}</b>.`);b.push(`Arbre entre <b>${mm(D+Ss.lo/1e3)}</b> et <b>${mm(D+Ss.hi/1e3)} mm</b>.`);
+ $('calc').innerHTML=`<div><h3>Alésage ${H}</h3>${ln(a)}</div><div><h3>Arbre ${A}</h3>${ln(b)}</div>`}
+/* IT en fonction du diamètre */
+const KI={5:7,6:10,7:16,8:25,9:40,10:64,11:100,12:160},fi=D=>.45*Math.cbrt(D)+.001*D;
+function drawI(){ctx($('cI'));const Q=[...new Set([6,7,8,9,S.hq,S.sq])].sort((a,b)=>a-b),l=46,r=w-46,t=52,bt=h-42,mx=max(...Q.map(q=>IT[q][12])),st=[10,20,50,100,200].find(v=>mx/v<=6.5),top=mx*1.06,x=D=>l+D/500*(r-l),y=v=>bt-v/top*(bt-t),col=q=>q===S.hq?'asso':q===S.sq?'med':'soft';
+ for(let v=0;v<=top;v+=st){line([[l,y(v)],[r,y(v)]],rgb('line',v?.45:1),v?1:1.6);txt(String(v),l-7,y(v)+5,'end','ink','14px')}for(const D of w<460?[0,100,200,300,400,500]:[0,50,100,150,200,250,300,350,400,450,500])txt(String(D),x(D),bt+18,'center','ink','14px');txt('Tolérance IT (µm)',8,18,'start','ink','500 14px');txt('Diamètre nominal (mm)',r,h-6,'end','ink','500 14px');
+ for(const q of Q){const a=[],f=[],on=col(q)!=='soft';E.forEach((e,i)=>{a.push([x(i?E[i-1]:0),y(IT[q][i])],[x(e),y(IT[q][i])])});for(let D=1;D<=500;D+=3)f.push([x(D),y(KI[q]*fi(D))]);line(f,rgb(col(q),on?.7:.45),1.2,[5,4]);line(a,rgb(col(q)),on?3.2:1.6);txt('IT'+q,r+6,y(IT[q][12])+5,'start',col(q),(on?'700':'500')+' 14px')}
+ const X0=x(S.D);line([[X0,t],[X0,bt]],rgb('ink'),1.4,[3,3]);txt('⌀'+String(S.D).replace('.',','),cl(X0,l+22,r-22),t-4,'center','ink','700 14px');for(const[o,c]of[[Hh,'asso'],[Ss,'med']]){X.beginPath();X.arc(X0,y(o.t),6,0,7);X.fillStyle=rgb(c);X.fill();X.strokeStyle=rgb('bg');X.lineWidth=2;X.stroke()}
+ $('itN').innerHTML=`À ⌀${String(S.D).replace('.',',')} : alésage IT${S.hq} = <b>${Hh.t} µm</b>, arbre IT${S.sq} = <b>${Ss.t} µm</b>.`}
+const kind=(M,m)=>m>=0?'avec jeu':M<=0?'avec serrage':'incertain',COM=[['h',8,'e',8,'Rotation avec grand jeu, paliers lubrifiés'],['h',8,'f',7,'Guidage tournant, bon graissage'],['h',7,'g',6,'Guidage précis, glissement'],['h',7,'h',6,'Centrage démontable, positionnement'],['h',7,'js',6,'Centrage léger, montage au maillet'],['h',7,'k',6,'Centrage précis, roulements et poulies'],['h',7,'m',6,'Centrage ferme, goupilles'],['h',7,'n',6,'Montage serré léger, peu démonté'],['h',7,'p',6,'Bagues et pièces emmanchées à la presse'],['h',7,'s',6,'Emmanchement serré, transmission d\'effort']];
+let Q=null;function quiz(n){if(n||!Q){const c=COM[Math.floor(Math.random()*COM.length)],D=[8,12,20,25,32,40,50,63,80,100][Math.floor(Math.random()*10)];Q={c,D,sh:0}}const[a,b,c,d]=Q.c,H=hole(a,b,Q.D),A=shaft(c,d,Q.D),M=H.hi-A.lo,m=H.lo-A.hi;$('q').innerHTML=`<p>⌀${Q.D} <b>${up(a)}${b}/${c}${d}</b> : quels sont le jeu maxi, le jeu mini et le type d'ajustement ?</p><div class="row"><button data-q="s">Voir la réponse</button><button data-q="n">Autre exemple</button><button data-q="l">Le charger dans la page</button></div>${Q.sh?`<p style="margin-top:14px">Alésage ${sg(H.hi)} / ${sg(H.lo)}, arbre ${sg(A.hi)} / ${sg(A.lo)}.<br>Jeu maxi = ${sg(H.hi)} − (${sg(A.lo)}) = <b>${n1(M)} µm</b>. Jeu mini = ${sg(H.lo)} − (${sg(A.hi)}) = <b>${n1(m)} µm</b>${m<0?', soit un serrage':''}. Ajustement <b>${kind(M,m)}</b>.</p>`:''}`}
+function calc(){S.D=cl(S.D||25,1,500);let note='';const a=hole(S.h,S.hq,S.D),b=shaft(S.s,S.sq,S.D);if(!a){const o=S.h;S.h=o==='t'?'s':'h';note=`La classe ${up(o)}${S.hq} n'est pas définie pour ce diamètre : passage à ${up(S.h)}.`}if(!b){S.s='s';note+=` La lettre t n'est pas définie jusqu'à 24 mm : passage à s.`}Hh=hole(S.h,S.hq,S.D);Ss=shaft(S.s,S.sq,S.D);return note}
+function ui(){const nt=calc(),M=Hh.hi-Ss.lo,m=Hh.lo-Ss.hi;$('code').textContent=`⌀${String(S.D).replace('.',',')} ${up(S.h)}${S.hq}/${S.s}${S.sq}`;for(const[k,l,q,t]of[['h',S.h,S.hq,up(S.h)],['s',S.s,S.sq,S.s]]){$('let'+k).value=L.indexOf(l);$('let'+k).setAttribute('aria-valuetext',t);$('qua'+k).value=q;$('oL'+k).textContent=t;$('oQ'+k).textContent='IT'+q;$('o'+k).textContent=t+q}if(document.activeElement!==$('dia'))$('dia').value=S.D;
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===S.m));
+ const v=x=>x>=0?`${n1(x)} µm`:`−${n1(-x)} µm`,t=kind(M,m);$('res').innerHTML=`<div><b>${t==='incertain'?'Incertain':t==='avec jeu'?'Avec jeu':'Avec serrage'}</b>${t==='incertain'?'jeu ou serrage selon les pièces':t==='avec jeu'?'l\'arbre entre toujours librement':'il faut une presse ou un écart de température'}</div><div><b>${v(M)}</b>jeu maxi${M<0?' (négatif : serrage mini)':''}</div><div><b>${v(m)}</b>jeu mini${m<0?' (négatif : serrage maxi)':''}</div><div><b>${n1(Hh.t+Ss.t)} µm</b>tolérance du jeu, somme des deux IT</div>${nt?`<div>${nt}</div>`:''}`;tables();drawL();drawI();
+ $('com').innerHTML=COM.map((c,i)=>`<div><button data-c="${i}" aria-pressed="${S.h===c[0]&&S.hq===c[1]&&S.s===c[2]&&S.sq===c[3]}">${up(c[0])}${c[1]}/${c[2]}${c[3]}</button><span>${c[4]}<br><small>${kind(...(()=>{const H=hole(c[0],c[1],S.D),A=shaft(c[2],c[3],S.D);return[H.hi-A.lo,H.lo-A.hi]})())} à ⌀${String(S.D).replace('.',',')}</small></span></div>`).join('');drawM()}
+const re=()=>{if(!calm)T=0};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-c],[data-q]');if(!b)return;const d=b.dataset;if(d.m){S.m=+d.m;ui()}else if(d.c){const c=COM[+d.c];[S.h,S.hq,S.s,S.sq]=c;re();ui();document.querySelector(`[data-c="${d.c}"]`).focus({preventScroll:true})}else{if(d.q==='l'){[S.h,S.hq,S.s,S.sq]=Q.c;S.D=Q.D;re();ui();scrollTo({top:0,behavior:calm?'auto':'smooth'})}else{if(d.q==='s')Q.sh=1;quiz(d.q==='n')}}});
+for(const[k,q,fn]of[['h','hq',hole],['s','sq',shaft]]){$('let'+k).addEventListener('input',e=>{const l=L[+e.target.value];S[k]=near(fn,l,S[q],S.D,L.indexOf(l)>=L.indexOf(S[k])?1:-1);ui()});$('qua'+k).addEventListener('input',e=>{S[q]=+e.target.value;ui()})}
+$('dia').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=1&&v<=500){S.D=v;ui()}});$('dia').addEventListener('change',()=>{$('dia').value=S.D});
+$('go').onclick=()=>{T=0;if(calm){T=1}drawM()};$('cL').addEventListener('click',e=>{const r=$('cL').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,c=colsL.find(c=>x>=c[0]&&x<c[1]&&y>=c[2]&&y<=c[3]);if(!c)return;if(c[4]){if(shaft(c[5],S.sq,S.D))S.s=c[5]}else if(hole(c[5],S.hq,S.D))S.h=c[5];ui()});
+let lt=0,vis=1;const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);function tick(n){requestAnimationFrame(tick);const dt=min(.05,(n-lt)/1e3||0);lt=n;if(!vis||calm||!Hh)return;const f=(S.m+1)/2,j=Hh.lo+(Hh.hi-Hh.lo)*f-Ss.hi+(Ss.hi-Ss.lo)*f;if(T<1){T=min(1,T+dt/(j<0?3:1.4));ph=0;drawM()}else if(j>0){ph+=dt*2.2;drawM()}}
+const all=()=>{ui()},theme=()=>{cols();all()},mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);let lw=0;const ro=new ResizeObserver(()=>{if(document.body.clientWidth!==lw){lw=document.body.clientWidth;all()}});
+const hot=undefined,boot=d=>{if(d&&typeof d==='object')for(const k in S)if(typeof d[k]===typeof S[k])S[k]=d[k];if(!L.includes(S.h))S.h='h';if(!L.includes(S.s))S.s='g';S.hq=cl(S.hq|0,5,12);S.sq=cl(S.sq|0,5,12);cols();lw=document.body.clientWidth;quiz();all();ro.observe(document.body);io.observe($('cM'));document.fonts?.ready.then(all);requestAnimationFrame(tick)};
+hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

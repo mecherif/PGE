@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les défauts d'une pièce réelle · Mémo ingénieur</title>
+<meta name="description" content="Cours interactif de conception. Dimension, position, orientation, forme et état de surface : qui voit quoi ?">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/gps.css">
+<style>
+.gps canvas{display:block;width:100%}
+.gps #cG{height:470px;background:var(--bg);margin-top:16px}
+.gps .two{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(18px,2.5vw,36px);align-items:start}
+.gps .ctl{display:grid;gap:4px;margin-top:12px}
+.gps .ctl label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+.gps .ctl output{font-variant-numeric:tabular-nums}
+.gps input[type=range]{grid-column:1/-1;width:100%;height:34px;accent-color:var(--ink);margin:0}
+@media(max-width:860px){.gps .two{grid-template-columns:minmax(0,1fr)}
+.gps #cG{height:400px}}
+.gps #bars{display:grid;gap:14px;margin-top:18px}
+.gps .b{display:grid;grid-template-columns:15em 1fr 8.5em;gap:4px 18px;align-items:center;font-variant-numeric:tabular-nums}
+.gps .b small{display:block;line-height:1.3}
+.gps .tr{position:relative;height:24px;background:var(--field)}
+.gps .tr i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.gps .tr i.no{background:var(--med)}
+.gps .tr u{position:absolute;left:50%;top:-5px;bottom:-5px;width:5px;margin-left:-2px;background:var(--zone);outline:1px solid #141413}
+@media(max-width:700px){.gps .b{grid-template-columns:1fr auto}
+.gps .b .tr{grid-column:1/-1;grid-row:2}}
+.gps #fam{display:grid;gap:26px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));margin-top:18px}
+.gps #fam svg{width:100%;height:auto;display:block;background:var(--bg);margin-bottom:10px}
+.gps #fam p{margin:0 0 8px}
+.gps #fam text{font:500 19px system-ui,sans-serif;fill:var(--ink)}
+.gps .lk{display:flex;flex-wrap:wrap;gap:4px 14px}
+.gps .lk a{padding:6px 0;font-weight:500}
+.gps a{color:inherit;text-underline-offset:3px}
+.gps #cS{height:250px;background:var(--field);margin-top:14px}
+.gps .n3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px;margin-top:26px}
+.gps .n3 p{margin:0}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">M</span>Mémo ingénieur</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html" class="active">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html">Robotique</a></nav>
+</div></div>
+<main>
+<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg')"></div>
+  <div class="page-head-text"><p class="kicker"><a href="conception.html">Conception</a> · module interactif</p>
+  <h1>Les défauts d'une pièce réelle</h1><p class="lead">Dimension, position, orientation, forme et état de surface : qui voit quoi ?</p>
+  <nav class="subnav" aria-label="Conception"><a href="conception.html">Mémo conception</a><a href="defauts-piece.html" class="active">Défauts d'une pièce</a><a href="tolerances-geometriques.html">Tolérances géométriques</a><a href="ajustements.html">Ajustements</a><a href="etats-de-surface.html">États de surface</a></nav></div>
+</header>
+<div class="gps">
+<section class="band field">
+<p style="margin-top:12px">Dimension, position, orientation, forme, état de surface : ces défauts se superposent sur la même surface. Chaque spécification n'en voit qu'une partie.</p>
+<div class="row" id="iso" role="group" aria-label="Isoler un défaut" style="margin-top:14px"></div>
+<div class="two"><div><canvas id="cG" role="img" aria-label="Languette réelle, défauts grossis, avec loupe sur la surface"></canvas><small id="cap"></small></div>
+<div class="ctl" id="ctl" style="margin-top:16px"></div></div>
+</section>
+<section class="band">
+<h2>Qui voit quoi ?</h2>
+<p>Le trait jaune est la tolérance. Isolez un défaut plus haut et regardez quelles barres réagissent.</p>
+<div id="bars"></div>
+<p id="say" style="margin-top:18px;font-weight:500" aria-live="polite"></p>
+</section>
+<section class="band field">
+<h2>Cinq familles, cinq questions</h2>
+<div id="fam"></div>
+</section>
+<section class="band">
+<h2>Une question d'échelle</h2>
+<p>Forme, ondulation et rugosité se distinguent par leur longueur d'onde, pas par leur hauteur. Les limites sont fixées par des filtres, donc par convention. Ordres de grandeur indicatifs.</p>
+<canvas id="cS" role="img" aria-label="Échelle des longueurs d'onde, de la rugosité à la forme"></canvas>
+<div class="n3">
+<div><h3>Emboîtement</h3><p>Une tolérance de position limite aussi l'orientation et la forme de l'élément visé. Une tolérance d'orientation limite aussi sa forme. Une tolérance de forme ne limite rien d'autre.</p></div>
+<div><h3>Indépendance</h3><p>Par défaut, chaque exigence se vérifie séparément (ISO 8015). Une taille conforme ne garantit ni la forme, ni la position. Ⓔ et Ⓜ créent des liens quand la fonction l'exige.</p></div>
+<div><h3>Tout tolérancer ?</h3><p>Non. On part de la fonction : ce qui guide, ce qui porte, ce qui étanche. Une tolérance sans fonction derrière coûte à la fabrication et au contrôle.</p></div>
+<div><h3>Élément visé</h3><p>Position et orientation sont évaluées ici sur la surface médiane de la languette, la planéité et l'état de surface sur sa face supérieure.</p></div>
+<div><h3>Limites du simulateur</h3><p>Pièce fictive, vue dans un seul plan de coupe. La référence A est supposée parfaite. La rugosité dessinée est schématique, sauf dans la loupe.</p></div>
+<div><h3>Battement et profils</h3><p>Le battement cumule position, orientation et forme autour d'un axe. Les profils contrôlent la forme, et aussi la position et l'orientation s'ils ont des références.</p></div>
+</div>
+</section>
+</div>
+</main>
+<footer><div class="wrap">
+  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste</p>
+
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),{abs,max,min,sin,cos,PI,sqrt,exp,round}=Math,TAU=2*PI,fr=(v,d=3)=>(v<0?'−':'')+abs(v).toFixed(d).replace('.',','),cl=(v,a,b)=>max(a,min(b,v));
+const C={T:['Dimension','épaisseur trop forte ou trop faible',-.12,.12,.01,'mm'],P:['Position','décalage en hauteur',-.08,.08,.005,'mm'],O:['Orientation','inclinaison sur la longueur',0,.15,.005,'mm'],F:['Forme','flexion',0,.1,.005,'mm'],W:['Ondulation','hauteur, pas de 7 mm',0,20,1,'µm'],R:['Rugosité','Ra',.2,6,.2,'µm']};
+const D0={T:.06,P:.03,O:.05,F:.04,W:6,R:1.2},Z={T:0,P:0,O:0,F:0,W:0,R:.2},BIG={T:.12,P:.07,O:.12,F:.08,W:18,R:5};
+const S={...D0,iso:'all'},cur={...S};
+const h1=n=>{const s=sin(n*127.1+31.7)*43758.5453;return s-Math.floor(s)},nz=(x,k)=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return(h1(i+k*911)*(1-u)+h1(i+1+k*911)*u)*2-1},rgh=(x,k)=>(nz(x/.045,k)+.6*nz(x/.019,k+1)+.3*nz(x/.11,k+2));
+let rn=1;{let a=0,m=0;const v=[];for(let i=0;i<4000;i++)v.push(rgh(50+i*.002,1));m=v.reduce((a,b)=>a+b)/4000;for(const x of v)a+=abs(x-m);rn=a/4000}
+const X0=30,LL=100,med=(x,s)=>{const u=(x-X0)/LL;return s.P+s.O*(u-.5)+s.F*(.5-4*(u-.5)**2)},wv=(x,s,k)=>s.W/2e3*sin(TAU*x/7+(k>0?0:1.9)),top=(x,s)=>s.T/2+med(x,s)+wv(x,s,1),bot=(x,s)=>-s.T/2+med(x,s)+wv(x,s,-1);
+function strip(u,v){let b=1e9;const n=u.length;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const m=(v[j]-v[i])/(u[j]-u[i]);let lo=1e9,hi=-1e9;for(let k=0;k<n&&hi-lo<b;k++){const e=v[k]-m*u[k];if(e<lo)lo=e;if(e>hi)hi=e}if(hi-lo<b)b=hi-lo}return b}
+function meas(s){const xs=[...Array(81)].map((_,i)=>X0+1+i*98/80),t=xs.map(x=>top(x,s)),b=xs.map(x=>bot(x,s)),e=t.map((v,i)=>v-b[i]),m=t.map((v,i)=>(v+b[i])/2);return[['Taille locale','24 ± 0,1',max(...e.map(abs)),.1,'mm','écart le plus fort entre deux points opposés'],['Localisation','⌖ 0,1 | A',2*max(...m.map(abs)),.1,'mm','médiane, zone fixe à 45 de A'],['Parallélisme','// 0,08 | A',max(...m)-min(...m),.08,'mm','médiane, zone parallèle à A'],['Planéité','⏥ 0,05',strip(xs,t),.05,'mm','face supérieure, zone libre'],['Ondulation','Wt 10',s.W,10,'µm','après séparation par filtre'],['Rugosité','Ra 1,6',s.R,1.6,'µm','après séparation par filtre']]}
+const pr=document.createElement('span');pr.hidden=true;document.querySelector('.gps').append(pr);let K={};function cols(){for(const k of['bg','ink','soft','field','line','zone','med','asso','metal']){pr.style.color=`var(--${k})`;K[k]=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number).slice(0,3)}}
+const rgb=(k,a=1)=>`rgba(${K[k].join()},${a})`;let X,w,h;const ctx=c=>{const d=min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;if(c.width!==round(w*d)||c.height!==round(h*d)){c.width=round(w*d);c.height=round(h*d)}X=c.getContext('2d');X.setTransform(d,0,0,d,0,0);X.clearRect(0,0,w,h)};
+const line=(a,c,l=2,ds=[])=>{X.beginPath();a.forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.strokeStyle=c;X.lineWidth=l;X.setLineDash(ds);X.lineJoin='round';X.stroke();X.setLineDash([])},poly=(a,c)=>{X.beginPath();a.forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.closePath();X.fillStyle=c;X.fill()};
+const txt=(t,x,y,al='start',c='ink',f='500 15px',bg)=>{X.font=f+' system-ui,sans-serif';const m=X.measureText(t).width,x0=al==='end'?x-m:al==='center'?x-m/2:x;if(bg){X.fillStyle=rgb(bg,.9);X.fillRect(x0-3,y-14,m+6,19)}X.fillStyle=rgb(c);X.fillText(t,x0,y)};
+const G=70;
+function draw(){ctx($('cG'));const s=cur,k=min((w-30)/150,(h-40)/104),ox=(w-138*k)/2,oy=h-26,p=(x,z)=>[ox+x*k,oy-z*k],xs=[];for(let x=X0;x<=X0+LL+.01;x+=.25)xs.push(x);const rr=x=>s.R/1e3*nz(x/.5,9)*1.6;
+ const tp=xs.map(x=>p(x,57+G*(top(x,s)+rr(x)))),bt=xs.map(x=>p(x,33+G*(bot(x,s)+rr(x+40))));poly([p(0,0),p(0,90),p(X0,90),...tp,...bt.slice().reverse(),p(X0,0)],rgb('metal',.62));line([p(X0,0),p(0,0),p(0,90),p(X0,90),tp[0]],rgb('ink'),2);line([bt[0],p(X0,0)],rgb('ink'),2);line([...tp,...bt.slice().reverse()],rgb('ink'),2.2);
+ line([p(X0,57),p(X0+LL,57),p(X0+LL,33),p(X0,33)],rgb('asso'),1.8,[8,5]);line([p(X0-3,45),p(X0+LL+5,45)],rgb('asso'),1.3,[18,5,4,5]);line(xs.filter((_,i)=>i%8===0).map(x=>p(x,45+G*(top(x,s)+bot(x,s))/2)),rgb('med'),2.6);
+ poly([p(12,0),[p(12,0)[0]-9,oy+14],[p(12,0)[0]+9,oy+14]],rgb('ink'));txt('A',p(12,0)[0]+16,oy+17,'start','ink','700 17px');line([p(0,0),p(X0+20,0)],rgb('ink'),2);
+ {const a=p(X0+7,88);line([a,[a[0]+34,a[1]]],rgb('med'),2.6);txt('surface médiane réelle',a[0]+42,a[1]+5);line([[a[0],a[1]+24],[a[0]+34,a[1]+24]],rgb('asso'),1.8,[8,5]);txt('géométrie nominale',a[0]+42,a[1]+29)}
+ /* loupe */
+ const lw=min(w*.4,300),lh=min(h*.33,140),lx=w-lw-10,ly=h-lh-10,c=X0+56,q=p(c,57+G*top(c,s));line([q,[lx+lw*.3,ly]],rgb('ink',.6),1.2);X.beginPath();X.arc(q[0],q[1],9,0,TAU);X.strokeStyle=rgb('ink');X.lineWidth=2;X.stroke();X.fillStyle=rgb('field');X.fillRect(lx,ly,lw,lh);X.save();X.beginPath();X.rect(lx,ly,lw,lh);X.clip();
+ const wd=8,sc=lh*.36/22,a=[],b=[];for(let i=0;i<=lw;i+=.5){const x=c-wd/2+i/lw*wd,W=s.W/2*sin(TAU*x/7);b.push([lx+i,ly+lh*.52-W*sc]);a.push([lx+i,ly+lh*.52-(W+s.R*rgh(x,1)/rn)*sc])}poly([...a,[lx+lw,ly+lh],[lx,ly+lh]],rgb('metal',.7));line(b,rgb('asso'),2.4);line(a,rgb('ink'),1);X.restore();X.strokeStyle=rgb('ink');X.lineWidth=2;X.strokeRect(lx,ly,lw,lh);txt('Loupe : 8 mm de surface',lx+8,ly+18,'start','ink','500 14px','field');
+ $('cap').textContent=`Écarts grossis ${G} fois sur la pièce, hauteurs grossies bien davantage dans la loupe.`}
+function bars(){const M=meas(cur);$('bars').innerHTML=M.map(m=>`<div class="b"><span><b>${m[0]}</b> ${m[1]}<small class="soft">${m[5]}</small></span><span class="tr"><i class="${m[2]>m[3]+1e-9?'no':''}" style="width:${cl(m[2]/m[3]*50,0,100)}%"></i><u></u></span><span>${fr(m[2],m[4]==='mm'?3:1)} ${m[4]}</span></div>`).join('')}
+const SAY={all:'Tous les défauts à la fois : les barres se cumulent, et la seule mesure de la taille ne dit presque rien du reste.',T:'Épaisseur seule : la taille réagit, la médiane ne bouge pas. Localisation et parallélisme restent à zéro.',P:'Décalage seul : seule la localisation réagit. La pièce est à la bonne taille, droite et bien orientée.',O:'Inclinaison seule : le parallélisme la voit, et la localisation aussi. La planéité et la taille ne voient rien.',F:'Flexion seule : planéité, parallélisme et localisation réagissent. La taille entre deux points, elle, reste parfaite.',W:'Ondulation seule : son critère réagit nettement. Elle entame aussi un peu la planéité et la taille.',R:'Rugosité seule : seul Ra réagit. Les autres mesures supposent qu\'elle a été filtrée.'};
+function ui(){$('iso').innerHTML=[['all','Tous ensemble'],...Object.entries(C).map(([k,v])=>[k,v[0]+' seule'])].map(([k,t])=>`<button data-iso="${k}" aria-pressed="${k===S.iso}">${t}</button>`).join('');for(const k in C){$('s'+k).value=S[k];$('o'+k).textContent=(k==='T'||k==='P')&&S[k]>0?'+'+fr(S[k])+' mm':C[k][5]==='mm'?fr(S[k])+' mm':fr(S[k],1)+' µm'}$('say').textContent=SAY[S.iso]||'Réglage libre : déplacez un seul curseur à la fois pour repérer les barres qui réagissent.'}
+$('ctl').innerHTML=Object.entries(C).map(([k,v])=>`<label for="s${k}"><span>${v[0]} <small>(${v[1]})</small></span><output id="o${k}"></output><input type="range" id="s${k}" min="${v[2]}" max="${v[3]}" step="${v[4]}"></label>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let run=0;function anim(){let b=0;for(const k in C){const d=S[k]-cur[k],e=(C[k][3]-C[k][2])/500;if(abs(d)>e&&!calm){cur[k]+=d*.16;b=1}else cur[k]=S[k]}draw();bars();run=b;if(b)requestAnimationFrame(anim)}const kick=()=>{ui();if(!run){run=1;requestAnimationFrame(anim)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-iso]');if(!b)return;const k=b.dataset.iso;S.iso=k;Object.assign(S,k==='all'?D0:{...Z,[k]:BIG[k]});kick();document.querySelector(`[data-iso=${k}]`).focus({preventScroll:true})});
+for(const k in C)$('s'+k).addEventListener('input',e=>{S[k]=+e.target.value;S.iso='';kick()});
+/* familles */
+const U={fit:'ajustements.html',tol:'tolerances-geometriques.html',rec:'rectitude.html',pla:'planeite.html',sur:'etats-de-surface.html'},t=(h)=>U.tol+'#'+h;
+const st='fill="none" stroke="var(--ink)" stroke-width="2.4"',fm=(x,y,d,v,r)=>`<g ${st}><rect x="${x}" y="${y}" width="${r?144:104}" height="36" fill="var(--bg)"/><path d="M${x+38} ${y}v36${r?`M${x+108} ${y}v36`:''}"/><path d="${d}" transform="translate(${x+7} ${y+6})"/></g><text x="${x+(r?73:71)}" y="${y+25}" text-anchor="middle">${v}</text>${r?`<text x="${x+126}" y="${y+25}" text-anchor="middle">${r}</text>`:''}`,nom='fill="none" stroke="var(--asso)" stroke-width="2" stroke-dasharray="7 5"',rel='fill="var(--field)" stroke="var(--ink)" stroke-width="3"';
+const FA=[['Dimension','Est-ce la bonne taille ?',`<rect x="60" y="62" width="150" height="56" ${nom}/><rect x="60" y="52" width="150" height="76" ${rel}/><rect x="60" y="62" width="150" height="56" ${nom}/><path d="M236 52v76M210 52h34M210 128h34" ${st}/><text x="250" y="96">24 ± 0,1</text>`,'Écart de taille entre deux points opposés, ou entre un alésage et un arbre.','Pied à coulisse, micromètre, alésomètre','ISO 14405-1, ISO 286',[['Ajustements et jeux',U.fit]]],
+['Forme','Est-ce bien plan, droit, rond ?',`<path d="M50 78h170v44H50z" ${nom}/><path d="M50 88Q135 50 220 88V122H50z" ${rel}/><path d="M50 78h170" ${nom}/>`+fm(225,24,'M2 18h14l6-12H8z','0,05'),'Écart à la géométrie parfaite, sans référence. La zone est libre.','Marbre et comparateur, machine de forme, MMT','ISO 1101, ISO 12780, 12781, 12181, 12180',[['Rectitude',U.rec],['Planéité',U.pla],['Circularité',t('circularite')],['Cylindricité',t('cylindricite')]]],
+['Orientation','Est-ce bien parallèle, d\'équerre ?',`<path d="M50 134h180" stroke="var(--ink)" stroke-width="3"/><path d="M50 62h170v40H50z" ${nom}/><path d="M50 76L220 48V90L50 116z" ${rel}/><text x="238" y="141">A</text>`+fm(225,24,'M5 20L12 4M12 20L19 4','0,08','A'),'Écart d\'angle par rapport à une référence, exprimé en millimètres. La hauteur reste libre.','Marbre, équerre et comparateur, MMT','ISO 1101, ISO 5459',[['Parallélisme',t('parallelisme')],['Perpendicularité',t('perpendicularite')],['Inclinaison',t('inclinaison')]]],
+['Position','Est-ce au bon endroit ?',`<path d="M50 140h180M50 140V30" stroke="var(--ink)" stroke-width="3"/><circle cx="135" cy="88" r="26" ${nom}/><circle cx="152" cy="76" r="26" ${rel}/><path d="M135 52v72M99 88h72" ${nom}/>`+fm(225,24,'M12 6a6 6 0 1 0 .01 0zM12 2v20M2 12h20','⌀0,1','A'),'Écart à la position théorique exacte, donnée par des cotes encadrées depuis les références.','MMT, calibre fonctionnel','ISO 1101, ISO 5459',[['Localisation',t('localisation')],['Coaxialité',t('coaxialite')],['Symétrie',t('symetrie')],['Battements',t('battement-circulaire')],['Profils',t('profil-surface')]]],
+['État de surface','Est-ce assez lisse, ou assez rugueux ?',`<path d="M40 92 ${[...Array(46)].map((_,i)=>`L${44+i*4} ${(90+10*sin(i/6)-(i%2?11:0)-6*h1(i)).toFixed(1)}`).join(' ')}V140H40z" ${rel}/><path d="M40 ${[...Array(24)].map((_,i)=>`${i?'L'+(40+i*8)+' ':''}${(84+10*sin(i/3)).toFixed(1)}`).join(' ')}" ${nom}/><path d="M252 70l14 24 32-56h54M252 70h28" ${st}/><text x="300" y="66">Ra 1,6</text>`,'Motifs fins laissés par le procédé : ondulation puis rugosité, séparées par un filtre.','Rugosimètre à palpeur, microscope confocal ou interférométrique','ISO 21920, ISO 25178',[['États de surface et critères',U.sur]]]];
+$('fam').innerHTML=FA.map(f=>`<div><svg viewBox="0 0 390 160" role="img" aria-label="Défaut : ${f[0]}">${f[2]}</svg><h3>${f[0]} : ${f[1].charAt(0).toLowerCase()+f[1].slice(1)}</h3><p>${f[3]}</p><p><small>Moyens courants : ${f[4]}.<br>Normes : ${f[5]}.</small></p><div class="lk">${f[6].map(l=>`<a href="${l[1]}">${l[0]}</a>`).join('')}</div></div>`).join('');
+function scale(){ctx($('cS'));const L=w<560?14:30,W=w-2*L,x=v=>L+(Math.log10(v)+3)/5.3*W,y=h*.6,z=[[.0025,.8,'med','Rugosité','λs à λc'],[.8,8,'asso','Ondulation','au-delà de λc'],[8,200,'ink','Forme','jusqu\'à la longueur de la pièce']];z.forEach(([a,b,c,t,u])=>{X.fillStyle=rgb(c,.85);X.fillRect(x(a)+1,y-44,x(b)-x(a)-2,44);const m=(x(a)+x(b))/2,s=w<560;txt(t,m,y-16,'center','bg','700 '+(s?'13px':'17px'));if(!s)txt(u,m,y-54,'center','ink','14px')});
+ const a=[];for(let i=0;i<=W;i++){const f=i/W,l=Math.pow(10,f*5.3-3);a.push([L+i,30+(l<.8?4*sin(i*1.9)*(.4+f):l<8?8*sin(i*.22):14*sin(i*.045))])}if(w>=560)line(a,rgb('soft',.8),1.3);
+ for(const v of[.001,.01,.1,1,10,100]){line([[x(v),y],[x(v),y+9]],rgb('ink'),1.5);txt(v<1?String(v).replace('.',','):String(v),x(v),y+27,'center','ink','14px')}txt('Longueur d\'onde du défaut (mm, échelle logarithmique)',w/2,y+52,'center','soft','14px');txt('Exemple avec λc = 0,8 mm',w/2,y+72,'center','soft','14px')}
+const all=()=>{draw();bars();scale()},theme=()=>{cols();all()},mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);let lw=0;const ro=new ResizeObserver(()=>{if(document.body.clientWidth!==lw){lw=document.body.clientWidth;all()}});
+const hot=undefined,boot=d=>{if(d&&typeof d==='object')for(const k in S)if(typeof d[k]===typeof S[k])S[k]=d[k];Object.assign(cur,S);cols();lw=document.body.clientWidth;ui();all();ro.observe(document.body);document.fonts?.ready.then(all)};
+hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

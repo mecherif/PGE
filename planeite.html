@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planéité d'une surface · Mémo ingénieur</title>
+<meta name="description" content="Cours interactif de conception. Lire la spécification, construire la surface extraite ou médiane, placer la zone de tolérance.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/gps.css">
+<style>
+.gps .read{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;margin-top:20px}
+.gps #plan{width:100%;height:auto;display:block}
+.gps #plan .k{cursor:pointer}
+.gps #plan .k rect.h{fill:var(--bg)}
+.gps #plan .k.on rect.h{fill:var(--zone)}
+.gps #plan .k.on text,.gps #plan .k.on .s{fill:#141413;stroke:#141413}
+.gps #plan .k.on text{stroke:none}
+.gps #plan text{font:500 25px system-ui,sans-serif;fill:var(--ink)}
+.gps #why{min-height:9.5em;margin-top:16px}
+.gps fieldset{border:0;padding:0;margin:0 0 14px}
+.gps legend{font-weight:700;padding:0;margin-bottom:6px}
+@media(max-width:820px){.gps .read{grid-template-columns:minmax(0,1fr)}
+.gps #why{min-height:0}}
+.gps #steps{display:flex;gap:6px;padding:3px 3px 10px}
+.gps #steps button{flex:none;padding-inline:11px}
+@media(min-width:900px){.gps #steps{flex-wrap:wrap}}
+.gps .stage{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(18px,2.5vw,36px);margin-top:12px}
+.gps .view{background:var(--field);position:relative}
+.gps #c3{display:block;width:100%;height:clamp(320px,44vw,520px);touch-action:pan-y;cursor:grab}
+.gps #c2{display:block;width:100%;height:230px;background:var(--field)}
+.gps .bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+.gps #txt{min-height:11em}
+.gps #out{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;margin:14px 0 0}
+.gps #out b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.gps #ok{display:inline-block;padding:3px 9px;font-weight:700}
+.gps .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 32px;margin-top:18px}
+.gps .ctl label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+.gps .ctl output{font-variant-numeric:tabular-nums}
+.gps input[type=range]{grid-column:1/-1;width:100%;height:36px;accent-color:var(--ink);margin:0;font-size:16px}
+@media(max-width:900px){.gps .stage{grid-template-columns:minmax(0,1fr)}
+.gps #txt{min-height:0}}
+.gps #cmp{display:grid;gap:22px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));margin-top:18px}
+.gps .cb{display:grid;grid-template-columns:9.4em 1fr 3.4em;gap:3px 10px;align-items:center;font-variant-numeric:tabular-nums}
+.gps .tr{position:relative;height:18px}
+.gps .tr i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.gps .tr i.no{background:var(--med)}
+.gps .tr u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--zone);outline:1px solid #141413}
+.gps .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px}
+.gps .notes p{margin:0}
+.gps a{color:inherit}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">M</span>Mémo ingénieur</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html" class="active">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html">Robotique</a></nav>
+</div></div>
+<main>
+<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg')"></div>
+  <div class="page-head-text"><p class="kicker"><a href="conception.html">Conception</a> · <a href="tolerances-geometriques.html">Tolérances géométriques</a> · module interactif</p>
+  <h1>Planéité d'une surface</h1><p class="lead">Lire la spécification, construire la surface extraite ou médiane, placer la zone de tolérance.</p>
+  <nav class="subnav" aria-label="Conception"><a href="conception.html">Mémo conception</a><a href="defauts-piece.html">Défauts d'une pièce</a><a href="tolerances-geometriques.html" class="active">Tolérances géométriques</a><a href="ajustements.html">Ajustements</a><a href="etats-de-surface.html">États de surface</a></nav></div>
+</header>
+<div class="gps">
+<section class="band field">
+<nav class="symnav" aria-label="Caractéristiques géométriques"><div><h3>Forme</h3><span><a href="rectitude.html" title="Rectitude" aria-label="Rectitude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"></path></svg></a><a href="planeite.html" aria-current="page" title="Planéité" aria-label="Planéité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h14l6-12H8z"></path></svg></a><a href="tolerances-geometriques.html#circularite" title="Circularité" aria-label="Circularité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0z"></path></svg></a><a href="tolerances-geometriques.html#cylindricite" title="Cylindricité" aria-label="Cylindricité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 .01 0zM3 20L9 4M15 20L21 4"></path></svg></a></span></div><div><h3>Profil</h3><span><a href="tolerances-geometriques.html#profil-ligne" title="Profil d'une ligne" aria-label="Profil d'une ligne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0"></path></svg></a><a href="tolerances-geometriques.html#profil-surface" title="Profil d'une surface" aria-label="Profil d'une surface"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0z"></path></svg></a></span></div><div><h3>Orientation</h3><span><a href="tolerances-geometriques.html#parallelisme" title="Parallélisme" aria-label="Parallélisme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20L12 4M12 20L19 4"></path></svg></a><a href="tolerances-geometriques.html#perpendicularite" title="Perpendicularité" aria-label="Perpendicularité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M3 20h18"></path></svg></a><a href="tolerances-geometriques.html#inclinaison" title="Inclinaison" aria-label="Inclinaison"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19H3L19 6"></path></svg></a></span></div><div><h3>Position</h3><span><a href="tolerances-geometriques.html#localisation" title="Localisation" aria-label="Localisation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a6 6 0 1 0 .01 0zM12 2v20M2 12h20"></path></svg></a><a href="tolerances-geometriques.html#coaxialite" title="Coaxialité" aria-label="Coaxialité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0zM12 7.5a4.5 4.5 0 1 0 .01 0z"></path></svg></a><a href="tolerances-geometriques.html#symetrie" title="Symétrie" aria-label="Symétrie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10M3 12h18M7 18h10"></path></svg></a></span></div><div><h3>Battement</h3><span><a href="tolerances-geometriques.html#battement-circulaire" title="Battement circulaire" aria-label="Battement circulaire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20L17 5M17 5l-6 3M17 5l-1 7"></path></svg></a><a href="tolerances-geometriques.html#battement-total" title="Battement total" aria-label="Battement total"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L11 6M11 6l-5 3M11 6l0 6M13 19L20 6M20 6l-5 3M20 6l0 6M4 19h9"></path></svg></a></span></div></nav>
+
+<p style="margin-top:12px">La planéité s'applique à une surface entière. Selon la position de la flèche, il s'agit de la <strong>surface extraite</strong> ou de la <strong>surface médiane extraite</strong> de la pièce.</p>
+<div class="read">
+<svg id="plan" viewBox="0 0 640 300" role="img" aria-label="Plan de la plaque avec sa cote d'épaisseur et son cadre de tolérance">
+<g stroke="var(--ink)" fill="none" stroke-width="2.5"><rect x="80" y="150" width="380" height="82" fill="var(--bg)" stroke-width="4"/><path d="M460 150h62M460 232h62M510 150v82" stroke-width="1.5"/></g>
+<path d="M510 151l-5 17h10zM510 231l-5-17h10z" fill="var(--ink)"/><text x="524" y="188">16</text><text x="524" y="215" style="font-size:20px">±0,1</text>
+<g class="k" data-k="arrow"><path id="lead" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path id="tip" fill="var(--ink)"/><path id="hit" fill="none" stroke="transparent" stroke-width="34"/></g>
+<g class="k" data-k="sym"><rect class="h" x="220" y="40" width="70" height="54" stroke="var(--ink)" stroke-width="2.5"/><path id="symP" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round"/></g>
+<g class="k" data-k="val"><rect class="h" x="290" y="40" width="100" height="54" stroke="var(--ink)" stroke-width="2.5"/><text id="valT" x="340" y="76" text-anchor="middle">0,05</text></g>
+</svg>
+<div>
+<h2>Lire la spécification</h2>
+<div class="row" id="parts" role="group" aria-label="Parties de l'indication"><button data-k="sym">Symbole</button><button data-k="val">Valeur</button><button data-k="arrow">Flèche</button><button data-k="ref">Références</button></div>
+<div id="why" aria-live="polite"></div>
+<fieldset><legend>Position de la flèche</legend><div class="row"><button id="mSurf" data-arrow="1">Sur la surface</button><button id="mMed" data-arrow="0">Alignée avec la cote</button></div></fieldset>
+<fieldset><legend>Symbole dans le cadre</legend><div class="row"><button id="dOn" data-sy="1">Planéité</button><button id="dOff" data-sy="0">Rectitude</button></div></fieldset>
+</div></div>
+</section>
+<section class="band">
+<h2>Construire l'élément, puis placer la zone</h2>
+<div class="scroll"><div id="steps"></div></div>
+<div class="stage">
+<div><div class="view"><canvas id="c3" tabindex="0" role="img" aria-label="Vue 3D de la plaque à l'étape choisie. Flèches du clavier pour tourner."></canvas></div>
+<div class="bar"><button id="play">Lire les étapes</button><button id="prev">Précédente</button><button id="next">Suivante</button><button data-v="3d">Vue 3D</button><button data-v="side">De face</button><button data-v="top">De dessus</button></div></div>
+<div><div id="txt" aria-live="polite"></div><canvas id="c2" role="img" aria-labelledby="cap"></canvas><small id="cap"></small>
+<div id="out"><b id="val"></b><span id="valL"></span><b id="tolv"></b><span>tolérance</span></div><p style="margin-top:8px"><span id="ok"></span></p></div>
+</div>
+<h3 style="margin-top:18px">Modifier la pièce et la mesure</h3>
+<div class="row" id="shapes" role="group" aria-label="Forme du défaut"></div>
+<div class="ctl">
+<label for="A">Amplitude du défaut<output id="oA"></output><input type="range" id="A" min="0" max="0.15" step="0.005"></label>
+<label for="t">Tolérance<output id="ot"></output><input type="range" id="t" min="0.01" max="0.15" step="0.01"></label>
+<label for="phi">Orientation<output id="ophi"></output><input type="range" id="phi" min="0" max="90" step="5"></label>
+<label for="ov">Variation d'épaisseur<output id="oov"></output><input type="range" id="ov" min="0" max="0.06" step="0.005"></label>
+<label for="n">Points par face<output id="on"></output><input type="range" id="n" min="3" max="15" step="1"></label>
+<label for="amp">Grossissement des écarts<output id="oamp"></output><input type="range" id="amp" min="1" max="120" step="1"></label>
+</div>
+<p id="under" style="margin-top:14px"></p>
+<small>Pièce fictive, 120 × 80 × 16 mm. Calcul linéarisé (écarts très petits devant les dimensions).</small>
+</section>
+<section class="band field">
+<h2>Un même défaut, trois lectures</h2>
+<p>Chaque spécification ne voit qu'une partie du défaut. Le trait jaune marque la tolérance réglée plus haut ; une barre rouge la dépasse.</p>
+<div id="cmp"></div>
+</section>
+<section class="band">
+<h2>Ce que le cadre ne dit pas</h2>
+<div class="notes" style="margin-top:16px">
+<div><h3>Échantillonnage et filtrage</h3><p>Nombre et répartition des points, distance aux bords et filtre changent le résultat. Sans indication sur le plan, ils sont à déclarer avec la mesure.</p></div>
+<div><h3>Position et orientation</h3><p>Une tolérance de forme n'a pas de référence. Une surface plane mais inclinée reste conforme. À l'inverse, une tolérance de parallélisme sur cette surface limite aussi sa planéité.</p></div>
+<div><h3>Plusieurs surfaces</h3><p>Une même indication sur plusieurs surfaces s'applique à chacune séparément. Pour exiger une zone commune, il faut ajouter CZ après la valeur.</p></div>
+<div><h3>Critère d'association</h3><p>Le minimax donne la plus petite valeur possible. Évaluer par rapport au plan des moindres carrés donne une valeur égale ou supérieure.</p></div>
+<div><h3>Bridage et incertitude</h3><p>Une plaque mince se déforme sous son poids et son bridage : l'état de mesure doit être défini. Une décision réelle tient aussi compte de l'incertitude (ISO 14253-1).</p></div>
+<div><h3>Textes à consulter</h3><p>ISO 1101:2017 (tolérancement, minimax par défaut), ISO 12781 (planéité), ISO 17450-3:2016 (surface médiane extraite), ISO 10579 (pièces non rigides). Vérifiez l'édition en vigueur.</p></div>
+</div>
+</section>
+</div>
+</main>
+<footer><div class="wrap">
+  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste</p>
+
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,LX=60,LY=40,HT=8,E=.95,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fr=(v,d=3)=>v.toFixed(d).replace('.',','),mm=(v,d=3)=>fr(v,d)+' mm',cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ez=x=>x*x*(3-2*x);
+let S={surf:1,flat:1,part:'arrow',step:0,shape:'arc',A:.07,t:.05,phi:25,ov:.01,n:9,amp:80};
+const SH={arc:['Cintrée','flexion simple'],tw:['Vrillée','coins opposés relevés'],wave:['Ondulée','défaut périodique'],lens:['Lentille','épaisseur variable, médiane plane']};
+
+/* --- modèle : écart vertical des faces, k=1 dessus, k=-1 dessous --- */
+function dev(x,y,k,p){const f=p.phi*Math.PI/180,c=Math.cos(f),s=Math.sin(f),a=(x*c+y*s)/(E*(LX*c+LY*s)),e=((x/LX)**2+(y/LY)**2)/2,A=p.A;let z=0;
+ if(p.shape==='arc')z=A*(.4-a*a);if(p.shape==='tw')z=A/2*x*y/(LX*LY*E*E);if(p.shape==='wave')z=A/2*Math.cos(TAU*a);
+ if(p.shape==='lens')z=k*A*(.5-e);
+ return z+k*p.ov*(.5-e)+.00015*x-.0002*y+.0009*Math.sin(.11*x+k)*Math.cos(.13*y+2*k)}
+/* plan z = a + b x + c y, moindres carrés pondérés */
+function wplane(x,y,z,w){let m=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];for(let i=0;i<x.length;i++){const v=[1,x[i]/LX,y[i]/LY,z[i]],k=w[i];for(let r=0;r<3;r++)for(let c=r;c<4;c++)m[r][c]+=k*v[r]*v[c]}
+ m[1][0]=m[0][1];m[2][0]=m[0][2];m[2][1]=m[1][2];
+ for(let c=0;c<3;c++){let q=c;for(let r=c+1;r<3;r++)if(Math.abs(m[r][c])>Math.abs(m[q][c]))q=r;[m[c],m[q]]=[m[q],m[c]];if(Math.abs(m[c][c])<1e-15)return null;for(let r=0;r<3;r++)if(r!==c){const f=m[r][c]/m[c][c];for(let k=c;k<4;k++)m[r][k]-=f*m[c][k]}}
+ return[m[0][3]/m[0][0],m[1][3]/m[1][1]/LX,m[2][3]/m[2][2]/LY]}
+const pz=(l,x,y)=>l[0]+l[1]*x+l[2]*y;
+/* solution minimax exacte sur 4 points, puis échange d'un point (méthode de l'ascension) */
+function minPlane(x,y,z){const N=x.length;let w=new Array(N).fill(1/N),best={d:1e9};
+ const test=l=>{let lo=1e9,hi=-1e9,il=0,ih=0;for(let i=0;i<N;i++){const e=z[i]-pz(l,x[i],y[i]);if(e<lo){lo=e;il=i}if(e>hi){hi=e;ih=i}}if(hi-lo<best.d)best={d:hi-lo,l:[l[0]+(hi+lo)/2,l[1],l[2]]};return[il,ih]};
+ for(let k=0;k<120;k++){const l=wplane(x,y,z,w);if(!l)break;test(l);let q=0;w=w.map((v,i)=>{const a=v*Math.abs(z[i]-pz(l,x[i],y[i]));q+=a;return a});if(q<1e-13)break;w=w.map(v=>v/q)}
+ const on=w.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,4).map(a=>a[1]);let B=on;
+ const eq=B=>{ /* z = a+bx+cy + s_i h : s_i = signe de la dépendance affine */
+  const M=B.map(i=>[1,x[i]/LX,y[i]/LY]),det=(a,b,c)=>a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
+  const lam=[0,1,2,3].map(k=>{const r=M.filter((_,i)=>i!==k);return(k%2?-1:1)*det(...r)}),q=lam.reduce((a,b)=>a+Math.abs(b),0);if(q<1e-9)return null;
+  const h=lam.reduce((a,b,i)=>a+b*z[B[i]],0)/q,sg=lam.map(v=>Math.sign(v)*h);const k0=lam.map((v,i)=>[Math.abs(v),i]).sort((a,b)=>a[0]-b[0])[0][1],I=[0,1,2,3].filter(i=>i!==k0);
+  const l=wplane(I.map(i=>x[B[i]]),I.map(i=>y[B[i]]),I.map(i=>z[B[i]]-sg[i]),[1,1,1]);return l&&{l,h:Math.abs(h)}};
+ let cur=eq(B);for(let k=0;cur&&k<80;k++){const[il,ih]=test(cur.l);let bt=null;for(const j of[il,ih])for(let r=0;r<4;r++){if(B.includes(j))continue;const C=B.slice();C[r]=j;const c=eq(C);if(c&&c.h>cur.h+1e-9&&(!bt||c.h>bt.c.h))bt={C,c}}if(!bt)break;B=bt.C;cur=bt.c}
+ if(cur)test(cur.l);best.low=cur?2*cur.h:0;return best}
+/* bande minimale d'une ligne, exacte */
+function strip(u,v){let best={d:1e9};for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++){const m=(v[j]-v[i])/(u[j]-u[i]);let lo=1e9,hi=-1e9;for(let k=0;k<u.length;k++){const e=v[k]-m*u[k];if(e<lo)lo=e;if(e>hi)hi=e}if(hi-lo<best.d)best={d:hi-lo,a:[(hi+lo)/2,m]}}return best}
+const ax=(n,L)=>[...Array(n)].map((_,i)=>-L*E+2*L*E*i/(n-1)),nyOf=n=>Math.max(3,Math.round(n*2/3));
+function solve(p,n,want='all'){const X=ax(n,LX),Y=ax(nyOf(n),LY),x=[],y=[],a=[],b=[];for(const v of Y)for(const u of X){x.push(u);y.push(v);a.push(dev(u,v,1,p));b.push(dev(u,v,-1,p))}
+ const m=a.map((v,i)=>(v+b[i])/2),w=x.map(()=>1),o={X,Y,x,y,a,b,m,nx:n,ny:Y.length,la:wplane(x,y,a,w),lb:wplane(x,y,b,w)};o.lm=wplane(x,y,m,w);
+ o.half=(o.la[0]-o.lb[0])/2;const rg=(z,l)=>{const e=z.map((v,i)=>v-pz(l,x[i],y[i]));return Math.max(...e)-Math.min(...e)},rs=(z,l)=>2*Math.max(...z.map((v,i)=>Math.abs(v-pz(l,x[i],y[i]))));
+ if(want==='all'||want==='flat'){o.flat=minPlane(x,y,a);o.flat.g=rg(a,o.la)}if(want==='all'||want==='med'){o.med=minPlane(x,y,m);o.med.g=rg(m,o.lm)}
+ if(want==='all'||want==='lin'){o.lin={d:-1};Y.forEach((_,j)=>{const s=strip(X,a.slice(j*n,j*n+n));if(s.d>o.lin.d+1e-9)o.lin={...s,j}})}
+ return o}
+const mode=()=>!S.surf?'med':S.flat?'flat':'lin';let M=solve(S,S.n);const val=o=>o[mode()].d,el=()=>mode()==='med'?M.m:M.a,H0=()=>mode()==='med'?0:HT;
+
+/* --- étapes --- */
+const G=['Modèle nominal','Le plan décrit une surface parfaitement plane. Rien de réel ne correspond à cette géométrie.',{body:1}];
+const defs=()=>{const md=mode(),T=mm(S.t,2);
+if(md==='med')return[G,
+['Surfaces réelles','<b>Partition</b> : on isole les deux faces opposées de la pièce. Leurs écarts sont grossis à l\'écran ; ramenez le grossissement à 1 et ils disparaissent.',{body:1,real:1}],
+['Extraction','On palpe un nombre fini de points sur les deux faces. Tout ce qui se passe entre eux est perdu.',{body:.45,real:1,pts:1,ptb:1}],
+['Plans associés','<b>Association</b> de deux plans idéaux, parallèles entre eux, aux points des deux faces, par moindres carrés totaux.',{body:.1,real:1,pts:.7,ptb:.7,two:1}],
+['Plan médian','Le plan médian de ces deux plans sert uniquement à donner une direction. Il est plan par construction.',{body:.1,real:1,pts:.5,ptb:.5,two:.45,mid:1}],
+['Paires de points','<b>Construction</b> de paires de points opposés, sur des droites perpendiculaires au plan médian associé. On garde le milieu de chaque paire.',{body:.06,real:1,pts:.8,ptb:.8,mid:.5,pair:1,cen:1}],
+['Surface médiane','<b>Collection</b> des milieux : c\'est la surface médiane extraite, l\'élément tolérancé. Elle n\'est pas plane.',{body:.12,real:1,cen:1,mesh:1}],
+['Zone de tolérance',`Deux plans parallèles distants de ${T}, libres en position et en orientation. On cherche s'il existe un placement qui contient toute la surface médiane.`,{body:.05,real:1,cen:1,mesh:1,zone:1}],
+['Valeur du défaut',`Les deux plans parallèles les plus proches contenant la surface médiane (critère <b>minimax</b>, par défaut) donnent le défaut. Avec un plan des moindres carrés, on lirait ${mm(M.med.g)}.`,{body:.05,real:1,cen:1,mesh:1,zone:.5,min:1}]];
+const C=[G,['Surface réelle','<b>Partition</b> : on isole la surface réelle du reste de la pièce. Ses écarts sont grossis à l\'écran ; ramenez le grossissement à 1 et ils disparaissent.',{body:1,real:1}],
+['Extraction','On palpe un nombre fini de points. Tout ce qui se passe entre eux est perdu.',{body:.6,real:1,pts:1}]];
+if(md==='flat')return[...C,
+['Surface extraite','L\'ensemble des points forme la surface extraite. C\'est directement l\'élément tolérancé : aucun élément médian à construire.',{body:.14,real:1,cen:1,mesh:1}],
+['Plan associé','<b>Association</b> d\'un plan idéal, par défaut selon le critère minimax : il minimise le plus grand écart. Les traits montrent l\'écart de chaque point.',{body:.06,real:1,cen:1,ref:1,res:1}],
+['Zone de tolérance',`Deux plans parallèles distants de ${T}, libres en position et en orientation. On cherche s'il existe un placement qui contient toute la surface extraite.`,{body:.06,real:1,cen:1,mesh:1,zone:1}],
+['Valeur du défaut',`Les deux plans parallèles les plus proches contenant tous les points donnent le défaut. Les gros points sont ceux qui les touchent. Avec un plan des moindres carrés, on lirait ${mm(M.flat.g)}.`,{body:.06,real:1,cen:1,mesh:1,zone:.5,min:1}]];
+return[...C,
+['Plans d\'intersection','<b>Construction</b> de plans parallèles entre eux, ici dans la longueur. Leur direction doit être donnée par un indicateur de plan d\'intersection.',{body:.16,real:1,pts:.7,cut:1}],
+['Lignes extraites','Chaque plan coupe la surface selon une ligne extraite. L\'élément tolérancé est chacune de ces lignes, prise séparément.',{body:.14,real:1,cut:.3,lines:1}],
+['Zone de tolérance',`Deux droites parallèles distantes de ${T}, dans le plan d'intersection. La zone s'ajuste à chaque ligne ; la plus défavorable est montrée.`,{body:.08,real:1,lines:.25,gw:1,zone:1}],
+['Valeur du défaut','La plus petite bande contenant la ligne la plus défavorable donne le défaut (critère <b>minimax</b>, par défaut). Un vrillage entre les lignes reste invisible.',{body:.08,real:1,lines:.2,gw:1,zone:.5,min:1}]]};
+
+/* --- rendu --- */
+const pr=document.createElement('span');pr.hidden=true;document.querySelector('.gps').append(pr);let K={};
+function cols(){for(const k of['bg','ink','soft','field','line','zone','med','asso','metal']){pr.style.color=`var(--${k})`;K[k]=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number).slice(0,3)}}
+const rgb=(k,a=1)=>`rgba(${K[k].join()},${a})`;
+const c3=$('c3'),x3=c3.getContext('2d'),c2=$('c2'),x2=c2.getContext('2d'),off=document.createElement('canvas'),xo=off.getContext('2d');
+const VW={'3d':{yaw:-.6,pit:.42},side:{yaw:0,pit:0},top:{yaw:0,pit:1.5708}},V={...VW['3d']},VT={...VW['3d']},P={};let W,H,sc,dirty=1,X;
+function size(){const d=Math.min(devicePixelRatio||1,2);for(const c of[c3,c2]){c.width=c.clientWidth*d;c.height=c.clientHeight*d;c.getContext('2d').setTransform(d,0,0,d,0,0)}off.width=c3.width;off.height=c3.height;xo.setTransform(d,0,0,d,0,0);W=c3.clientWidth;H=c3.clientHeight;sc=Math.min(W/172,H/98);dirty=1}
+/* x : longueur, y : profondeur, z : hauteur */
+let cy,sy,cp,sp;const rot=(x,y,z)=>{const a=-x*sy-y*cy;return[x*cy-y*sy,z*cp-a*sp,z*sp+a*cp]};
+const pt=(x,y,z)=>{const p=rot(x,y,z);return[W/2+p[0]*sc,H/2-p[1]*sc,p[2]]};
+const path=(c,a,close)=>{c.beginPath();a.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(close)c.closePath()};
+const stroke=(a,col,w=2,dash=[],close)=>{path(X,a,close);X.strokeStyle=col;X.lineWidth=w;X.setLineDash(dash);X.lineJoin='round';X.stroke();X.setLineDash([])};
+const fill=(a,col)=>{X.fillStyle=col;path(X,a,1);X.fill()},ball=(q,r,col)=>{X.fillStyle=col;X.beginPath();X.arc(q[0],q[1],r,0,TAU);X.fill()};
+function label(t,p,dx,dy,col){X.font='500 15px system-ui,sans-serif';const w=X.measureText(t).width,x=cl(p[0]+dx,8,W-w-8),y=cl(p[1]+dy,20,H-10);X.strokeStyle=rgb(col,.9);X.lineWidth=1;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(cl(p[0],x,x+w),y+(dy<0?5:-15));X.stroke();X.fillStyle=rgb('field',.92);X.fillRect(x-4,y-15,w+8,21);X.fillStyle=rgb('ink');X.fillText(t,x,y)}
+function body(al,re){if(al<.01)return;const g=S.amp*re,NX=36,NY=24;xo.clearRect(0,0,W,H);
+ const q=(i,j,k)=>{const x=-LX+i*2*LX/NX,y=-LY+j*2*LY/NY;return[x,y,k*HT+g*dev(x,y,k,S)]},row=(k,f,n)=>[...Array(n+1)].map((_,i)=>pt(...q(...f(i),k)));
+ const lit=n=>{const r=rot(...n),l=Math.hypot(...r)||1,a=(r[0]*-.35+r[1]*.72+r[2]*.6)/l;return cl(.35+.8*a,.1,1.3)},shade=l=>`rgb(${K.metal.map(v=>cl(v*(.45+l*.62),0,255)|0)})`,poly=(a,c)=>{xo.fillStyle=xo.strokeStyle=c;xo.lineWidth=1;path(xo,a,1);xo.fill();xo.stroke()};
+ for(const[n,f,m]of[[[1,0,0],i=>[NX,i],NY],[[-1,0,0],i=>[0,i],NY],[[0,1,0],i=>[i,NY],NX],[[0,-1,0],i=>[i,0],NX]])if(rot(...n)[2]>0)poly([...row(1,f,m),...row(-1,f,m).reverse()],shade(lit(n)*.8));
+ const k=sp>=0?1:-1;for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const a=q(i,j,k),b=q(i+1,j,k),c=q(i+1,j+1,k),d=q(i,j+1,k),n=[-(b[2]-a[2])/(2*LX/NX)*k*1.6,-(d[2]-a[2])/(2*LY/NY)*k*1.6,k];poly([a,b,c,d].map(p=>pt(...p)),shade(lit(n)))}
+ x3.globalAlpha=al;x3.drawImage(off,0,0,W,H);x3.globalAlpha=1}
+const ds=()=>[V,cy=Math.cos(V.yaw),sy=Math.sin(V.yaw),cp=Math.cos(V.pit),sp=Math.sin(V.pit)];
+function draw(){X=x3;ds();X.clearRect(0,0,W,H);const g=S.amp,re=ez(P.real||0),n=M.nx,m=M.ny,N=n*m,p=k=>P[k]||0,h=H0(),z=el(),md=mode(),st=S.step,last=defs().length-1;
+ const at=(l,h,o=0,k=1)=>[[-LX*k,-LY*k],[LX*k,-LY*k],[LX*k,LY*k],[-LX*k,LY*k]].map(([x,y])=>pt(x,y,h+g*pz(l,x,y)+o)),plane=(q,c,a,w=1.8,dash=[])=>{fill(q,rgb(c,a));stroke(q,rgb(c==='zone'?'ink':c),w,dash,1)};
+ const wv=(k,i,tot)=>cl(p(k)*(tot+3)-i),Z=(arr,i,o)=>pt(M.x[i],M.y[i],o+g*arr[i]);
+ body(p('body'),re);
+ const cloud=(k,arr,o)=>{if(p(k)<.01)return;const rev=st===2?p(k):1;for(let i=0;i<N;i++){const a=cl(rev*(N+6)-i)*(st===2?1:p(k));if(a)ball(Z(arr,i,o),2.6,rgb('ink',a))}};
+ const lm=M.lm,la=[M.half+lm[0],lm[1],lm[2]],lb=[lm[0]-M.half,lm[1],lm[2]];
+ if(p('two')>.01){X.globalAlpha=p('two');plane(at(lb,-HT,0,1.08),'asso',.14);X.globalAlpha=1}
+ cloud('ptb',M.b,-HT);
+ if(p('mid')>.01){X.globalAlpha=p('mid');const q=at(lm,0,0,1.16);plane(q,'asso',.2,1.8,[16,4,3,4]);if(p('mid')>.6)label('Plan médian associé',q[0],-20,34,'asso');X.globalAlpha=1}
+ if(p('cut')>.01)for(let j=m-1;j>=0;j--){const a=(st===3?wv('cut',m-1-j,m):1)*p('cut'),y=M.Y[j],q=[[-LX,-HT],[LX,-HT],[LX,HT+13],[-LX,HT+13]].map(([x,z])=>pt(x,y,z));if(a){fill(q,rgb('asso',.08*a));stroke(q,rgb('asso',.75*a),1.3,[],1)}}
+ if(p('pair')>.01)for(let i=0;i<N;i++){const a=wv('pair',i*.25,N*.25);if(a)stroke([Z(M.a,i,HT),Z(M.b,i,-HT)],rgb('asso',.7*a),1.3)}
+ if(p('ref')>.01){X.globalAlpha=p('ref');const q=at(M.flat.l,h,0,1.1);plane(q,'asso',.2);if(p('ref')>.8)label('Plan associé',q[0],-10,40,'asso');X.globalAlpha=1}
+ /* zones */
+ const B=M[md],col=(d,al,kind,mv,front)=>{if(al<.01)return;X.globalAlpha=al;const dash=kind?[]:[7,4];
+  if(md==='lin'){const y=M.Y[B.j],q=[[-LX,1],[LX,1],[LX,-1],[-LX,-1]].map(([x,s])=>pt(x,y,h+g*(B.a[0]+B.a[1]*x+s*d/2)+mv*6));if(!front){fill(q,rgb('zone',.65));stroke(q,rgb('ink'),1.5,dash,1)}}
+  else{const l=[B.l[0],B.l[1]+mv*.0011,B.l[2]],o=mv*5,s=front?(sp>=0?1:-1):(sp>=0?-1:1),q=at(l,h,o+s*g*d/2);plane(q,'zone',front?.26:.6,1.5,dash);if(front){const r=at(l,h,o-s*g*d/2);for(let i=0;i<4;i++)stroke([q[i],r[i]],rgb('ink',.8),1.2,dash)}}
+  X.globalAlpha=1},mv=st===last-1?(1-ez(p('zone')))*Math.cos(p('zone')*7):0,zs=f=>{col(S.t,Math.min(1,p('zone')*2.5)*(1-.65*p('min')),0,mv,f);col(B.d,p('min'),1,0,f)};
+ zs(0);
+ if(p('res')>.01)for(let i=0;i<N;i++){const e=z[i]-pz(M.flat.l,M.x[i],M.y[i]);stroke([Z(z,i,h),pt(M.x[i],M.y[i],h+g*pz(M.flat.l,M.x[i],M.y[i]))],rgb(e>0?'med':'asso',p('res')),2.4)}
+ if(p('mesh')>.01){const a=p('mesh');for(let j=0;j<m;j++)stroke(M.X.map((_,i)=>Z(z,j*n+i,h)),rgb('med',a*.85),1.7);for(let i=0;i<n;i++)stroke(M.Y.map((_,j)=>Z(z,j*n+i,h)),rgb('med',a*.85),1.7)}
+ cloud('pts',M.a,HT);
+ if(p('two')>.01){X.globalAlpha=p('two');const q=at(la,HT,0,1.08);plane(q,'asso',.12);if(p('two')>.8)label('Plans associés, parallèles',q[0],-20,-44,'asso');X.globalAlpha=1}
+ if(p('cen')>.01)for(let i=0;i<N;i++){const a=wv('cen',i*.25,N*.25);if(a)ball(Z(z,i,h),3,rgb('med',a))}
+ for(let j=0;j<m;j++){const a=(st===4?wv('lines',j,m):p('lines')*1.6)*Math.min(1,p('lines')*4);if(a)stroke(M.X.map((_,i)=>Z(M.a,j*n+i,HT)),rgb('med',a),2.4)}
+ if(p('gw')>.01){const j=M.lin.j,q=M.X.map((_,i)=>Z(M.a,j*n+i,HT));X.globalAlpha=p('gw');stroke(q,rgb('med'),3.6);label('Ligne la plus défavorable',q[n>>1],-60,-54,'med');X.globalAlpha=1}
+ zs(1);
+ if(md!=='lin'&&st===last&&p('min')>.9)for(let i=0;i<N;i++)if(touch(i))ball(Z(z,i,h),6,rgb('ink'));
+ if(p('mesh')>.9)label(md==='med'?'Surface médiane extraite':'Surface extraite',Z(z,(m-1)*n+(n>>1),h),-60,-52,'med');
+ if(p('zone')>.95&&md!=='lin')label('Zone '+fr(S.t,2),at(B.l,h,-g*S.t/2)[1],-60,36,'ink');
+ inset()}
+const touch=i=>{const B=M[mode()];return B.d>.002&&Math.abs(Math.abs(el()[i]-pz(B.l,M.x[i],M.y[i]))-B.d/2)<B.d*.004};
+function inset(){X=x2;const w=c2.clientWidth,h=c2.clientHeight,st=S.step,last=defs().length-1,z=st>=last-1,md=mode(),g=S.amp,n=M.nx,m=M.ny;X.clearRect(0,0,w,h);let cap='';const xx=u=>w/2+u/LX*(w/2-20);
+ if(z||(md==='lin'&&st===last-2)){const B=M[md],k=h*.38/Math.max(B.d,S.t,.004),yy=e=>h/2-e*k;
+  if(z){fill([[12,yy(S.t/2)],[w-12,yy(S.t/2)],[w-12,yy(-S.t/2)],[12,yy(-S.t/2)]],rgb('zone',.6));[1,-1].forEach(s=>stroke([[12,yy(s*S.t/2)],[w-12,yy(s*S.t/2)]],rgb('ink'),1.4,[7,4]))}
+  if(st===last)[1,-1].forEach(s=>stroke([[12,yy(s*B.d/2)],[w-12,yy(s*B.d/2)]],rgb('ink'),2.2));
+  if(md==='lin'){const q=M.X.map((u,i)=>[xx(u),yy(M.a[B.j*n+i]-B.a[0]-B.a[1]*u)]);stroke(q,rgb('med'),2.6);q.forEach(a=>ball(a,3.2,rgb('med')));cap='Profil de la ligne la plus défavorable'+(z?', zone en jaune':'')}
+  else{const e=el(),r=e.map((v,i)=>v-pz(B.l,M.x[i],M.y[i]));for(let j=0;j<m;j++)stroke(M.X.map((u,i)=>[xx(u),yy(r[j*n+i])]),rgb('med',.45),1.4);r.forEach((v,i)=>ball([xx(M.x[i]),yy(v)],st===last&&touch(i)?6:2.8,rgb(st===last&&touch(i)?'ink':'med')));cap='Tous les points, zone vue par la tranche, en jaune'+(st===last?' ; plus petite zone en trait plein':'')}}
+ else if(md==='flat'&&st===last-2){const r=M.a.map((v,i)=>v-pz(M.flat.l,M.x[i],M.y[i])),mx=Math.max(M.flat.d/2,1e-4),bw=Math.min((w-24)/n,(h-24)/m*1.0*(LX/n)/(LY/m)),bh=Math.min((h-24)/m,bw*(LY/m)/(LX/n)),x0=(w-bw*n)/2,y0=(h-bh*m)/2;
+  r.forEach((v,i)=>{const a=i%n,b=m-1-(i/n|0),f=cl(Math.abs(v)/mx);X.fillStyle=rgb('bg');X.fillRect(x0+a*bw,y0+b*bh,bw+.5,bh+.5);X.fillStyle=rgb(v>0?'med':'asso',.06+.94*f);X.fillRect(x0+a*bw,y0+b*bh,bw+.5,bh+.5)});cap='Carte des écarts, vue de dessus : rouge au-dessus du plan associé, bleu au-dessous'}
+ else{const pk=st===2?P.pts:1,j=cl(Math.floor((pk||0)*(m+1))-1,0,m-1),y=M.Y[m>>1],re=ez(P.real||0),k=Math.min((w/2-20)/LX,h*.36/(HT+S.A*g*.5+2)),f=(s,q)=>[...Array(61)].map((_,i)=>{const u=-LX+i*2;return[w/2+u*k,h/2-(s*HT+q*g*re*dev(u,y,s,S))*k]}),a=f(1,1),b=f(-1,1);
+  fill([...a,...b.slice().reverse()],rgb('metal',.45));stroke([...a,...b.slice().reverse()],rgb('ink',.7),1.6,[],1);[1,-1].forEach(s=>stroke([[w/2-LX*k-8,h/2-s*HT*k],[w/2+LX*k+8,h/2-s*HT*k]],rgb('ink'),1.2,[5,4]));
+  if(st>=2)M.X.forEach((u,i)=>{const o=(m>>1)*n+i,A=[w/2+u*k,h/2-(HT+g*M.a[o])*k],B=[A[0],h/2-(-HT+g*M.b[o])*k];if(md==='med'&&st>=5){stroke([A,B],rgb('asso'),1.3);ball([A[0],(A[1]+B[1])/2],4,rgb('med'))}ball(A,3,rgb('ink'));if(md==='med')ball(B,3,rgb('ink'))});
+  if(md==='med'&&st===6)stroke(M.X.map((u,i)=>{const o=(m>>1)*n+i;return[w/2+u*k,h/2-g*M.m[o]*k]}),rgb('med'),2.4);
+  cap=st===0?'Coupe nominale':'Coupe au milieu de la plaque. Tirets : faces nominales'}
+ if($('cap').textContent!==cap)$('cap').textContent=cap}
+
+/* --- boucle --- */
+let lt=0,play=0,hold=0;const quick=['body','real','two','mid','ref','res','mesh','gw','min'],lay=['body','real','pts','ptb','two','mid','pair','cen','mesh','ref','res','cut','lines','gw','zone','min'];
+function tick(now){const dt=Math.min(.05,(now-lt)/1e3||0);lt=now;const D=defs(),T=D[S.step][2];let busy=0;
+ for(const k of lay){const a=P[k]||0,b=T[k]||0;if(a!==b){busy=1;const v=dt/(b>a?(k==='real'?1.6:quick.includes(k)?.8:2.2):.5);P[k]=calm||Math.abs(b-a)<=v?b:a+Math.sign(b-a)*v}}
+ for(const k of['yaw','pit']){const d=VT[k]-V[k];if(Math.abs(d)>.002){busy=1;V[k]=calm?VT[k]:V[k]+d*Math.min(1,dt*7)}}
+ if(play&&!busy){hold+=dt;if(hold>3.2){hold=0;if(S.step<D.length-1)go(S.step+1);else setPlay(0)}}
+ if((busy||dirty)&&W){dirty=0;draw()}requestAnimationFrame(tick)}
+function setPlay(v){play=v;hold=0;$('play').textContent=v?'Pause':'Lire les étapes'}
+function go(i){S.step=cl(i,0,defs().length-1);hold=0;ui();const b=$('steps').children[S.step],q=$('steps').parentNode;q.scrollTo({left:b.offsetLeft-q.offsetLeft-60,behavior:calm?'auto':'smooth'})}
+
+/* --- textes et commandes --- */
+const why={sym:()=>S.flat?['Symbole : planéité','Une tolérance de forme qui s\'applique à une surface dans son ensemble, dans toutes les directions à la fois.']:['Symbole : rectitude','La même surface n\'est plus vue que ligne par ligne. L\'indication est à compléter par un indicateur de plan d\'intersection, qui fixe la direction des lignes.'],
+val:()=>['Valeur : '+mm(S.t,2),S.flat?'Distance entre les deux plans parallèles qui limitent la zone. Jamais de ⌀ ici : la zone n\'est pas cylindrique.':'Distance entre les deux droites parallèles qui limitent la zone, dans chaque plan d\'intersection.'],
+arrow:()=>S.surf?['Flèche sur la surface : élément intégral','Hors du prolongement de la cote, elle désigne la surface elle-même'+(S.flat?'.':', ici ligne par ligne.')]:['Flèche alignée avec la cote : élément médian','Dans le prolongement de la cote d\'épaisseur, elle désigne la surface médiane extraite, située entre les deux faces.'],
+ref:()=>S.flat?['Aucune référence','La zone de tolérance n\'est contrainte ni en position ni en orientation. La planéité ne contraint que la forme.']:['Aucune référence dans le cadre','Dans chaque plan d\'intersection, la zone est libre en position et en orientation. L\'indicateur de plan d\'intersection s\'appuie, lui, sur une référence. La rectitude ne contraint que la forme.']};
+const press=(b,v)=>b.setAttribute('aria-pressed',!!v);
+function ui(){if(!S.surf)S.flat=1;const D=defs();S.step=Math.min(S.step,D.length-1);
+ const L=S.surf?'M220 67h-70v82':'M390 67h120v82';$('lead').setAttribute('d',L);$('hit').setAttribute('d',L);$('tip').setAttribute('d',S.surf?'M150 149l-7-22h14z':'M510 149l-7-22h14z');
+ $('symP').setAttribute('d',S.flat?'M234 78h30l12-22h-30z':'M238 67h34');$('valT').textContent=fr(S.t,2);
+ document.querySelectorAll('#plan .k').forEach(e=>e.classList.toggle('on',e.dataset.k===S.part));document.querySelectorAll('#parts button').forEach(e=>press(e,e.dataset.k===S.part));
+ $('symP').setAttribute('stroke',S.part==='sym'?'#141413':'var(--ink)');$('lead').setAttribute('stroke',S.part==='arrow'?'var(--med)':'var(--ink)');$('tip').setAttribute('fill',S.part==='arrow'?'var(--med)':'var(--ink)');
+ const[y,z]=why[S.part]();$('why').innerHTML=`<h3>${y}</h3><p>${z}</p>`;
+ document.querySelectorAll('[data-arrow]').forEach(b=>press(b,+b.dataset.arrow===S.surf));document.querySelectorAll('[data-sy]').forEach(b=>press(b,+b.dataset.sy===S.flat));$('dOff').disabled=!S.surf;$('dOff').style.opacity=S.surf?1:.45;
+ $('steps').innerHTML=D.map((s,i)=>`<button data-i="${i}" ${i===S.step?'aria-current="step"':''}>${s[0]}</button>`).join('');
+ const s=D[S.step];$('txt').innerHTML=`<h3>${s[0]}</h3><p>${s[1]}</p>`;
+ $('prev').disabled=!S.step;$('next').disabled=S.step===D.length-1;for(const b of['prev','next'])$(b).style.opacity=$(b).disabled?.45:1;
+ const v=val(M),ok=v<=S.t,done=S.step===D.length-1;$('val').textContent=mm(v);$('val').hidden=$('valL').hidden=!done;$('valL').textContent=S.flat?'défaut de planéité':'défaut de rectitude';$('tolv').textContent=mm(S.t);
+ $('ok').textContent=done?(ok?'Conforme (hors incertitude)':'Non conforme (hors incertitude)'):'Verdict à la dernière étape';$('ok').style.cssText=done?(ok?'background:var(--ink);color:var(--bg)':'background:var(--med);color:var(--bg)'):'padding-left:0;color:var(--soft);font-weight:500';
+ $('shapes').innerHTML=Object.entries(SH).map(([k,a])=>`<button data-s="${k}" aria-pressed="${k===S.shape}">${a[0]} <span style="font-weight:400">(${a[1]})</span></button>`).join('');
+ for(const k of['A','t','phi','ov','n','amp'])$(k).value=S[k];
+ $('oA').textContent=mm(S.A);$('ot').textContent=mm(S.t,2);const np=S.shape==='tw'||S.shape==='lens';$('phi').disabled=np;$('ophi').textContent=np?'sans effet':S.phi+'°';$('oov').textContent=mm(S.ov);$('on').textContent=S.n+' × '+nyOf(S.n);$('oamp').textContent='× '+S.amp;dirty=1}
+function calc(){M=solve(S,S.n);const f=solve(S,37,mode()),a=val(M),b=val(f);$('under').innerHTML=`Avec ${S.n} × ${nyOf(S.n)} points, le défaut calculé vaut <b>${mm(a)}</b> ; avec 37 × 25 points, <b>${mm(b)}</b>.`+(b-a>.0015?' L\'échantillonnage sous-estime le défaut.':'');
+ const all=Object.keys(SH).map(k=>[k,solve({...S,shape:k},S.n)]),q=Math.max(.12,S.t,...all.flatMap(([,o])=>[o.flat.d,o.med.d,o.lin.d]))*1.08;
+ $('cmp').innerHTML=all.map(([k,o])=>`<div><h3>${SH[k][0]}</h3><div class="cb">${[['Planéité, surface',o.flat.d],['Planéité, médiane',o.med.d],['Rectitude, lignes',o.lin.d]].map(([n,v])=>`<span>${n}</span><span class="tr"><i class="${v>S.t?'no':''}" style="width:${v/q*100}%"></i><u style="left:${S.t/q*100}%"></u></span><span>${fr(v)}</span>`).join('')}</div></div>`).join('')}
+const upd=()=>{if(!S.surf)S.flat=1;calc();ui()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-arrow],[data-sy],[data-i],[data-s],[data-v]');if(!b)return;const d=b.dataset;
+ if(d.k){S.part=d.k;ui()}
+ else if(d.arrow){S.surf=+d.arrow;S.part='arrow';setPlay(0);upd()}
+ else if(d.sy){S.flat=+d.sy;S.part='sym';setPlay(0);upd()}
+ else if(d.i){setPlay(0);go(+d.i);$('steps').children[S.step].focus({preventScroll:true})}
+ else if(d.s){S.shape=d.s;upd();$('shapes').querySelector(`[data-s=${d.s}]`).focus({preventScroll:true})}
+ else if(d.v)Object.assign(VT,VW[d.v])});
+for(const k of['A','t','phi','ov','n','amp'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;upd()});
+$('play').onclick=()=>{if(!play&&S.step===defs().length-1)go(0);setPlay(!play)};$('prev').onclick=()=>{setPlay(0);go(S.step-1)};$('next').onclick=()=>{setPlay(0);go(S.step+1)};
+let dr=0;c3.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY];c3.setPointerCapture(e.pointerId)});
+const turn=(a,b)=>{V.yaw=VT.yaw=V.yaw+a;V.pit=VT.pit=cl(V.pit+b,-1.5,1.5708);dirty=1};
+c3.addEventListener('pointermove',e=>{if(!dr)return;turn((e.clientX-dr[0])*.008,(e.clientY-dr[1])*.008);dr=[e.clientX,e.clientY]});for(const t of['pointerup','pointercancel'])c3.addEventListener(t,()=>dr=0);
+c3.addEventListener('keydown',e=>{const m={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(m){e.preventDefault();turn(...m)}});
+const theme=()=>{cols();dirty=1},mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+const ro=new ResizeObserver(size);ro.observe(c3);ro.observe(c2);document.fonts?.ready.then(()=>dirty=1);
+const hot=undefined,boot=d=>{if(d&&typeof d==='object')for(const k in S)if(typeof d[k]===typeof S[k])S[k]=d[k];if(!SH[S.shape])S.shape='arc';if(!why[S.part])S.part='arrow';cols();size();upd();requestAnimationFrame(tick)};
+hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>
