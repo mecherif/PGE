@@ -102,3 +102,21 @@ footer p{margin:.2em 0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .card{position:relative}
 .badge-i{position:absolute;top:107px;right:14px;background:#ffd43b;color:var(--ink);border-radius:20px;padding:3px 11px 3px 9px;font-size:.8rem;font-weight:600}
+
+/* Une fiche par page : menu de rubrique, sommaires, page suivante */
+.toc.rub a{position:relative}
+.toc.rub nav{max-height:calc(100vh - 110px);overflow-y:auto}
+.toc.rub .toc-title:not(:first-child){margin-top:22px}
+.toc-title a{display:inline;padding:0;margin:0;border:0;color:inherit;font-size:inherit}
+.toc a[aria-current]{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc .sous{border:0;margin:0 0 6px}.toc .sous a{font-size:.86rem;padding:3px 0 3px 28px}
+.suite{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:22px;border-top:1px solid var(--line)}
+.suite a{text-decoration:none;font-weight:600}.suite small{display:block;color:var(--muted);font-weight:400}.suite .nx{text-align:right;margin-left:auto}
+.sommaire{padding-top:40px;padding-bottom:64px}.sommaire h2{font-size:1.65rem;margin:0 0 16px}.sommaire .tuiles+h2{margin-top:48px}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.tuile{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-decoration:none;color:var(--ink)}
+.tuile:hover{border-color:var(--accent)}.tuile .vig{height:120px;background:#fff center/contain no-repeat;border-bottom:1px solid var(--line)}
+.tuile .t{font-weight:600;font-size:1.1rem;padding:14px 18px 2px}.tuile .d{color:var(--muted);font-size:.95rem;padding:0 18px 18px;line-height:1.5}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.toc.rub nav{max-height:none}.toc.rub ul:not(.sous){flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.toc.rub li{flex:none}.toc.rub .sous{display:none}.toc.rub .toc-title:not(:first-child){margin-top:12px}.toc a[aria-current]{background:var(--accent-soft);border-color:var(--accent)}}
+@media print{.suite{display:none}}
+.prose h2,.prose h3{overflow-wrap:break-word}

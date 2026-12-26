@@ -31,3 +31,10 @@
   }, { rootMargin: '-80px 0px -70% 0px' });
   map.forEach((_, id) => { const el = document.getElementById(id); if (el) obs.observe(el); });
 })();
+
+// Sur téléphone, amène la fiche courante dans la partie visible du menu
+(function () {
+  const a = document.querySelector('.toc.rub a[aria-current]');
+  const ul = a && a.closest('ul');
+  if (ul && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = a.parentNode.offsetLeft - ul.offsetLeft - 16;
+})();

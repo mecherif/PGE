@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les effecteurs robotiques · Mémo ingénieur</title>
+<meta name="description" content="Les effecteurs robotiques : Préhenseurs, outils et dispositifs de vision.">
+<link rel="stylesheet" href="assets/style.css?v=4">
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">M</span>Mémo ingénieur</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html" class="active">Robotique</a></nav>
+</div></div>
+<main>
+<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg')"></div>
+  <div class="page-head-text"><p class="kicker"><a href="robotique.html">Robotique</a></p>
+  <h1>Les effecteurs robotiques</h1><p class="lead">Préhenseurs, outils et dispositifs de vision.</p></div>
+</header>
+<div class="layout">
+  <aside class="toc rub"><nav aria-label="Robotique"><p class="toc-title"><a href="robotique.html">Robotique</a></p><ul><li><a href="domaines-utilisation.html">Domaines d'utilisation</a></li><li><a href="architectures-robots.html">Les différentes architectures</a></li><li><a href="cobotique.html">La cobotique</a></li><li><a href="effecteurs.html" aria-current="page">Les effecteurs robotiques</a><ul class="sous"><li><a href="#les-effecteurs">Les effecteurs</a></li><li><a href="#les-dispositifs-de-vision">Les dispositifs de vision</a></li><li><a href="#dispositif-de-vision-pour-cobot">Dispositif de vision pour cobot</a></li></ul></li></ul><p class="toc-title">Modules interactifs</p><ul><li><a href="denavit-hartenberg.html" class="interactif">Denavit-Hartenberg<span class="vh"> (interactif)</span></a></li><li><a href="jacobien.html" class="interactif">Jacobien<span class="vh"> (interactif)</span></a></li><li><a href="securite.html" class="interactif">Sécurité 3D<span class="vh"> (interactif)</span></a></li><li><a href="qcm.html">QCM</a></li></ul></nav></aside>
+  <article class="prose">
+<h2 id="les-effecteurs">Les effecteurs</h2><p>L'effecteur est le dispositif fixé à l'extrémité du robot pour réaliser la tâche. On peut distinguer différents types d'effecteurs :</p><ul><li>les effecteurs de préhension (type pince, ventouse)</li><li>les effecteurs de mesure/contrôle (camera,scanner, capteur laser, capteur d'effort etc.)</li><li>les effecteurs spécifiques de process (torche de soudure, pistolet de peinture, ponceuse, distributeur de colle, etc.)<br/></li></ul><p>Ces différents effecteurs sont de type électrique ou pneumatique.</p><div class="gallery single"><figure><a href="https://static.wixstatic.com/media/e84b39_2911b79ec31d485780d1e3fc81ab583a~mv2.png/v1/fit/w_2400,h_2400,q_85/e84b39_2911b79ec31d485780d1e3fc81ab583a~mv2.png" class="zoom"><img src="https://static.wixstatic.com/media/e84b39_2911b79ec31d485780d1e3fc81ab583a~mv2.png/v1/fit/w_1400,h_1400,q_85/e84b39_2911b79ec31d485780d1e3fc81ab583a~mv2.png" alt="effecteur ventouse" loading="lazy"></a></figure></div><p class="caption">Ventouse (doc Onrobot)</p><div class="gallery single"><figure><a href="https://static.wixstatic.com/media/e84b39_eab9116de22249a3a24ff219b4cb099d~mv2.jpg/v1/fit/w_2400,h_2400,q_85/e84b39_eab9116de22249a3a24ff219b4cb099d~mv2.jpg" class="zoom"><img src="https://static.wixstatic.com/media/e84b39_eab9116de22249a3a24ff219b4cb099d~mv2.jpg/v1/fit/w_1400,h_1400,q_85/e84b39_eab9116de22249a3a24ff219b4cb099d~mv2.jpg" alt="sanding-kit-orbital-tool-1-1" loading="lazy"></a></figure></div><p class="caption">Ponceuse (doc UR)</p><div class="gallery single"><figure><a href="https://static.wixstatic.com/media/e84b39_bdbdc99f9ea1402b9271255a19e9563a~mv2.jpg/v1/fit/w_2400,h_2400,q_85/e84b39_bdbdc99f9ea1402b9271255a19e9563a~mv2.jpg" class="zoom"><img src="https://static.wixstatic.com/media/e84b39_bdbdc99f9ea1402b9271255a19e9563a~mv2.jpg/v1/fit/w_1400,h_1400,q_85/e84b39_bdbdc99f9ea1402b9271255a19e9563a~mv2.jpg" alt="robotiq-3-finger-gripper" loading="lazy"></a></figure></div><p class="caption">Pince électrique (doc.Robotiq)</p><div class="gallery single"><figure><a href="https://static.wixstatic.com/media/e84b39_5396521470be4acf88b5026949d036ad~mv2.jpeg/v1/fit/w_2400,h_2400,q_85/e84b39_5396521470be4acf88b5026949d036ad~mv2.jpeg" class="zoom"><img src="https://static.wixstatic.com/media/e84b39_5396521470be4acf88b5026949d036ad~mv2.jpeg/v1/fit/w_1400,h_1400,q_85/e84b39_5396521470be4acf88b5026949d036ad~mv2.jpeg" alt="peinture kuka" loading="lazy"></a></figure></div><p class="caption">Pistolet de peinture (doc Dürr)</p><div class="gallery single"><figure><a href="https://static.wixstatic.com/media/e84b39_8b5071a6e45648f2858db02564ff8d57~mv2.png/v1/fit/w_2400,h_2400,q_85/e84b39_8b5071a6e45648f2858db02564ff8d57~mv2.png" class="zoom"><img src="https://static.wixstatic.com/media/e84b39_8b5071a6e45648f2858db02564ff8d57~mv2.png/v1/fit/w_1400,h_1400,q_85/e84b39_8b5071a6e45648f2858db02564ff8d57~mv2.png" alt="capteur" loading="lazy"></a></figure></div><p class="caption">Disposif intégré avec pince, camera et capteur d'efforts (doc Robotiq)</p><h2 id="les-dispositifs-de-vision">Les dispositifs de vision</h2><p>L'intégration d'un système de vision permet généralement les actions suivantes :</p><ul><li>détection de la présence d'un objet</li><li>reconnaissance d'objets</li><li>mesure de longueur, angle, diamètre</li><li>détection de landmark et tracking de landmark (repositionnement automatique de trajectoires)</li><li>lecture de code barre et de QR code</li></ul><div class="gallery single"><figure><a href="https://static.wixstatic.com/media/e84b39_cedc6a4e682741f6b6c3f0bdaf3eb1ff~mv2.jpg/v1/fit/w_2400,h_2400,q_85/e84b39_cedc6a4e682741f6b6c3f0bdaf3eb1ff~mv2.jpg" class="zoom"><img src="https://static.wixstatic.com/media/e84b39_cedc6a4e682741f6b6c3f0bdaf3eb1ff~mv2.jpg/v1/fit/w_1400,h_1400,q_85/e84b39_cedc6a4e682741f6b6c3f0bdaf3eb1ff~mv2.jpg" alt="camera doosan" loading="lazy"></a></figure></div><h2 id="dispositif-de-vision-pour-cobot">Dispositif de vision pour cobot</h2>
+<nav class="suite" aria-label="Pages voisines"><a href="cobotique.html"><small>Précédent</small>La cobotique</a></nav>
+</article>
+</div></main>
+<footer><div class="wrap">
+  <p>© 2023 Fischer · Mémo pour l'ingénieur généraliste</p>
+  <p class="muted">Contenu migré depuis Wix vers GitHub Pages.</p>
+</div></footer>
+<div id="lightbox" hidden><img alt=""><button aria-label="Fermer">×</button></div>
+<script src="assets/site.js"></script>
+</body>
+</html>
