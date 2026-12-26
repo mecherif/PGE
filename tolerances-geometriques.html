@@ -42,6 +42,17 @@
 .gps input[type=range]{grid-column:1/-1;width:100%;height:36px;accent-color:var(--ink);margin:0;font-size:16px}
 @media(max-width:900px){.gps .stage{grid-template-columns:minmax(0,1fr)}
 .gps #txt{min-height:0}}
+.gps #mes[hidden]{display:none}
+.gps .mgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px 22px;margin-top:14px}
+.gps #cM,.gps #cB{display:block;width:100%;height:430px;background:var(--field)}
+.gps #cM{cursor:grab;touch-action:pan-y}
+.gps #mr{display:flex;flex-wrap:wrap;gap:8px 30px;margin-block:14px}
+.gps #mes>small{display:block}
+.gps #mr b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.gps #mr div{min-width:11em}
+@media(max-width:820px){.gps .mgrid{grid-template-columns:minmax(0,1fr)}
+.gps #cM{height:330px}
+.gps #cB{height:360px}}
 .gps #secw{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:clamp(16px,2vw,30px);align-items:center;margin:4px auto 22px;border:1.5px solid var(--ink);padding:14px}
 .gps #secw[hidden]{display:none}
 .gps #cT{display:block;width:100%;height:340px;background:var(--field)}
@@ -84,6 +95,22 @@
 <div id="why" aria-live="polite"></div>
 <div id="vars"></div>
 </div></div>
+</section>
+<section class="band" id="mes" hidden>
+<h2>Mesurer au comparateur</h2>
+<p id="mi"></p>
+<div class="row" id="mshapes" role="group" aria-label="Forme du défaut à mesurer"></div>
+<div class="mgrid"><canvas id="cM" tabindex="0" role="img" aria-label="Pièce en rotation sous un comparateur, vue en 3D. Flèches du clavier pour tourner la vue."></canvas>
+<div><canvas id="cB" role="img" aria-label="Relevé du comparateur comparé au nominal"></canvas><small id="mc"></small></div></div>
+<div id="mr"></div>
+<div class="bar"><button id="mplay">Tourner</button></div>
+<div class="ctl">
+<label for="mg">Rotation<output id="omg"></output><input type="range" id="mg" min="0" max="1000" step="1"></label>
+<label for="mp" id="lmp">Position du comparateur<output id="omp"></output><input type="range" id="mp" min="0" max="100" step="1"></label>
+<label for="me" id="lme">Excentration du montage<output id="ome"></output><input type="range" id="me" min="0" max="0.08" step="0.005"></label>
+</div>
+<p id="mn" style="margin-top:12px"></p>
+<small>Mesure simulée. Cadran : 0,01 mm par graduation, zéro réglé sur le nominal. Le trait blanc sert à voir la pièce tourner.</small>
 </section>
 <section class="band">
 <div id="secw" hidden><canvas id="cT" role="img" aria-label="Vue en section : cercle parfait et points mesurés"></canvas>
@@ -130,7 +157,7 @@ const $=i=>document.getElementById(i),TAU=Math.PI*2,{cos,sin,abs,max,min,hypot,P
 const fr=(v,d=3)=>v.toFixed(d).replace('.',','),mm=(v,d=3)=>fr(v,d)+' mm',cl=(v,a=0,b=1)=>max(a,min(b,v)),ez=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
 const lin=(n,a,b)=>[...Array(n)].map((_,i)=>n<2?(a+b)/2:a+(b-a)*i/(n-1)),add=(p,q,k=1)=>[p[0]+k*q[0],p[1]+k*q[1],p[2]+k*q[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const ns=(a,b,c)=>.0009*sin(.11*a+.2*c+1)*cos(.13*b+.17*c);
-const S={id:'cyl',shape:'',v:'',ge:1,part:'arrow',step:0,A:.07,t:.05,ref:.02,n:9,amp:80,sec:3};
+const S={id:'cyl',shape:'',v:'',ge:1,part:'arrow',step:0,A:.07,t:.05,ref:.02,n:9,amp:80,sec:3,mp:70,ecc:.03};
 
 /* ===== calculs ===== */
 /* min h tel que |z - F.c| <= h (ou z - F.c <= h si one) : simplexe sur le dual */
@@ -334,7 +361,7 @@ function cols(){for(const k of['bg','ink','soft','field','line','zone','med','as
 const rgb=(k,a=1)=>`rgba(${K[k].join()},${a})`;
 const c3=$('c3'),x3=c3.getContext('2d'),c2=$('c2'),x2=c2.getContext('2d'),cT=$('cT'),xT=cT.getContext('2d'),off=document.createElement('canvas'),xo=off.getContext('2d');
 const VW={'3d':{yaw:-.6,pit:.42},side:{yaw:0,pit:0},end:{yaw:-1.5708,pit:0},top:{yaw:0,pit:1.5708}},V={...VW['3d']},VT={...VW['3d']},P={};let W,H,sc,dirty=1,X,ph=0;
-function size(){const d=min(devicePixelRatio||1,2);for(const c of[c3,c2,cT]){if(!c.clientWidth)continue;const w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;c.getContext('2d').setTransform(d,0,0,d,0,0)}off.width=c3.width;off.height=c3.height;xo.setTransform(d,0,0,d,0,0);W=c3.clientWidth;H=c3.clientHeight;sc=min(W/158,H/100);dirty=1}
+function size(){const d=min(devicePixelRatio||1,2);mD=1;for(const c of[c3,c2,cT,cM,cB]){if(!c.clientWidth)continue;const w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;c.getContext('2d').setTransform(d,0,0,d,0,0)}off.width=c3.width;off.height=c3.height;xo.setTransform(d,0,0,d,0,0);W=c3.clientWidth;H=c3.clientHeight;sc=min(W/158,H/100);dirty=1}
 let cy,sy,cp,sp;const rot=p=>{const a=-p[0]*sy-p[1]*cy;return[p[0]*cy-p[1]*sy,p[2]*cp-a*sp,p[2]*sp+a*cp]},pt=p=>{const q=rot(p);return[W/2+q[0]*sc,H/2-q[1]*sc,q[2]]};
 const path=(c,a,z)=>{c.beginPath();a.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(z)c.closePath()},stroke=(a,col,w=2,dash=[],z)=>{path(X,a,z);X.strokeStyle=col;X.lineWidth=w;X.setLineDash(dash);X.lineJoin='round';X.stroke();X.setLineDash([])},fill=(a,col)=>{X.fillStyle=col;path(X,a,1);X.fill()},ball=(q,r,col)=>{X.fillStyle=col;X.beginPath();X.arc(q[0],q[1],r,0,TAU);X.fill()};
 let used=[];const font='500 15px system-ui,sans-serif';
@@ -405,9 +432,82 @@ function topv(){X=xT;const w=cT.clientWidth,h=cT.clientHeight;if(!w)return;X.cle
  X.font=font;X.textAlign='center';X.fillStyle=rgb('ink');X.fillText('Cercle parfait (bleu)',C[0],C[1]-26);X.fillText('et points mesurés',C[0],C[1]+34);if(wide){X.fillText('Même section, déroulée sur un tour',(x0+x1)/2,20);X.font='14px system-ui,sans-serif';X.fillText('0°',x0+6,h-10);X.fillText('180°',(x0+x1)/2,h-10);X.fillText('360°',x1-14,h-10)}X.textAlign='start';
  const r=rng(E),q=`Écarts au cercle parfait : de ${r.lo>0?'+':'−'}${fr(abs(r.lo))} à ${r.hi>0?'+':'−'}${mm(abs(r.hi))}.`;if($('secv').textContent!==q)$('secv').textContent=q}
 
+/* ===== mesure au comparateur : pièce tournante, comparateur, relevé ===== */
+const cM=$('cM'),cB=$('cB'),RUN={cir:1,cyl:2,bc:1,bt:2},Vm={yaw:-.62,pit:.34};let Q=null,mT=0,mPlay=0,mD=1,mVis=0,mSeen='';
+function mcalc(){const m=RUN[S.id];$('mes').hidden=!m;if(!m){Q=null;return}
+ const fo=mod.g==='Forme',ax=!fo&&S.v==='X',R0=fo?M.RR:M.rb,ec=fo?S.ecc:0,lo=ax?M.rs[0]:M.xs[0],hi=ax?M.rs[M.rs.length-1]:M.xs[M.xs.length-1],tu=m===2?10:1,N=m===2?720:144;
+ /* lecture : écart au nominal, direction du comparateur, dans le repère de l'axe de rotation */
+ const rd=(s,t)=>{if(fo)return M.er(s,t)+ec*cos(t-.9);const p=ax?[M.x1,s*cos(t),s*sin(t)]:[s,R0*cos(t),R0*sin(t)];return dot(add(M.D(p),M.R(p),-1),ax?[1,0,0]:[0,cos(t),sin(t)])};
+ const tr=[...Array(N+1)].map((_,i)=>{const f=i/N,s=m===2?lo+(hi-lo)*cl((f*tu-1)/(tu-2)):lo+(hi-lo)*S.mp/100,t=PI/2-f*tu*TAU;return{f,s,t,e:rd(s,t)}}),r=rng(tr.map(a=>a.e));
+ const g=S.amp,df=p=>{const d=fo?add(M.D(p),[0,ec*cos(.9),ec*sin(.9)]):add(M.D(p),M.R(p),-1);return add(p,d,g)},mesh=M.body.map(f=>({f,p:[...Array(f.nu+1)].map((_,i)=>[...Array(f.nv+1)].map((_,j)=>df(f.f(i/f.nu,j/f.nv))))}));
+ let fit=null;if(fo){const u=tr.slice(0,N);fit=lp(u.map(a=>m===2?[1,cos(a.t),sin(a.t),a.s/42*cos(a.t),a.s/42*sin(a.t)]:[1,cos(a.t),sin(a.t)]),u.map(a=>a.e))}
+ Q={m,fo,ax,R0,lo,hi,tu,N,tr,r,mesh,df,fit,xe:fo?M.X:M.x1,xc:fo?-42:-60,key:[S.id,S.v].join()};
+ if(mSeen!==Q.key){mSeen=Q.key;mT=calm?1:0;mPlay=calm?0:1}
+ $('mi').innerHTML={cir:'La pièce fait un tour, le comparateur reste en place. Le tracé polaire reporte chaque lecture autour du <strong>cercle nominal</strong>, comme un relevé de ballbar : seuls les écarts sont grossis.',cyl:'La pièce tourne pendant que le comparateur <strong>avance le long de la surface</strong>. Un tour complet est fait à chaque extrémité, pour ne rien manquer aux bords.',bc:'La pièce fait un tour autour de l\'axe de référence A, le comparateur reste en place. Le tracé polaire compare la surface mesurée au <strong>nominal centré sur A</strong>, comme un relevé de ballbar.',bt:'La pièce tourne autour de l\'<strong>axe de référence A</strong> pendant que le comparateur se déplace '+(ax?'du centre vers le bord de la face':'parallèlement à cet axe')+'. Un tour complet est fait à chaque extrémité. Toutes les lectures comptent ensemble.'}[S.id];
+ $('mn').innerHTML={cir:'<b>Attention :</b> le comparateur additionne l\'excentration du montage et le défaut de forme. La circularité s\'obtient par calcul, en cherchant les deux cercles concentriques les plus proches (traits noirs).',cyl:'<b>Attention :</b> la lecture totale contient aussi l\'excentration du montage. La cylindricité s\'obtient par calcul, en cherchant les deux cylindres coaxiaux les plus proches. Il faut aussi que le comparateur se déplace bien droit.',bc:'Ici la lecture suffit : l\'écart entre le plus grand et le plus petit cercle centrés sur A (traits noirs) est le battement à cette position. La spécification s\'applique à chaque position : déplacez le comparateur.',bt:'Le guidage du comparateur doit être '+(ax?'perpendiculaire':'parallèle')+' à l\'axe A : son défaut s\'ajoute à la mesure.'}[S.id];
+ $('mshapes').innerHTML=Object.entries(shp()).map(([k,a])=>`<button data-s="${k}" aria-pressed="${k===S.shape}">${a[0]}</button>`).join('');
+ $('lmp').style.display=m===1?'':'none';$('lme').style.display=fo?'':'none';$('mp').value=S.mp;$('me').value=S.ecc;$('omp').textContent=ax?'rayon '+fr(tr[0].s,0)+' mm':fr(tr[0].s-lo,0)+' mm';$('ome').textContent=mm(S.ecc);
+ $('mc').textContent=m===1?'Bleu : nominal. Rouge : relevé du comparateur. Écarts grossis.':'Rouge : lecture du comparateur le long '+(ax?'du rayon':'de l\'axe')+'. Bleu : nominal.';mD=1}
+const mrot=(p,a)=>[p[0],p[1]*cos(a)-p[2]*sin(a),p[1]*sin(a)+p[2]*cos(a)];
+function mscene(){const w=cM.clientWidth,h=cM.clientHeight;if(!w)return;const sv=[W,H,sc,cy,sy,cp,sp,X,used];X=cM.getContext('2d');X.clearRect(0,0,w,h);used=[];
+ const q=Q,ax=q.ax,xc=q.xc,xl=xc-42,xr=ax?100:q.xe+16,zt=q.R0+58,zb=-q.R0-24;cy=cos(Vm.yaw);sy=sin(Vm.yaw);cp=cos(Vm.pit);sp=sin(Vm.pit);W=w;H=h;
+ const ex=[];for(const x of[xl,xr])for(const y of[-26,34])for(const z of[zb-5,zt+6])ex.push(rot([x,y,z]));const bx=rng(ex.map(a=>a[0])),by=rng(ex.map(a=>a[1]));sc=min((w-24)/bx.d,(h-30)/by.d);const mx=(bx.lo+bx.hi)/2,my=(by.lo+by.hi)/2;
+ const P2=p=>{const a=rot(p);return[w/2+(a[0]-mx)*sc,h/2-(a[1]-my)*sc,a[2]]},L=[.3,.68,.67];
+ const cub=(x0,x1,y0,y1,z0,z1,c)=>{for(const[n,f]of[[[1,0,0],[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]]],[[-1,0,0],[[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]]],[[0,-1,0],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]]],[[0,1,0],[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]]],[[0,0,1],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]]]){const m=rot(n);if(m[2]<=0)continue;const l=.5+.6*max(0,dot(m,L)),a=f.map(P2);fill(a,`rgb(${c.map(v=>cl(v*l,0,255)|0)})`);stroke(a,'rgba(0,0,0,.35)',1,[],1)}};
+ const quads=(S3,c)=>{const o=[];for(const{n,g}of S3)for(let i=0;i<g.length-1;i++)for(let j=0;j<g[0].length-1;j++){const a=g[i][j],b=g[i+1][j],d=g[i+1][j+1],e=g[i][j+1],u=add(d,a,-1),v=add(e,b,-1);let m=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=hypot(...m)||1;if(dot(m,n(i,j))<0)m=m.map(v=>-v);const r=rot(m);if(r[2]/l<-.02)continue;const Z=[a,b,d,e].map(P2);o.push([Z[0][2]+Z[1][2]+Z[2][2]+Z[3][2],Z,cl(.35+.8*dot(r,L)/l,.08,1.3)])}
+  o.sort((a,b)=>a[0]-b[0]);for(const[,z,l]of o){X.fillStyle=X.strokeStyle=`rgb(${c.map(v=>cl(v*(.45+l*.62),0,255)|0)})`;X.lineWidth=.8;path(X,z,1);X.fill();X.stroke()}};
+ const phi=mT*q.tu*TAU,k=min(q.N,Math.floor(mT*q.N)),now=q.tr[k],G0=[120,126,132],G1=[62,66,72],dz=q.R0+44;
+ cub(xl,xr,-26,34,zb-5,zb,[186,186,180]);
+ if(!ax){cub(xl+4,xl+12,24,32,zb,dz+4,G0);cub(xr-10,xr-2,24,32,zb,dz+4,G0);cub(xl+4,xr-2,24,32,dz-4,dz+4,[160,165,170])}
+ cub(xl,xc-20,-22,22,zb,q.R0+4,[206,206,200]);
+ const ck=[lat(xc-20,xc,19,2),ann(xc,0,19,1)].map(f=>({n:(i,j)=>f.n((i+.5)/f.nu,(j+.5)/f.nv),g:[...Array(f.nu+1)].map((_,i)=>[...Array(f.nv+1)].map((_,j)=>f.f(i/f.nu,j/f.nv)))}));quads(ck,G1);
+ for(let j=0;j<3;j++){const p=[xc-20,xc].map(x=>mrot([x,19*cos(j*TAU/3),19*sin(j*TAU/3)],phi));if(rot([0,p[0][1],p[0][2]])[2]>0)stroke(p.map(P2),'rgba(255,255,255,.75)',2.5)}
+ const T=p=>mrot(p,phi);quads(q.mesh.map(({f,p})=>({n:(i,j)=>mrot(f.n((i+.5)/f.nu,(j+.5)/f.nv),phi),g:p.map(r=>r.map(T))})),K.metal);
+ /* repère peint : rend la rotation visible */
+ const mk=(a,c,wd)=>{for(let i=0;i<a.length-1;i++){const n=rot(mrot(a[i].n,phi));if(n[2]>.03)stroke([P2(T(a[i].p)),P2(T(a[i+1].p))],c,wd)}},r1=q.R0,x0=q.fo?-42:M.x0,rad=(x,r,t)=>({p:add(q.df([x,r*cos(t),r*sin(t)]),[0,cos(t),sin(t)],.25),n:[0,cos(t),sin(t)]}),fac=(r,t)=>({p:add(q.df([q.xe,r*cos(t),r*sin(t)]),[1,0,0],.25),n:[1,0,0]});
+ mk(lin(9,x0,q.xe).map(x=>rad(x,r1,1.2)),'#fff',4);mk(lin(6,0,r1).map(r=>fac(r,1.2)),'#fff',4);
+ /* trace déjà relevée, solidaire de la pièce */
+ mk(q.tr.slice(0,k+1).filter((_,i)=>i%2===0||i===k).map(a=>ax?fac(a.s,a.t):rad(a.s,r1,a.t)),rgb('med'),2.6);
+ /* axe */
+ const A=P2([xl-2,0,0]),B=P2([xr+(ax?0:10),0,0]);stroke([A,B],rgb('asso'),2.6,[18,4,3,4]);
+ /* sens de rotation */
+ const ar=lin(15,.1,1.5).map(t=>P2([q.xe+7,(r1*.62)*cos(PI-t),(r1*.62)*sin(PI-t)]));if(!ax){stroke(ar,rgb('ink'),2.4);const a=ar[0],b=ar[2],l=hypot(a[0]-b[0],a[1]-b[1])||1,u=[(a[0]-b[0])/l,(a[1]-b[1])/l];fill([[a[0]+u[0]*9,a[1]+u[1]*9],[a[0]-u[1]*6,a[1]+u[0]*6],[a[0]+u[1]*6,a[1]-u[0]*6]],rgb('ink'))}
+ /* comparateur : corps fixe (ou chariot), touche mobile */
+ const tip=ax?[q.xe+g3(now.e),0,now.s]:[now.s,0,r1+g3(now.e)],bd=ax?[q.xe+24,0,now.s]:[now.s,0,r1+22],ce=ax?[q.xe+34,0,now.s]:[now.s,0,dz];
+ if(ax){cub(xr-9,xr-1,20,28,zb,r1+40,G0);cub(xr-12,xr+2,14,20,now.s-5,now.s+5,G1);cub(ce[0]-2,xr-4,-2+4,14,now.s-2,now.s+2,G0)}else{cub(now.s-7,now.s+7,18,24,dz-7,dz+7,G1);cub(now.s-2.5,now.s+2.5,2,18,dz-2.5,dz+2.5,G0)}
+ const t2=P2(tip),b2=P2(bd),c2_=P2(ce),rr=cl(w*.062,24,40);stroke([b2,c2_],rgb('ink'),9);stroke([t2,b2],rgb('soft'),4.5);ball(t2,5,rgb('med'));
+ ball(c2_,rr,'#fff');X.strokeStyle='#1b2430';X.lineWidth=3;X.beginPath();X.arc(c2_[0],c2_[1],rr,0,TAU);X.stroke();for(let i=0;i<20;i++){const a=i*TAU/20-PI/2,z=i%5?.86:.76;stroke([[c2_[0]+rr*z*cos(a),c2_[1]+rr*z*sin(a)],[c2_[0]+rr*.94*cos(a),c2_[1]+rr*.94*sin(a)]],'#1b2430',i%5?1:2)}
+ const an=now.e/.2*TAU-PI/2;stroke([c2_,[c2_[0]+rr*.74*cos(an),c2_[1]+rr*.74*sin(an)]],'#c4103c',3);ball(c2_,3.5,'#c4103c');
+ if(q.m===2&&mT*q.tu>=1&&mT*q.tu<q.tu-1){const d=ax?[0,0,1]:[1,0,0],s=ax?-1:1,u=P2(ce),v=P2(add(ce,d,20)),l=hypot(v[0]-u[0],v[1]-u[1])||1,e=[(v[0]-u[0])/l,(v[1]-u[1])/l],p=[u[0]+e[0]*(rr+8),u[1]+e[1]*(rr+8)],z=[p[0]+e[0]*26,p[1]+e[1]*26];stroke([p,z],rgb('med'),3);fill([[z[0]+e[0]*11,z[1]+e[1]*11],[z[0]-e[1]*6.5,z[1]+e[0]*6.5],[z[0]+e[1]*6.5,z[1]-e[0]*6.5]],rgb('med'))}
+ label(q.fo?'Axe de rotation':'Axe de référence A',P2([q.xe+(ax?22:12),0,0]),-30,ax?56:44,'asso');
+ [W,H,sc,cy,sy,cp,sp,X,used]=sv}
+const g3=e=>e*S.amp,nice=v=>{const p=10**Math.floor(Math.log10(v));return[1,2,5,10].map(k=>k*p).find(k=>k>=v*.999)};
+const sg=(v,d=3)=>(v<-.0004?'−':v>.0004?'+':'')+fr(abs(v),d);
+function mtxt(t,x,y,al='center',c='ink',b=0){X.font=(b?'700':'500')+' 14px system-ui,sans-serif';X.textAlign=al;const w=X.measureText(t).width;X.fillStyle=rgb('field',.88);X.fillRect(x-(al==='center'?w/2:al==='end'||al==='right'?w:0)-3,y-13,w+6,18);X.fillStyle=rgb(c);X.fillText(t,x,y);X.textAlign='start'}
+function mplot(){const w=cB.clientWidth,h=cB.clientHeight;if(!w)return;const sX=X,q=Q;X=cB.getContext('2d');X.clearRect(0,0,w,h);const k=min(q.N,Math.floor(mT*q.N)),tr=q.tr.slice(0,k+1),now=q.tr[k],mx=max(abs(q.r.lo),abs(q.r.hi),.01),st=nice(mx/2.2),done=mT>=1;
+ if(q.m===1){const C=[w/2,h/2-6],Rm=min(w,h-12)/2-26,R0=Rm*.62,n=Math.ceil(mx/st),kk=(Rm-R0)/(n*st),ps=(t,e)=>[C[0]+(R0+e*kk)*cos(t),C[1]-(R0+e*kk)*sin(t)],ring=(f,c,lw,d)=>stroke(lin(121,0,TAU).map(t=>ps(t,f(t))),c,lw,d);
+  for(let i=-n;i<=n;i++)if(i)ring(()=>i*st,rgb('ink',.16),1);for(let j=0;j<8;j++)stroke([ps(j*TAU/8,-n*st),ps(j*TAU/8,n*st)],rgb('ink',.16),1);
+  for(let i=0;i<k;i+=3)stroke([ps(q.tr[i].t,0),ps(q.tr[i].t,q.tr[i].e)],rgb('med',.3),1.4);
+  ring(()=>0,rgb('asso'),2.8);if(done){const F=q.fo?t=>q.fit.c[0]+q.fit.c[1]*cos(t)+q.fit.c[2]*sin(t):()=>(q.r.lo+q.r.hi)/2,d=q.fo?q.fit.d:q.r.d;ring(t=>F(t)-d/2,rgb('ink'),1.8,[7,4]);ring(t=>F(t)+d/2,rgb('ink'),1.8,[7,4]);if(q.fo){const a=[C[0]+q.fit.c[1]*kk,C[1]-q.fit.c[2]*kk];stroke([[a[0]-6,a[1]-6],[a[0]+6,a[1]+6]],rgb('ink'),2);stroke([[a[0]-6,a[1]+6],[a[0]+6,a[1]-6]],rgb('ink'),2)}}
+  stroke([[C[0]-9,C[1]],[C[0]+9,C[1]]],rgb('asso'),2);stroke([[C[0],C[1]-9],[C[0],C[1]+9]],rgb('asso'),2);
+  stroke(tr.map(a=>ps(a.t,a.e)),rgb('med'),2.8);if(!done)stroke([C,ps(now.t,now.e)],rgb('ink',.55),1.4);ball(ps(now.t,now.e),5.5,rgb('ink'));
+  mtxt(`1 division = ${fr(st*1000,st<.001?1:0)} µm`,10,h-10,'left');mtxt(q.fo?'+ axe de rotation':'+ axe A',w-10,h-10,'right','asso');if(done&&q.fo)mtxt('× centre calculé',w-10,20,'right')}
+ else{const L=58,Rr=w-14,T=26,Bt=h-48,n=Math.ceil(mx/st),yy=e=>(T+Bt)/2-e/(n*st)*(Bt-T)/2,xx=s=>L+(s-q.lo)/(q.hi-q.lo)*(Rr-L);
+  for(let i=-n;i<=n;i++){stroke([[L,yy(i*st)],[Rr,yy(i*st)]],i?rgb('ink',.16):rgb('asso'),i?1:2.6);X.font='14px system-ui,sans-serif';X.fillStyle=rgb('ink');X.textAlign='end';X.fillText(i?(i>0?'+':'−')+fr(abs(i*st)*1000,0):'0',L-7,yy(i*st)+5);X.textAlign='start'}
+  stroke(tr.map(a=>[xx(a.s),yy(a.e)]),rgb('med'),1.8);if(k){const r=rng(tr.map(a=>a.e));for(const v of[r.lo,r.hi])stroke([[L,yy(v)],[Rr,yy(v)]],rgb('ink'),1.8,[7,4]);const x=Rr-12;stroke([[x,yy(r.hi)],[x,yy(r.lo)]],rgb('ink'),1.8);mtxt(mm(r.d),x-8,yy((r.lo+r.hi)/2)+5,'end','ink',1)}
+  stroke([[xx(now.s),T],[xx(now.s),Bt]],rgb('ink',.45),1.3);ball([xx(now.s),yy(now.e)],5.5,rgb('ink'));mtxt('Lecture (µm)',8,16,'left');mtxt(q.ax?'Rayon de mesure (mm)':'Déplacement le long de l\'axe (mm)',(L+Rr)/2,h-8);const o=q.ax?0:q.lo;for(const f of[0,.5,1]){const s=q.lo+(q.hi-q.lo)*f;X.fillStyle=rgb('ink');X.textAlign=f===1?'end':f?'center':'left';X.font='14px system-ui,sans-serif';X.fillText(fr(s-o,0),xx(s),Bt+18);X.textAlign='start'}}
+ const r=rng(tr.map(a=>a.e)),v=[['Lecture',sg(now.e)+' mm'],[done?'Lecture totale (maxi − mini)':'Maxi − mini en cours',mm(r.d)]];if(done&&q.fo)v.push([(q.m===1?'Circularité':'Cylindricité')+' calculée',mm(q.fit.d)]);else if(done)v[1][0]=(q.m===1?'Battement circulaire à cette position':'Battement total');
+ $('mr').innerHTML=v.map(a=>`<div>${a[0]}<b>${a[1]}</b></div>`).join('');X=sX}
+function mtick(dt){if(!Q||!mVis)return;if(mPlay){mT=min(1,mT+dt/(Q.m===2?24:7));if(mT>=1)mPlay=0;mD=1}if(!mD)return;mD=0;mscene();mplot();$('mplay').textContent=mPlay?'Pause':mT>=1?'Recommencer':'Tourner';$('mg').value=mT*1000;$('omg').textContent=Q.m===2?`tour ${min(Q.tu,Math.floor(mT*Q.tu)+1)} sur ${Q.tu}`:Math.round(mT*360)+'°'}
+new IntersectionObserver(e=>{mVis=e[0].isIntersecting;mD=1},{threshold:.2}).observe(cM);
+$('mplay').onclick=()=>{if(!mPlay&&mT>=1)mT=0;mPlay=!mPlay;mD=1};
+$('mg').addEventListener('input',e=>{mPlay=0;mT=+e.target.value/1000;mD=1});$('mp').addEventListener('input',e=>{S.mp=+e.target.value;mcalc()});$('me').addEventListener('input',e=>{S.ecc=+e.target.value;mcalc()});
+{let d=0;cM.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY];cM.setPointerCapture(e.pointerId)});const t=(a,b)=>{Vm.yaw=cl(Vm.yaw+a,-1.25,-.05);Vm.pit=cl(Vm.pit+b,.05,1);mD=1};cM.addEventListener('pointermove',e=>{if(!d)return;t((e.clientX-d[0])*.008,(e.clientY-d[1])*.008);d=[e.clientX,e.clientY]});for(const k of['pointerup','pointercancel'])cM.addEventListener(k,()=>d=0);
+cM.addEventListener('keydown',e=>{const m={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(m){e.preventDefault();t(...m)}})}
+
 /* ===== boucle et interface ===== */
 let lt=0,play=0,hold=0,spin=0;const lay=['body','real','pts','dpts','dat','ted','secs','fit','pairs','mid','cen','line','mesh','main','tan','spin','zone','min'],slow=['pts','dpts','secs','pairs','mid','cen','line','mesh','zone'];
-function tick(now){requestAnimationFrame(tick);const dt=min(.05,(now-lt)/1e3||0);lt=now;const D=mod.steps(),T=D[S.step][2];let busy=0;for(const k of lay){const a=P[k]||0,b=T[k]||0;if(a!==b){busy=1;const v=dt/(b>a?(k==='real'?1.5:slow.includes(k)?2:.8):.5);P[k]=calm||abs(b-a)<=v?b:a+Math.sign(b-a)*v}}
+function tick(now){requestAnimationFrame(tick);const dt=min(.05,(now-lt)/1e3||0);lt=now;mtick(dt);const D=mod.steps(),T=D[S.step][2];let busy=0;for(const k of lay){const a=P[k]||0,b=T[k]||0;if(a!==b){busy=1;const v=dt/(b>a?(k==='real'?1.5:slow.includes(k)?2:.8):.5);P[k]=calm||abs(b-a)<=v?b:a+Math.sign(b-a)*v}}
  for(const k of['yaw','pit']){const d=VT[k]-V[k];if(abs(d)>.002){busy=1;V[k]=calm?VT[k]:V[k]+d*min(1,dt*7)}}
  let run=0;if(P.spin>.01&&!calm&&spin<TAU*8){spin+=dt*1.7;run=1}if(play&&!busy){hold+=dt;if(hold>(T.spin?6:3.4)){hold=0;if(S.step<D.length-1)go(S.step+1);else setPlay(0)}}
  if((busy||dirty||run)&&W){dirty=0;draw()}}
@@ -426,7 +526,7 @@ function ui(){const D=mod.steps();S.step=min(S.step,D.length-1);$('plan').innerH
 function calc(){M=mod.build(S.n);const f=mod.build(mod.nr[1]*2+1),a=M.val,b=f.val;$('under').innerHTML=`Avec ce réglage (${S.n}), le défaut calculé vaut <b>${mm(a)}</b> ; avec un palpage plus dense (${mod.nr[1]*2+1}), <b>${mm(b)}</b>.`+(b-a>.0015?' L\'échantillonnage sous-estime le défaut.':'');
  const cur=S.shape,all=Object.keys(shp()).map(k=>{S.shape=k;return[k,mod.build(S.n).read]});S.shape=cur;const q=max(.1,S.t,...all.flatMap(([,r])=>r.map(v=>v[1])))*1.06;
  $('cmp').innerHTML=all.map(([k,r])=>`<div><h3>${shp()[k][0]}</h3><div class="cb">${r.map(([n,v])=>`<span>${n}</span><span class="tr"><i class="${v>S.t?'no':''}" style="width:${v/q*100}%"></i><u style="left:${S.t/q*100}%"></u></span><span>${fr(v)}</span>`).join('')}</div></div>`).join('')}
-const upd=()=>{calc();ui()};
+const upd=()=>{calc();ui();mcalc()};
 const LK={rect:['Rectitude','rectitude.html'],plan:['Planéité','planeite.html']},SL={cir:'circularite',cyl:'cylindricite',pl:'profil-ligne',ps:'profil-surface',par:'parallelisme',per:'perpendicularite',inc:'inclinaison',loc:'localisation',coa:'coaxialite',sym:'symetrie',bc:'battement-circulaire',bt:'battement-total'};
 function nav(){const ic=(k,n,h,x)=>`<a href="${h}" title="${n}" aria-label="${n}" ${x}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${G[k]}"/></svg></a>`;$('nav').innerHTML=['Forme','Profil','Orientation','Position','Battement'].map(g=>`<div><h3>${g}</h3><span>${g==='Forme'?Object.entries(LK).map(([k,v])=>ic(k,v[0],v[1],'')).join(''):''}${Object.entries(MODS).filter(([,m])=>m.g===g).map(([k,m])=>ic(m.s,m.nom,'#'+SL[k],k===S.id?'aria-current="page"':'')).join('')}</span></div>`).join('')}
 function open(id,keep){mod=MODS[id];S.id=id;if(!keep){S.v=mod.v0||'';S.shape=Object.keys(shp())[0];S.step=0;S.n=mod.n0;S.part='arrow';for(const k in P)delete P[k];setPlay(0)}
@@ -439,7 +539,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-v
  else if(d.k){S.part=d.k;ui()}
  else if(d.var){S[d.var]=d.var==='ge'?+d.val:d.val;if(!shp()[S.shape])S.shape=Object.keys(shp())[0];setPlay(0);upd();document.querySelector(`[data-var=${d.var}][data-val="${d.val}"]`)?.focus({preventScroll:true})}
  else if(d.i){setPlay(0);go(+d.i);$('steps').children[S.step].focus({preventScroll:true})}
- else if(d.s){S.shape=d.s;upd();$('shapes').querySelector(`[data-s=${d.s}]`).focus({preventScroll:true})}
+ else if(d.s){S.shape=d.s;const g=b.parentNode;upd();g.querySelector(`[data-s=${d.s}]`).focus({preventScroll:true})}
  else if(d.v)Object.assign(VT,d.v==='3d'&&M.view||VW[d.v])});
 for(const k of['A','t','ref','n','amp'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;upd()});$('sec').addEventListener('input',e=>{S.sec=+e.target.value;ui()});
 $('play').onclick=()=>{if(!play&&S.step===mod.steps().length-1)go(0);setPlay(!play)};$('prev').onclick=()=>{setPlay(0);go(S.step-1)};$('next').onclick=()=>{setPlay(0);go(S.step+1)};
@@ -447,8 +547,8 @@ let dr=0;c3.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY];c3.setPo
 const turn=(a,b)=>{V.yaw=VT.yaw=V.yaw+a;V.pit=VT.pit=cl(V.pit+b,-1.5,1.5708);dirty=1};
 c3.addEventListener('pointermove',e=>{if(!dr)return;turn((e.clientX-dr[0])*.008,(e.clientY-dr[1])*.008);dr=[e.clientX,e.clientY]});for(const t of['pointerup','pointercancel'])c3.addEventListener(t,()=>dr=0);
 c3.addEventListener('keydown',e=>{const m={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(m){e.preventDefault();turn(...m)}});
-const theme=()=>{cols();dirty=1},mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
-const ro=new ResizeObserver(size);ro.observe(c3);ro.observe(c2);ro.observe(cT);document.fonts?.ready.then(()=>dirty=1);
+const theme=()=>{cols();dirty=1;mD=1},mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+const ro=new ResizeObserver(size);ro.observe(c3);ro.observe(c2);ro.observe(cT);ro.observe(cM);ro.observe(cB);document.fonts?.ready.then(()=>dirty=1);
 const hot=undefined,boot=d=>{const ok=d&&typeof d==='object'&&MODS[d.id];if(ok)for(const k in S)if(typeof d[k]===typeof S[k])S[k]=d[k];cols();size();open(ok?S.id:fromHash()||'cyl',ok);requestAnimationFrame(tick)};
 hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
 }
