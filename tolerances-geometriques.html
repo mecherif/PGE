@@ -42,7 +42,7 @@
 .gps input[type=range]{grid-column:1/-1;width:100%;height:36px;accent-color:var(--ink);margin:0;font-size:16px}
 @media(max-width:900px){.gps .stage{grid-template-columns:minmax(0,1fr)}
 .gps #txt{min-height:0}}
-.gps #mes[hidden]{display:none}
+.gps #mes[hidden],.gps #mdir[hidden]{display:none}
 .gps .mgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px 22px;margin-top:14px}
 .gps #cM,.gps #cB{display:block;width:100%;height:430px;background:var(--field)}
 .gps #cM{cursor:grab;touch-action:pan-y}
@@ -99,6 +99,7 @@
 <section class="band" id="mes" hidden>
 <h2>Mesurer au comparateur</h2>
 <p id="mi"></p>
+<div class="row" id="mdir" role="group" aria-label="Direction de mesure" style="margin-bottom:10px" hidden></div>
 <div class="row" id="mshapes" role="group" aria-label="Forme du défaut à mesurer"></div>
 <div class="mgrid"><canvas id="cM" tabindex="0" role="img" aria-label="Pièce en rotation sous un comparateur, vue en 3D. Flèches du clavier pour tourner la vue."></canvas>
 <div><canvas id="cB" role="img" aria-label="Relevé du comparateur comparé au nominal"></canvas><small id="mc"></small></div></div>
@@ -445,6 +446,7 @@ function mcalc(){const m=RUN[S.id];$('mes').hidden=!m;if(!m){Q=null;return}
  if(mSeen!==Q.key){mSeen=Q.key;mT=calm?1:0;mPlay=calm?0:1}
  $('mi').innerHTML={cir:'La pièce fait un tour, le comparateur reste en place. Le tracé polaire reporte chaque lecture autour du <strong>cercle nominal</strong>, comme un relevé de ballbar : seuls les écarts sont grossis.',cyl:'La pièce tourne pendant que le comparateur <strong>avance le long de la surface</strong>. Un tour complet est fait à chaque extrémité, pour ne rien manquer aux bords.',bc:ax?'La pièce fait un tour autour de l\'axe de référence A, le comparateur reste en place, à un rayon donné de la face. La courbe donne son déplacement <strong>Δz</strong>, parallèle à l\'axe A, <strong>de 0 à 360°</strong>.':'La pièce fait un tour autour de l\'axe de référence A, le comparateur reste en place. Le tracé polaire compare la surface mesurée au <strong>nominal centré sur A</strong>, comme un relevé de ballbar.',bt:'La pièce tourne autour de l\'<strong>axe de référence A</strong> pendant que le comparateur se déplace '+(ax?'du centre vers le bord de la face':'parallèlement à cet axe')+'. Un tour complet est fait à chaque extrémité. Toutes les lectures comptent ensemble.'}[S.id];
  $('mn').innerHTML={cir:'<b>Attention :</b> le comparateur additionne l\'excentration du montage et le défaut de forme. La circularité s\'obtient par calcul, en cherchant les deux cercles concentriques les plus proches (traits noirs).',cyl:'<b>Attention :</b> la lecture totale contient aussi l\'excentration du montage. La cylindricité s\'obtient par calcul, en cherchant les deux cylindres coaxiaux les plus proches. Il faut aussi que le comparateur se déplace bien droit.',bc:ax?'Ici la lecture suffit : l\'écart entre le plus grand et le plus petit Δz (traits noirs) est le battement axial à ce rayon. La spécification s\'applique à chaque rayon : déplacez le comparateur.':'Ici la lecture suffit : l\'écart entre le plus grand et le plus petit cercle centrés sur A (traits noirs) est le battement à cette position. La spécification s\'applique à chaque position : déplacez le comparateur.',bt:'Le guidage du comparateur doit être '+(ax?'perpendiculaire':'parallèle')+' à l\'axe A : son défaut s\'ajoute à la mesure.'}[S.id];
+ $('mdir').hidden=fo;$('mdir').innerHTML=fo?'':[['R','Direction radiale'],['X','Direction axiale']].map(a=>`<button data-var="v" data-val="${a[0]}" aria-pressed="${S.v===a[0]}">${a[1]}</button>`).join('');
  $('mshapes').innerHTML=Object.entries(shp()).map(([k,a])=>`<button data-s="${k}" aria-pressed="${k===S.shape}">${a[0]}</button>`).join('');
  $('lmp').style.display=m===1?'':'none';$('lme').style.display=fo?'':'none';$('mp').value=S.mp;$('me').value=S.ecc;$('omp').textContent=ax?'rayon '+fr(tr[0].s,0)+' mm':fr(tr[0].s-lo,0)+' mm';$('ome').textContent=mm(S.ecc);
  $('mc').textContent=m===1&&ax?'Rouge : déplacement Δz du comparateur sur un tour. Bleu : nominal.':m===1?'Bleu : nominal. Rouge : relevé du comparateur. Écarts grossis.':'Rouge : lecture du comparateur le long '+(ax?'du rayon':'de l\'axe')+'. Bleu : nominal.';mD=1}
@@ -537,7 +539,7 @@ addEventListener('hashchange',()=>{const k=fromHash();if(k&&k!==S.id)open(k)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-var],[data-i],[data-s],[data-v],#nav a[href^="#"]');if(!b)return;const d=b.dataset;
  if(b.tagName==='A'){e.preventDefault();const k=Object.keys(SL).find(k=>'#'+SL[k]===b.getAttribute('href'));try{history.replaceState(null,'','#'+SL[k])}catch(_){location.hash=SL[k]}open(k);$('nav').querySelector('[aria-current]').focus({preventScroll:true})}
  else if(d.k){S.part=d.k;ui()}
- else if(d.var){S[d.var]=d.var==='ge'?+d.val:d.val;if(!shp()[S.shape])S.shape=Object.keys(shp())[0];setPlay(0);upd();document.querySelector(`[data-var=${d.var}][data-val="${d.val}"]`)?.focus({preventScroll:true})}
+ else if(d.var){S[d.var]=d.var==='ge'?+d.val:d.val;if(!shp()[S.shape])S.shape=Object.keys(shp())[0];setPlay(0);const g=b.closest('#mdir')||$('vars');upd();g.querySelector(`[data-var=${d.var}][data-val="${d.val}"]`)?.focus({preventScroll:true})}
  else if(d.i){setPlay(0);go(+d.i);$('steps').children[S.step].focus({preventScroll:true})}
  else if(d.s){S.shape=d.s;const g=b.parentNode;upd();g.querySelector(`[data-s=${d.s}]`).focus({preventScroll:true})}
  else if(d.v)Object.assign(VT,d.v==='3d'&&M.view||VW[d.v])});
