@@ -9,7 +9,7 @@ Site statique (HTML/CSS/JS, sans framework) migré depuis
 |---|---|
 | `index.html` | Accueil |
 | `conception.html`, `fabrication.html`, `robotique.html` | Sommaires des trois rubriques |
-| `vocabulaire-technique.html`, `dessin-technique.html`, `cotation-fonctionnelle.html`, `cours-ajustements.html`, `elements-standards.html`, `roulements.html`, `paliers-lisses.html`, `etancheite.html` | Fiches de conception |
+| `vocabulaire-technique.html`, `dessin-technique.html`, `cotation-fonctionnelle.html`, `cours-ajustements.html`, `roulements.html`, `paliers-lisses.html`, `etancheite.html` | Fiches de conception |
 | `usinage.html`, `fraisage.html`, `tournage.html`, `percage.html`, `alesage.html`, `taraudage.html` | Fiches de fabrication |
 | `domaines-utilisation.html`, `architectures-robots.html`, `cobotique.html`, `effecteurs.html` | Fiches de robotique |
 | `defauts-piece.html`, `tolerances-geometriques.html`, `rectitude.html`, `planeite.html`, `ajustements.html`, `etats-de-surface.html` | Modules interactifs de conception |
