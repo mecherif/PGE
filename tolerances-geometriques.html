@@ -389,7 +389,7 @@ function zone(lo,hi,al,solid,mv,front){if(al<.01)return;const z=M.zone,g=S.amp,d
  if((z.k==='coax'||z.k==='coaxA')&&once){const f=x=>z.k==='coaxA'?id([x,0,0]):[x,g*(z.c[1]+z.c[3]*x/z.X)+mv*5,g*(z.c[2]+z.c[4]*x/z.X)+mv*4],a=f(z.x0??-z.X),b=f(z.x1??z.X),o=tube(a,b,z.r+g*hi,ink,rgb('zone',.1),1.5,dash),i=tube(a,b,z.r+g*lo,ink,0,1.2,dash);o.forEach((q,k)=>annu(q,i[k],rgb('zone',.75),ink,dash))}
  if((z.k==='band'||z.k==='discs')){const f=h=>circ3(add(id([z.x,0,0]),[1,0,0],g*h),E1,E2,z.r),a=f(lo),b=f(hi);if(z.k==='band'){if(once){for(let i=0;i<48;i++)fill([a[i],a[i+1],b[i+1],b[i]],rgb('zone',.6));stroke(a,ink,1.5,dash);stroke(b,ink,1.5,dash)}}else{const q=front?b:a;fill(q,rgb('zone',front?.3:.55));stroke(q,ink,1.5,dash)}}
  X.globalAlpha=1}
-function dial(){const k=M.kk,T=mod.tot,g=S.amp,pos=T?(sin(ph*.12)*.5+.5)*(M.g.length-1):k,i=Math.round(pos),r=M.X?M.rs[i]:M.rb,q=at(M.X?[M.x1,0,r]:[M.xs[i],0,M.rb]),a=pt(q),dir=M.X?[1,0,0]:[0,0,1],b=pt(add(q,dir,M.X?20:13)),v=M.g[i],j=(((PI/2-ph)/TAU%1+1)%1)*v.length,e=v[(j|0)%v.length],all=rng(M.g.flat()),c=(all.lo+all.hi)/2,an=(e-c)/max(all.d,.02)*4.2-PI/2,L=hypot(b[0]-a[0],b[1]-a[1])||1,o=[b[0]+(b[0]-a[0])/L*24,b[1]+(b[1]-a[1])/L*24];
+function dial(){const k=M.kk,T=mod.tot,g=S.amp,pos=T?(sin(ph*.12)*.5+.5)*(M.g.length-1):k,i=Math.round(pos),r=M.X?M.rs[i]:M.rb,q=at(M.X?[M.x1,0,r]:[M.xs[i],0,M.rb]),a=pt(q),dir=M.X?[1,0,0]:[0,0,1],b=pt(add(id(M.X?[M.x1,0,r]:[M.xs[i],0,M.rb]),dir,M.X?20:13)),v=M.g[i],j=(((PI/2-ph)/TAU%1+1)%1)*v.length,e=v[(j|0)%v.length],all=rng(M.g.flat()),c=(all.lo+all.hi)/2,an=(e-c)/max(all.d,.02)*4.2-PI/2,L=hypot(b[0]-a[0],b[1]-a[1])||1,o=[b[0]+(b[0]-a[0])/L*24,b[1]+(b[1]-a[1])/L*24];
  X.globalAlpha=P.spin;stroke([a,b],rgb('ink'),4);ball(a,4,rgb('ink'));ball(o,25,rgb('bg'));X.strokeStyle=rgb('ink');X.lineWidth=2.5;X.beginPath();X.arc(o[0],o[1],25,0,TAU);X.stroke();for(let k=-4;k<5;k++){const w=-PI/2+k*.525;stroke([[o[0]+19*cos(w),o[1]+19*sin(w)],[o[0]+23*cos(w),o[1]+23*sin(w)]],rgb('ink'),1.2)}stroke([o,[o[0]+18*cos(an),o[1]+18*sin(an)]],rgb('med'),2.6);ball(o,2.5,rgb('med'));X.globalAlpha=1}
 function draw(){X=x3;used=[];cy=cos(V.yaw);sy=sin(V.yaw);cp=cos(V.pit);sp=sin(V.pit);X.clearRect(0,0,W,H);const re=ez(P.real||0),p=k=>P[k]||0,g=S.amp,D=mod.steps(),last=D.length-1,st=S.step,nw=(k,i,n)=>D[st][2][k]===1&&(st===0||!D[st-1][2][k])?cl(p(k)*(n+3)-i):p(k);
  ph=p('spin')>.01?spin:0;body(p('body'),re);
@@ -440,12 +440,13 @@ function topv(){X=xT;const w=cT.clientWidth,h=cT.clientHeight;if(!w)return;X.cle
 
 /* ===== mesure au comparateur : pièce tournante, comparateur, relevé ===== */
 const cM=$('cM'),cB=$('cB'),RUN={cir:1,cyl:2,bc:1,bt:2},Vm={yaw:-.62,pit:.34};let Q=null,mT=0,mPlay=0,mD=1,mVis=0,mSeen='';
+const KX=()=>KA>1.05?` Vue 3D : mouvement de la tige et de la face grossi ${fr(KA,1)} fois de plus que le reste.`:'';
 function mcalc(){const m=RUN[S.id];$('mes').hidden=!m;if(!m){Q=null;return}
  const fo=mod.g==='Forme',ax=!fo&&S.v==='X',R0=fo?M.RR:M.rb,ec=fo?S.ecc:0,lo=ax?M.rs[0]:M.xs[0],hi=ax?M.rs[M.rs.length-1]:M.xs[M.xs.length-1],tu=m===2?10:1,N=m===2?720:144;
  /* lecture : écart au nominal, direction du comparateur, dans le repère de l'axe de rotation */
  const rd=(s,t)=>{if(fo)return M.er(s,t)+ec*cos(t-.9);const p=ax?[M.x1,s*cos(t),s*sin(t)]:[s,R0*cos(t),R0*sin(t)];return dot(add(M.D(p),M.R(p),-1),ax?[1,0,0]:[0,cos(t),sin(t)])};
  const tr=[...Array(N+1)].map((_,i)=>{const f=i/N,s=m===2?lo+(hi-lo)*cl((f*tu-1)/(tu-2)):lo+(hi-lo)*S.mp/100,t=PI/2-f*tu*TAU;return{f,s,t,e:rd(s,t)}}),r=rng(tr.map(a=>a.e));
- const g=S.amp,df=p=>{const d=fo?add(M.D(p),[0,ec*cos(.9),ec*sin(.9)]):add(M.D(p),M.R(p),-1);return add(p,d,g)},mesh=M.body.map(f=>({f,p:[...Array(f.nu+1)].map((_,i)=>[...Array(f.nv+1)].map((_,j)=>df(f.f(i/f.nu,j/f.nv))))}));
+ KA=ax?max(1,min(3,11/(rng(M.axi.flat()).m/2*S.amp||1))):1;const g=S.amp,df=p=>{const d=fo?add(M.D(p),[0,ec*cos(.9),ec*sin(.9)]):add(M.D(p),M.R(p),-1);return[p[0]+d[0]*g*(ax?KA:1),p[1]+d[1]*g,p[2]+d[2]*g]},mesh=M.body.map(f=>({f,p:[...Array(f.nu+1)].map((_,i)=>[...Array(f.nv+1)].map((_,j)=>df(f.f(i/f.nu,j/f.nv))))}));
  let fit=null;if(fo){const u=tr.slice(0,N);fit=lp(u.map(a=>m===2?[1,cos(a.t),sin(a.t),a.s/42*cos(a.t),a.s/42*sin(a.t)]:[1,cos(a.t),sin(a.t)]),u.map(a=>a.e))}
  Q={m,fo,ax,R0,lo,hi,tu,N,tr,r,mesh,df,fit,xe:fo?M.X:M.x1,xc:fo?-42:-60,key:[S.id,S.v].join()};
  if(mSeen!==Q.key){mSeen=Q.key;mT=calm?1:0;mPlay=calm?0:1}
@@ -454,10 +455,10 @@ function mcalc(){const m=RUN[S.id];$('mes').hidden=!m;if(!m){Q=null;return}
  $('mdir').hidden=fo;$('mdir').innerHTML=fo?'':[['R','Direction radiale'],['X','Direction axiale']].map(a=>`<button data-var="v" data-val="${a[0]}" aria-pressed="${S.v===a[0]}">${a[1]}</button>`).join('');
  $('mshapes').innerHTML=Object.entries(shp()).map(([k,a])=>`<button data-s="${k}" aria-pressed="${k===S.shape}">${a[0]}</button>`).join('');
  $('lmp').style.display=m===1?'':'none';$('lme').style.display=fo?'':'none';$('mp').value=S.mp;$('me').value=S.ecc;$('omp').textContent=ax?'rayon '+fr(tr[0].s,0)+' mm':fr(tr[0].s-lo,0)+' mm';$('ome').textContent=mm(S.ecc);
- $('mc').textContent=m===1&&ax?'Rouge : déplacement Δz du comparateur sur un tour. Bleu : nominal.':m===1?'Bleu : nominal. Rouge : relevé du comparateur. Écarts grossis.':'Rouge : lecture du comparateur le long '+(ax?'du rayon':'de l\'axe')+'. Bleu : nominal.';mD=1}
+ $('mc').textContent=m===1&&ax?'Rouge : déplacement Δz du comparateur sur un tour. Bleu : nominal.'+KX():m===1?'Bleu : nominal. Rouge : relevé du comparateur. Écarts grossis.':'Rouge : lecture du comparateur le long '+(ax?'du rayon':'de l\'axe')+'. Bleu : nominal.'+(ax?KX():'');mD=1}
 const mrot=(p,a)=>[p[0],p[1]*cos(a)-p[2]*sin(a),p[1]*sin(a)+p[2]*cos(a)];
 function mscene(){const w=cM.clientWidth,h=cM.clientHeight;if(!w)return;const sv=[W,H,sc,cy,sy,cp,sp,X,used];X=cM.getContext('2d');X.clearRect(0,0,w,h);used=[];
- const q=Q,ax=q.ax,xc=q.xc,xl=xc-42,xr=ax?100:q.xe+16,zt=q.R0+58,zb=-q.R0-24;cy=cos(Vm.yaw);sy=sin(Vm.yaw);cp=cos(Vm.pit);sp=sin(Vm.pit);W=w;H=h;
+ const q=Q,ax=q.ax,xc=q.xc,xl=xc-42,xr=ax?118:q.xe+16,zt=q.R0+58,zb=-q.R0-24;cy=cos(Vm.yaw);sy=sin(Vm.yaw);cp=cos(Vm.pit);sp=sin(Vm.pit);W=w;H=h;
  const ex=[];for(const x of[xl,xr])for(const y of[-26,34])for(const z of[zb-5,zt+6])ex.push(rot([x,y,z]));const bx=rng(ex.map(a=>a[0])),by=rng(ex.map(a=>a[1]));sc=min((w-24)/bx.d,(h-30)/by.d);const mx=(bx.lo+bx.hi)/2,my=(by.lo+by.hi)/2;
  const P2=p=>{const a=rot(p);return[w/2+(a[0]-mx)*sc,h/2-(a[1]-my)*sc,a[2]]},L=[.3,.68,.67];
  const cub=(x0,x1,y0,y1,z0,z1,c)=>{for(const[n,f]of[[[1,0,0],[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]]],[[-1,0,0],[[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]]],[[0,-1,0],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]]],[[0,1,0],[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]]],[[0,0,1],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]]]){const m=rot(n);if(m[2]<=0)continue;const l=.5+.6*max(0,dot(m,L)),a=f.map(P2);fill(a,`rgb(${c.map(v=>cl(v*l,0,255)|0)})`);stroke(a,'rgba(0,0,0,.35)',1,[],1)}};
@@ -480,15 +481,16 @@ function mscene(){const w=cM.clientWidth,h=cM.clientHeight;if(!w)return;const sv
  /* sens de rotation */
  const ar=lin(15,.1,1.5).map(t=>P2([q.xe+7,(r1*.62)*cos(PI-t),(r1*.62)*sin(PI-t)]));if(!ax){stroke(ar,rgb('ink'),2.4);const a=ar[0],b=ar[2],l=hypot(a[0]-b[0],a[1]-b[1])||1,u=[(a[0]-b[0])/l,(a[1]-b[1])/l];fill([[a[0]+u[0]*9,a[1]+u[1]*9],[a[0]-u[1]*6,a[1]+u[0]*6],[a[0]+u[1]*6,a[1]-u[0]*6]],rgb('ink'))}
  /* comparateur : corps fixe (ou chariot), touche mobile */
- const tip=ax?[q.xe+g3(now.e),0,now.s]:[now.s,0,r1+g3(now.e)],bd=ax?[q.xe+24,0,now.s]:[now.s,0,r1+22],ce=ax?[q.xe+34,0,now.s]:[now.s,0,dz];
+ if(ax){const n=P2([q.xe,0,now.s]),e=P2([q.xe,0,now.s+13]),f=P2([q.xe,0,now.s-13]);stroke([e,f],rgb('asso'),2,[5,3])}
+ const tip=ax?[q.xe+g3(now.e),0,now.s]:[now.s,0,r1+g3(now.e)],bd=ax?[q.xe+34,0,now.s]:[now.s,0,r1+22],ce=ax?[q.xe+50,0,now.s]:[now.s,0,dz];
  if(ax){cub(xr-9,xr-1,20,28,zb,r1+40,G0);cub(xr-12,xr+2,14,20,now.s-5,now.s+5,G1);cub(ce[0]-2,xr-4,-2+4,14,now.s-2,now.s+2,G0)}else{cub(now.s-7,now.s+7,18,24,dz-7,dz+7,G1);cub(now.s-2.5,now.s+2.5,2,18,dz-2.5,dz+2.5,G0)}
- const t2=P2(tip),b2=P2(bd),c2_=P2(ce),rr=cl(w*.062,24,40);stroke([b2,c2_],rgb('ink'),9);stroke([t2,b2],rgb('soft'),4.5);ball(t2,5,rgb('med'));
+ const t2=P2(tip),b2=P2(bd),c2_=P2(ce),rr=cl(w*.062,24,40);stroke([b2,c2_],rgb('ink'),9);stroke([t2,b2],rgb('ink'),ax?8:4.5);if(ax){stroke([t2,b2],'#d7dce2',5);for(let i=1;i<6;i++){const x=tip[0]+i*4.5;if(x<bd[0])ball(P2([x,0,now.s]),1.6,rgb('ink'))}}ball(t2,ax?6:5,rgb('med'));
  ball(c2_,rr,'#fff');X.strokeStyle='#1b2430';X.lineWidth=3;X.beginPath();X.arc(c2_[0],c2_[1],rr,0,TAU);X.stroke();for(let i=0;i<20;i++){const a=i*TAU/20-PI/2,z=i%5?.86:.76;stroke([[c2_[0]+rr*z*cos(a),c2_[1]+rr*z*sin(a)],[c2_[0]+rr*.94*cos(a),c2_[1]+rr*.94*sin(a)]],'#1b2430',i%5?1:2)}
  const an=now.e/.2*TAU-PI/2;stroke([c2_,[c2_[0]+rr*.74*cos(an),c2_[1]+rr*.74*sin(an)]],'#c4103c',3);ball(c2_,3.5,'#c4103c');
  if(q.m===2&&mT*q.tu>=1&&mT*q.tu<q.tu-1){const d=ax?[0,0,1]:[1,0,0],s=ax?-1:1,u=P2(ce),v=P2(add(ce,d,20)),l=hypot(v[0]-u[0],v[1]-u[1])||1,e=[(v[0]-u[0])/l,(v[1]-u[1])/l],p=[u[0]+e[0]*(rr+8),u[1]+e[1]*(rr+8)],z=[p[0]+e[0]*26,p[1]+e[1]*26];stroke([p,z],rgb('med'),3);fill([[z[0]+e[0]*11,z[1]+e[1]*11],[z[0]-e[1]*6.5,z[1]+e[0]*6.5],[z[0]+e[1]*6.5,z[1]-e[0]*6.5]],rgb('med'))}
  label(q.fo?'Axe de rotation':'Axe de référence A (z)',P2([q.xe+(ax?22:12),0,0]),-30,ax?56:44,'asso');
  [W,H,sc,cy,sy,cp,sp,X,used]=sv}
-const g3=e=>e*S.amp,nice=v=>{const p=10**Math.floor(Math.log10(v));return[1,2,5,10].map(k=>k*p).find(k=>k>=v*.999)};
+let KA=1;const g3=e=>e*S.amp*(Q.ax?KA:1),nice=v=>{const p=10**Math.floor(Math.log10(v));return[1,2,5,10].map(k=>k*p).find(k=>k>=v*.999)};
 const sg=(v,d=3)=>(v<-.0004?'−':v>.0004?'+':'')+fr(abs(v),d);
 function mtxt(t,x,y,al='center',c='ink',b=0){X.font=(b?'700':'500')+' 14px system-ui,sans-serif';X.textAlign=al;const w=X.measureText(t).width;X.fillStyle=rgb('field',.88);X.fillRect(x-(al==='center'?w/2:al==='end'||al==='right'?w:0)-3,y-13,w+6,18);X.fillStyle=rgb(c);X.fillText(t,x,y);X.textAlign='start'}
 function mplot(){const w=cB.clientWidth,h=cB.clientHeight;if(!w)return;const sX=X,q=Q;X=cB.getContext('2d');X.clearRect(0,0,w,h);const k=min(q.N,Math.floor(mT*q.N)),tr=q.tr.slice(0,k+1),now=q.tr[k],mx=max(abs(q.r.lo),abs(q.r.hi),.01),st=nice(mx/2.2),done=mT>=1;
