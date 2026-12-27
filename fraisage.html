@@ -199,6 +199,9 @@ bt();if(calm)gt=OP[7].t0+5;maj();new IntersectionObserver(e=>{vis=e[e.length-1].
 <h2 id="surfacage-et-contournage-en-3d">Surfaçage en 3D</h2>
 <p>La fraise se déplace en avance rapide (G0) au-dessus du plan de sécurité, là où elle ne peut rien heurter. Elle descend hors de la matière, usine en avance de travail (G1), puis remonte à ce plan. Changez les paramètres pour voir leur effet.</p>
 <div id="fr-s"></div><script>FRAISE('#fr-s','s')</script>
+<h2 id="contournage-en-3d">Contournage en 3D</h2>
+<p>La fraise tourne dans le sens horaire et garde la pièce à sa droite : ce contournage est donc réalisé <a href="#avalant-et-opposition">en avalant</a>, un mode expliqué juste après.</p>
+<div id="fr-c"></div><script>FRAISE('#fr-c','c')</script>
 <h2 id="avalant-et-opposition">Usinage en avalant ou en opposition</h2>
 <p>Une fraise peut attaquer la matière de deux façons, selon son sens d'avance par rapport à sa rotation : <strong>en avalant</strong>, aussi appelé en concordance, ou <strong>en opposition</strong>, aussi appelé conventionnel. Ce choix change la forme du copeau, l'usure de l'outil et les efforts.</p>
 <div class="s3" id="s3av"></div><script>S3D_PRET(()=>{const e=document.createElement('script');e.src='assets/avalant.js?v=1';e.onload=()=>{AVAL('#s3av')};document.head.append(e)})</script>
@@ -210,9 +213,6 @@ bt();if(calm)gt=OP[7].t0+5;maj();new IntersectionObserver(e=>{vis=e[e.length-1].
 <tr><th>Quand l'utiliser</th><td>Choix habituel en commande numérique</td><td>Machine avec du jeu, surépaisseur très variable, plaquettes céramiques dans les alliages réfractaires</td></tr>
 </tbody></table></div>
 <p>Sources : <a href="https://www.sandvik.coromant.com/en-gb/knowledge/milling/down-milling-vs-up-milling">Sandvik Coromant</a>, <a href="https://www.mmc-carbide.com/permanent/courses/73/up---down-cut-milling.html">Mitsubishi Materials</a>.</p>
-<h2 id="contournage-en-3d">Contournage en 3D</h2>
-<p>La fraise tourne dans le sens horaire et garde la pièce à sa droite : ce contournage est donc réalisé en avalant.</p>
-<div id="fr-c"></div><script>FRAISE('#fr-c','c')</script>
 <h2 id="obtention-des-plaquettes-par-frittage">Obtention des plaquettes par frittage</h2>
 <p>Une plaquette en carbure n'est pas usinée dans un bloc. Une poudre de carbure et de cobalt est comprimée dans un moule, puis chauffée dans un four : c'est le frittage. La plaquette reçoit enfin un revêtement.</p>
 <div id="fr-f"></div><script>FRAISE('#fr-f','f')</script>
