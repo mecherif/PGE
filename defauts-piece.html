@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les défauts d'une pièce réelle · Mémo ingénieur</title>
 <meta name="description" content="Cours interactif de conception. Dimension, position, orientation, forme et état de surface : qui voit quoi ?">
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 <link rel="stylesheet" href="assets/gps.css?v=3">
 <style>
 .gps canvas{display:block;width:100%}
@@ -81,7 +81,7 @@
 </div>
 </section>
 </div>
-<!-- ped:debut --><div class="pw"><section class="ped ret" aria-label="À retenir"><h2>À retenir</h2><ul><li>Un défaut peut rester invisible pour une spécification et être refusé par une autre.</li><li>La planéité ne contrôle ni l’inclinaison ni la hauteur.</li><li>La localisation limite aussi l’orientation et la forme de l’élément.</li><li>Mesurer la taille en deux points ne suffit pas à valider une pièce.</li></ul><a class="btn" href="exercices.html#m3">S’entraîner : Tolérancement géométrique</a></section></div><!-- ped:fin --></main>
+<!-- apr:debut --><div class="pw"><section class="vq" data-ok="2" aria-label="Vérifiez"><p class="vt">Vérifiez</p><p><b>Une face est plane mais trop haute de 0,1 mm. Quelle spécification le détecte ?</b></p><div class="vo"><button type="button">La planéité</button><button type="button">La rugosité</button><button type="button">La localisation</button><button type="button">Le parallélisme</button></div><template>La planéité ne voit que la forme, le parallélisme que l’orientation. Seule la localisation fixe la hauteur par rapport à la référence.</template><p class="vr" aria-live="polite"></p></section><section class="ped err" aria-label="Erreurs fréquentes"><h2>Erreurs fréquentes</h2><ul><li><b>Accepter une pièce après deux mesures au pied à coulisse.</b> Elles ne disent rien de l’orientation ni de la forme.</li></ul></section></div><!-- apr:fin --><!-- ped:debut --><div class="pw"><section class="ped ret" aria-label="À retenir"><h2>À retenir</h2><ul><li>Un défaut peut rester invisible pour une spécification et être refusé par une autre.</li><li>La planéité ne contrôle ni l’inclinaison ni la hauteur.</li><li>La localisation limite aussi l’orientation et la forme de l’élément.</li><li>Mesurer la taille en deux points ne suffit pas à valider une pièce.</li></ul><a class="btn" href="exercices.html#m3">S’entraîner : Tolérancement géométrique</a></section></div><!-- ped:fin --></main>
 <footer><div class="wrap">
   <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste · <a href="glossaire.html">Glossaire et notations</a></p>
 
@@ -136,5 +136,6 @@ hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
 <script src="assets/site.js?v=2"></script>
+<script src="assets/apprendre.js?v=1"></script>
 </body>
 </html>

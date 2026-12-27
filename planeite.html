@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planéité d'une surface · Mémo ingénieur</title>
 <meta name="description" content="Cours interactif de conception. Lire la spécification, construire la surface extraite ou médiane, placer la zone de tolérance.">
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 <link rel="stylesheet" href="assets/gps.css?v=3">
 <style>
 .gps .read{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;margin-top:20px}
@@ -122,7 +122,7 @@
 </div>
 </section>
 </div>
-<!-- ped:debut --><div class="pw"><section class="ped ret" aria-label="À retenir"><h2>À retenir</h2><ul><li>Zone : l’espace entre deux plans parallèles distants de t.</li><li>Pas de référence : la zone s’oriente librement.</li><li>La planéité ne contrôle ni la position ni l’inclinaison de la face.</li></ul><a class="btn" href="exercices.html#m3">S’entraîner : Tolérancement géométrique</a></section></div><!-- ped:fin --></main>
+<!-- apr:debut --><div class="pw"><section class="vq" data-ok="3" aria-label="Vérifiez"><p class="vt">Vérifiez</p><p><b>Une face a une planéité de 0,02 mm, mais elle penche de 0,1 mm. Est-elle acceptée par la tolérance de planéité 0,05 ?</b></p><div class="vo"><button type="button">Non, car 0,1 dépasse 0,05</button><button type="button">Cela dépend de la hauteur</button><button type="button">Non, il manque une référence</button><button type="button">Oui, car la planéité ignore l’inclinaison</button></div><template>La zone s’oriente librement : seul l’écart de forme compte.</template><p class="vr" aria-live="polite"></p></section><section class="ped err" aria-label="Erreurs fréquentes"><h2>Erreurs fréquentes</h2><ul><li><b>Utiliser la planéité pour garantir une hauteur.</b> Il faut une cote ou une localisation.</li></ul></section></div><!-- apr:fin --><!-- ped:debut --><div class="pw"><section class="ped ret" aria-label="À retenir"><h2>À retenir</h2><ul><li>Zone : l’espace entre deux plans parallèles distants de t.</li><li>Pas de référence : la zone s’oriente librement.</li><li>La planéité ne contrôle ni la position ni l’inclinaison de la face.</li></ul><a class="btn" href="exercices.html#m3">S’entraîner : Tolérancement géométrique</a></section></div><!-- ped:fin --></main>
 <footer><div class="wrap">
   <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste · <a href="glossaire.html">Glossaire et notations</a></p>
 
@@ -315,5 +315,6 @@ hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
 <script src="assets/site.js?v=2"></script>
+<script src="assets/apprendre.js?v=1"></script>
 </body>
 </html>

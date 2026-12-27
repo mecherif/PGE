@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sécurité d'un robot industriel 6 axes · Mémo ingénieur</title>
 <meta name="description" content="Module 3D interactif sur la sécurité d'un robot industriel 6 axes : enveloppe, butées, zone collaborative, arrêts, modes.">
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 <style>
 .mod *{box-sizing:border-box;min-width:0}
 .mod{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip}
@@ -1758,10 +1758,11 @@ requestAnimationFrame(frame);
 </script>
 
 </div>
-<!-- ped:debut --><div class="pw"><section class="ped ret" aria-label="À retenir"><h2>À retenir</h2><ul><li>Volume maximal ⊃ volume restreint ⊃ volume de travail.</li><li>Catégorie 0 : coupure immédiate. 1 : arrêt contrôlé puis coupure. 2 : arrêt contrôlé, énergie maintenue.</li><li>Une limite logicielle n’est une protection que si elle est certifiée pour la sécurité.</li><li>L’analyse de risques passe avant le choix des protections.</li></ul><a class="btn" href="exercices.html#m10">S’entraîner : Robotique et sécurité</a></section></div><!-- ped:fin --></main>
+<!-- apr:debut --><div class="pw"><section class="vq" data-ok="0" aria-label="Vérifiez"><p class="vt">Vérifiez</p><p><b>Quel est le rôle d’un bouton d’arrêt d’urgence ?</b></p><div class="vo"><button type="button">Compléter les protections, sans les remplacer</button><button type="button">Arrêter le robot à la fin du poste</button><button type="button">Autoriser l’entrée dans la cellule</button><button type="button">Remplacer les barrières autour du robot</button></div><template>Il suppose que quelqu’un voie le danger et ait le temps d’agir.</template><p class="vr" aria-live="polite"></p></section><section class="vq" data-ok="2" aria-label="Vérifiez"><p class="vt">Vérifiez</p><p><b>Une poignée de validation a trois positions. Que se passe-t-il si on la serre à fond ?</b></p><div class="vo"><button type="button">Rien ne change</button><button type="button">Le robot passe en automatique</button><button type="button">Le robot s’arrête</button><button type="button">Le robot accélère</button></div><template>Seule la position du milieu autorise le mouvement. Lâcher ou se crisper provoque l’arrêt.</template><p class="vr" aria-live="polite"></p></section><section class="vq" data-ok="2" aria-label="Vérifiez"><p class="vt">Vérifiez</p><p><b>De quoi dépend la distance entre une barrière immatérielle et la zone dangereuse ?</b></p><div class="vo"><button type="button">De la masse du robot et de la pièce</button><button type="button">De la couleur et de la hauteur du sol</button><button type="button">Du temps d’arrêt et de la vitesse d’approche</button><button type="button">Du nombre d’axes et de la marque du robot</button></div><template>Le robot doit être arrêté avant que la personne n’atteigne la zone.</template><p class="vr" aria-live="polite"></p></section><section class="ped err" aria-label="Erreurs fréquentes"><h2>Erreurs fréquentes</h2><ul><li><b>Compter sur l’arrêt d’urgence comme protection principale.</b> Il complète les protections, il ne les remplace pas.</li><li><b>Oublier l’outil et la pièce dans le volume du robot.</b> La portée réelle les inclut.</li></ul></section></div><!-- apr:fin --><!-- ped:debut --><div class="pw"><section class="ped ret" aria-label="À retenir"><h2>À retenir</h2><ul><li>Volume maximal ⊃ volume restreint ⊃ volume de travail.</li><li>Catégorie 0 : coupure immédiate. 1 : arrêt contrôlé puis coupure. 2 : arrêt contrôlé, énergie maintenue.</li><li>Une limite logicielle n’est une protection que si elle est certifiée pour la sécurité.</li><li>L’analyse de risques passe avant le choix des protections.</li></ul><a class="btn" href="exercices.html#m10">S’entraîner : Robotique et sécurité</a></section></div><!-- ped:fin --></main>
 <footer><div class="wrap">
   <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste · <a href="glossaire.html">Glossaire et notations</a></p>
 </div></footer>
 <script src="assets/site.js?v=2"></script>
+<script src="assets/apprendre.js?v=1"></script>
 </body>
 </html>
