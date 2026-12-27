@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le fraisage · Mémo ingénieur</title>
 <meta name="description" content="Le fraisage : Paramètres de coupe, outils, centres d&#x27;usinage et broches.">
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <div class="topbar"><div class="wrap">
@@ -19,7 +19,7 @@
   <h1>Le fraisage</h1><p class="lead">Paramètres de coupe, outils, centres d'usinage et broches.</p></div>
 </header>
 <div class="layout">
-  <aside class="toc rub"><nav aria-label="Fabrication"><p class="toc-title"><a href="fabrication.html">Fabrication</a></p><ul><li><a href="usinage.html">Les procédés d'usinage</a></li><li><a href="fraisage.html" aria-current="page">Le fraisage</a><ul class="sous"><li><a href="#objectifs">Objectifs</a></li><li><a href="#rainures-poches-et-formes-en-3d" class="interactif">Rainures, poches et formes en 3D<span class="vh"> (interactif)</span></a></li><li><a href="#les-parametres-de-coupe-en-fraisage">Les paramètres de coupe en fraisage</a></li><li><a href="#surfacage-et-contournage-en-3d" class="interactif">Surfaçage et contournage en 3D<span class="vh"> (interactif)</span></a></li><li><a href="#les-outils-de-fraisage">Les outils de fraisage</a></li><li><a href="#les-centres-de-fraisage-a-commande-numerique" class="interactif">Les centres de fraisage à commande numérique<span class="vh"> (interactif)</span></a></li><li><a href="#l-architecture-machine">L'architecture machine</a></li><li><a href="#la-broche" class="interactif">La broche<span class="vh"> (interactif)</span></a></li><li><a href="#pour-le-changeur-d-outil" class="interactif">Pour le changeur d'outil<span class="vh"> (interactif)</span></a></li><li><a href="#centre-d-usinage-5-axes-a-broche-pivotante-de-type-x-y-z-b-c" class="interactif">Centre d'usinage 5 axes à broche pivotante de type (x, y, z, b, c)<span class="vh"> (interactif)</span></a></li></ul></li><li><a href="tournage.html">Le tournage</a></li><li><a href="percage.html">Perçage et alésage</a></li><li><a href="alesage.html">Réalisation d'un alésage</a></li><li><a href="taraudage.html">Réalisation d'un taraudage</a></li></ul></nav></aside>
+  <aside class="toc rub"><nav aria-label="Fabrication"><p class="toc-title"><a href="fabrication.html">Fabrication</a></p><ul><li><a href="usinage.html">Les procédés d'usinage</a></li><li><a href="fraisage.html" aria-current="page">Le fraisage</a><ul class="sous"><li><a href="#objectifs">Objectifs</a></li><li><a href="#rainures-poches-et-formes-en-3d" class="interactif">Rainures, poches et formes en 3D<span class="vh"> (interactif)</span></a></li><li><a href="#les-parametres-de-coupe-en-fraisage">Les paramètres de coupe en fraisage</a></li><li><a href="#surfacage-et-contournage-en-3d" class="interactif">Surfaçage et contournage en 3D<span class="vh"> (interactif)</span></a></li><li><a href="#les-outils-de-fraisage">Les outils de fraisage</a></li><li><a href="#les-centres-de-fraisage-a-commande-numerique" class="interactif">Les centres de fraisage à commande numérique<span class="vh"> (interactif)</span></a></li><li><a href="#l-architecture-machine">L'architecture machine</a></li><li><a href="#la-broche" class="interactif">La broche<span class="vh"> (interactif)</span></a></li><li><a href="#pour-le-changeur-d-outil" class="interactif">Le changeur d'outil<span class="vh"> (interactif)</span></a></li><li><a href="#centre-d-usinage-5-axes-a-broche-pivotante-de-type-x-y-z-b-c" class="interactif">Centre d'usinage 5 axes à broche pivotante de type (x, y, z, b, c)<span class="vh"> (interactif)</span></a></li></ul></li><li><a href="tournage.html">Le tournage</a></li><li><a href="percage.html">Perçage et alésage</a></li><li><a href="alesage.html">Réalisation d'un alésage</a></li><li><a href="taraudage.html">Réalisation d'un taraudage</a></li></ul></nav></aside>
   <article class="prose">
 <!-- s3:debut --><style>
 .s3{--b:#1f5fa8;margin:14px 0}.s3 .vue{position:relative;height:560px;background:linear-gradient(#f4f7fb,#dbe4ee);border-radius:8px 8px 0 0;overflow:hidden}.s3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.s3 canvas+canvas{cursor:grab;touch-action:pan-y}
@@ -29,7 +29,7 @@
 .s3 .tx{background:#eef3f8;border-top:1px solid #cbd5e1;border-radius:0 0 8px 8px;padding:10px 14px;font-variant-numeric:tabular-nums}.s3 .tx p{margin:3px 0;color:#1b2430;font-size:16px}.s3 .tx b,.s3 .tx strong{color:var(--c)}.s3 .tx span{white-space:nowrap}.s3 .tx strong{white-space:nowrap}.s3 small{display:block;color:#5d6b7c;font-size:14px;line-height:1.5}
 @media(max-width:700px){.s3 .vue{height:380px}.s3 .pr{grid-template-columns:1fr}}@media print{.s3 button,.s3 input{display:none}}
 </style><script>window.S3D_PRET=f=>window.S3D?f():(window.S3Q=window.S3Q||[]).push(f)</script><script src="assets/scene3d.js?v=5"></script><!-- s3:fin -->
-<h2 id="le-fraisage" style="margin-top:0;border-top:0;padding-top:0">Le fraisage</h2>
+<h2 id="le-fraisage" class="titre-page">Le fraisage</h2>
 <h2 id="objectifs">Objectifs</h2><p>Les opérations de fraisage permettent la réalisation :</p><ol><li>De surfaces planes</li><li>De poches ouvertes ou fermées</li><li>De rainures ouvertes ou fermées</li><li>De surfaces complexes<br/></li></ol><!-- piece:debut -->
 <h2 id="rainures-poches-et-formes-en-3d">Rainures, poches et formes en 3D</h2>
 <p>Une même pièce réunit six opérations de fraisage. Pour chacune, l'animation présente les outils possibles (plaquettes rapportées, carbure monobloc ou acier rapide supérieur, ARS), puis montre l'usinage.</p>
@@ -541,7 +541,7 @@ if(id=='h5'){if(u<5.4)fo([0,-.1,18.6],[0,-.1,15.8],CO.g);if(u>5.6&&u<8)fo([4.6,0
 window.__s3a=A;});
 </script>
 <!-- attach:fin -->
-<h2 id="pour-le-changeur-d-outil">Pour le changeur d'outil</h2><ul><li>nombre d'outils</li><li>diamètre maximal des outils montables dans le magasin d'outils</li><li>longueur maximale des outils montables dans le magasin d'outils</li><li>poids maximal des outils</li><li>le temps de changement d'outils</li></ul>
+<h2 id="pour-le-changeur-d-outil">Le changeur d'outil</h2><ul><li>nombre d'outils</li><li>diamètre maximal des outils montables dans le magasin d'outils</li><li>longueur maximale des outils montables dans le magasin d'outils</li><li>poids maximal des outils</li><li>le temps de changement d'outils</li></ul>
 <!-- chang:debut -->
 <h3 id="les-changeurs-d-outils-en-3d">Carrousel ou chaîne : les changeurs en 3D</h3>
 <p>Le changeur d'outils stocke les outils et les échange sans intervention. Deux solutions sont comparées ici : le carrousel rotatif, simple et compact, et le magasin à chaîne, de grande capacité.</p>

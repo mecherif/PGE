@@ -120,3 +120,8 @@ footer p{margin:.2em 0}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.toc.rub nav{max-height:none}.toc.rub ul:not(.sous){flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.toc.rub li{flex:none}.toc.rub .sous{display:none}.toc.rub .toc-title:not(:first-child){margin-top:12px}.toc a[aria-current]{background:var(--accent-soft);border-color:var(--accent)}}
 @media print{.suite{display:none}}
 .prose h2,.prose h3{overflow-wrap:break-word}
+/* titres de page */
+.page-head-text{text-align:center}.page-head h1,.prose h2.titre-page{text-transform:uppercase;text-align:center;letter-spacing:.02em;line-height:1.12}
+.page-head h1{font-size:clamp(1.75rem,5.4vw,3.7rem);margin:.2em 0}
+.prose h2.titre-page{font-size:clamp(1.5rem,4vw,2.6rem);margin:.1em 0 .7em;padding:0;border:0}
+.page-head .subnav{justify-content:center}
