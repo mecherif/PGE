@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Synthèse de la promotion · Mémo ingénieur</title>
 <meta name="description" content="Synthèse des tests de positionnement, réservée à l’enseignant.">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=8">
 <style>
 .tp{max-width:1000px;margin:0 auto;padding:30px 24px 80px}
 .tp h2{font-size:1.5rem;line-height:1.25;margin:0 0 14px;outline:0}
@@ -99,7 +99,7 @@
 <div class="tp pf" id="res" role="tabpanel"></div>
 <div class="tp pf tp-np" style="padding-top:0"><button class="tp-b" id="ve">Verrouiller la page</button></div></div>
 </main>
-<script src="assets/positionnement.js?v=4"></script>
+<script src="assets/positionnement.js?v=5"></script>
 <script>(()=>{const{MT,VER,SUR,L,NV,fr,toile,cherche}=PGET,$=s=>document.querySelector(s),K='pge-synthese-3',CO=['#b5461b','#1f5fa8','#24734a'],es=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),pc=(a,b)=>b?Math.round(a/b*100):0;
 let T=[],demo=0,A='1A',G='';const cle=e=>(e.A+'|'+e.nom+'|'+e.pre).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),garde=()=>{if(!demo)try{localStorage.setItem(K,JSON.stringify(T.map(e=>e.code)))}catch(e){}};
 try{T=(JSON.parse(localStorage.getItem(K)||'[]')).map(PGET.dec).filter(Boolean)}catch(e){}
@@ -142,10 +142,10 @@ VR.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const c=$('#mdp
 $('#ve').onclick=()=>{try{sessionStorage.removeItem(J)}catch(e){}location.reload()};
 if(ouvert())ouvre();else $('#mdp').focus()})();</script>
 <footer><div class="wrap">
-  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste</p>
+  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste · <a href="glossaire.html">Glossaire et notations</a></p>
  
 </div></footer>
 <div id="lightbox" hidden><img alt=""><button aria-label="Fermer">×</button></div>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=2"></script>
 </body>
 </html>

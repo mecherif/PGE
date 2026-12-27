@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=8">
 <style>
 :root{--bg: #f3f4f1; --surface: #ffffff; --ink: #1e2328; --muted: #5b636b; --line: #d5d9d4;
   --accent: #2f4a7a; --accent-soft: #e3e9f3;
@@ -106,11 +106,11 @@
   <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html" class="active">Robotique</a><a href="test-positionnement.html">Test de positionnement</a><a href="exercices.html">Exercices</a></nav>
 </div></div>
 <main>
-<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg')"></div>
+<header class="page-head"><div class="hero-img" style="background-image:url('assets/accueil-robotique.webp?v=1')"></div>
   <div class="page-head-text"><p class="kicker"><a href="robotique.html">Robotique industrielle</a> · <span class="interactif">module interactif</span></p>
   <h1>Le jacobien d'un robot</h1><p class="lead">Vitesses, cinématique inverse, couples par dualité statique et singularités, avec deux laboratoires interactifs (robots plans RR et 3R).</p>
   <nav class="subnav" aria-label="Robotique"><a href="robotique.html">Mémo robotique</a><a href="denavit-hartenberg.html" class="interactif">Denavit-Hartenberg<span class="vh"> (interactif)</span></a><a href="jacobien.html" class="active interactif">Jacobien<span class="vh"> (interactif)</span></a><a href="securite.html" class="interactif">Sécurité 3D<span class="vh"> (interactif)</span></a></nav></div>
-</header>
+</header><!-- ped:debut --><div class="pw"><section class="ped" aria-label="Objectifs"><h2>À la fin de cette page, vous saurez</h2><ul><li>relier vitesses articulaires et vitesse de l’outil ;</li><li>calculer les couples dus à un effort ;</li><li>reconnaître une singularité.</li></ul></section><section class="ped qst" aria-label="Question de départ"><h2>Avant de commencer</h2><p>Bras tendu, peut-on encore éloigner l’outil de la base ?</p><details><summary>Voir la réponse</summary><p>Non. Le robot est en singularité : il perd un mouvement, et le déterminant du jacobien est nul.</p></details></section></div><!-- ped:fin -->
 <div class="mod">
 <div class="wrap">
   <header>
@@ -343,10 +343,10 @@ redraw();
 }
 </script>
 </div>
-</main>
+<!-- ped:debut --><div class="pw"><section class="ped ret" aria-label="À retenir"><h2>À retenir</h2><ul><li>Vitesse de l’outil = J × vitesses articulaires.</li><li>Couples = transposée de J × effort sur l’outil.</li><li>Déterminant nul : configuration singulière.</li><li>Près d’une singularité, les vitesses articulaires deviennent très grandes.</li></ul><a class="btn" href="exercices.html#m11">S’entraîner : Modélisation des robots</a></section></div><!-- ped:fin --></main>
 <footer><div class="wrap">
-  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste</p>
+  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste · <a href="glossaire.html">Glossaire et notations</a></p>
 </div></footer>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=2"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rectitude de l'axe d'un cylindre · Mémo ingénieur</title>
 <meta name="description" content="Cours interactif de conception. Lire la spécification, construire la ligne médiane extraite, placer la zone de tolérance.">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=8">
 <link rel="stylesheet" href="assets/gps.css?v=3">
 <style>
 .gps .read{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;margin-top:20px}
@@ -57,11 +57,11 @@
   <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html" class="active">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html">Robotique</a><a href="test-positionnement.html">Test de positionnement</a><a href="exercices.html">Exercices</a></nav>
 </div></div>
 <main>
-<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_a9eca81eb2b44150860259083fd330ea~mv2.jpg')"></div>
+<header class="page-head"><div class="hero-img" style="background-image:url('assets/accueil-conception.webp?v=1')"></div>
   <div class="page-head-text"><p class="kicker"><a href="conception.html">Conception</a> · <a href="tolerances-geometriques.html">Tolérances géométriques</a> · <span class="interactif">module interactif</span></p>
   <h1>Rectitude de l'axe d'un cylindre</h1><p class="lead">Lire la spécification, construire la ligne médiane extraite, placer la zone de tolérance.</p>
   <nav class="subnav" aria-label="Conception"><a href="conception.html">Mémo conception</a><a href="defauts-piece.html" class="interactif">Défauts d'une pièce<span class="vh"> (interactif)</span></a><a href="tolerances-geometriques.html" class="active interactif">Tolérances géométriques<span class="vh"> (interactif)</span></a><a href="ajustements.html" class="interactif">Ajustements<span class="vh"> (interactif)</span></a><a href="etats-de-surface.html" class="interactif">États de surface<span class="vh"> (interactif)</span></a></nav></div>
-</header>
+</header><!-- ped:debut --><div class="pw"><section class="ped" aria-label="Objectifs"><h2>À la fin de cette page, vous saurez</h2><ul><li>distinguer rectitude d’une ligne et rectitude d’un axe ;</li><li>trouver la zone de tolérance ;</li><li>interpréter une mesure.</li></ul></section></div><!-- ped:fin -->
 <div class="gps">
 <section class="band field">
 <nav class="symnav" aria-label="Caractéristiques géométriques"><div><h3>Forme</h3><span><a href="rectitude.html" aria-current="page" title="Rectitude" aria-label="Rectitude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"></path></svg></a><a href="planeite.html" title="Planéité" aria-label="Planéité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h14l6-12H8z"></path></svg></a><a href="tolerances-geometriques.html#circularite" title="Circularité" aria-label="Circularité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0z"></path></svg></a><a href="tolerances-geometriques.html#cylindricite" title="Cylindricité" aria-label="Cylindricité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 .01 0zM3 20L9 4M15 20L21 4"></path></svg></a></span></div><div><h3>Profil</h3><span><a href="tolerances-geometriques.html#profil-ligne" title="Profil d'une ligne" aria-label="Profil d'une ligne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0"></path></svg></a><a href="tolerances-geometriques.html#profil-surface" title="Profil d'une surface" aria-label="Profil d'une surface"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0z"></path></svg></a></span></div><div><h3>Orientation</h3><span><a href="tolerances-geometriques.html#parallelisme" title="Parallélisme" aria-label="Parallélisme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20L12 4M12 20L19 4"></path></svg></a><a href="tolerances-geometriques.html#perpendicularite" title="Perpendicularité" aria-label="Perpendicularité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M3 20h18"></path></svg></a><a href="tolerances-geometriques.html#inclinaison" title="Inclinaison" aria-label="Inclinaison"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19H3L19 6"></path></svg></a></span></div><div><h3>Position</h3><span><a href="tolerances-geometriques.html#localisation" title="Localisation" aria-label="Localisation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a6 6 0 1 0 .01 0zM12 2v20M2 12h20"></path></svg></a><a href="tolerances-geometriques.html#coaxialite" title="Coaxialité" aria-label="Coaxialité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0zM12 7.5a4.5 4.5 0 1 0 .01 0z"></path></svg></a><a href="tolerances-geometriques.html#symetrie" title="Symétrie" aria-label="Symétrie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10M3 12h18M7 18h10"></path></svg></a></span></div><div><h3>Battement</h3><span><a href="tolerances-geometriques.html#battement-circulaire" title="Battement circulaire" aria-label="Battement circulaire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20L17 5M17 5l-6 3M17 5l-1 7"></path></svg></a><a href="tolerances-geometriques.html#battement-total" title="Battement total" aria-label="Battement total"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L11 6M11 6l-5 3M11 6l0 6M13 19L20 6M20 6l-5 3M20 6l0 6M4 19h9"></path></svg></a></span></div></nav>
@@ -126,9 +126,9 @@
 </div>
 </section>
 </div>
-</main>
+<!-- ped:debut --><div class="pw"><section class="ped ret" aria-label="À retenir"><h2>À retenir</h2><ul><li>Ligne d’une face : zone entre deux droites parallèles.</li><li>Axe, avec le signe Ø : zone cylindrique.</li><li>Pas de référence : la zone s’oriente librement.</li></ul><a class="btn" href="exercices.html#m3">S’entraîner : Tolérancement géométrique</a></section></div><!-- ped:fin --></main>
 <footer><div class="wrap">
-  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste</p>
+  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste · <a href="glossaire.html">Glossaire et notations</a></p>
 
 </div></footer>
 <script>
@@ -306,6 +306,6 @@ const hot=undefined,boot=d=>{if(d&&typeof d==='object')for(const k in S)if(typeo
 hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=2"></script>
 </body>
 </html>

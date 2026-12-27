@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test de positionnement · Mémo ingénieur</title>
 <meta name="description" content="Test de positionnement en deux versions, 1A et 2A, pour savoir quels modules du Mémo ingénieur travailler en priorité.">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=8">
 <style>
 .tp{max-width:1000px;margin:0 auto;padding:30px 24px 80px}
 .tp h2{font-size:1.5rem;line-height:1.25;margin:0 0 14px;outline:0}
@@ -74,7 +74,7 @@
 <div class="tp-tabs" role="tablist" aria-label="Version du test"><button type="button" role="tab" id="o1A" data-v="1A" aria-controls="test"><strong>Première année (1A)</strong><span>27 questions, 40 min. Conception et fabrication</span></button><button type="button" role="tab" id="o2A" data-v="2A" aria-controls="test"><strong>Deuxième année (2A)</strong><span>33 questions, 50 min. Tous les modules, avec la robotique</span></button></div>
 <div class="tp" id="test" role="tabpanel"><p>Le test a besoin de JavaScript pour s'afficher.</p></div>
 </main>
-<script src="assets/positionnement.js?v=4"></script>
+<script src="assets/positionnement.js?v=5"></script>
 <script>(()=>{const{MT,VER,SUR,evalue,L,NV,fr,toile,mail}=PGET,R=document.getElementById('test'),K0='pge-positionnement-3',TB=[...document.querySelectorAll('.tp-tabs button')];
 /* 1A : modules 1 à 6 ; 2A : les huit modules. Chaque version garde ses propres réponses. */
 let A,M,N,NQ,DUR,K,S;
@@ -110,10 +110,10 @@ const choix=(a,h=1)=>{if(h)history.replaceState(null,'','#'+a);ouvre(a)};TB.forE
 const dh=()=>VER[location.hash.slice(1).toUpperCase()]?location.hash.slice(1).toUpperCase():null;addEventListener('hashchange',()=>{const a=dh();if(a&&a!=A)ouvre(a)});
 let dep=dh();if(!dep){try{dep=localStorage.getItem(K0+'-1A')||!localStorage.getItem(K0+'-2A')?'1A':'2A'}catch(e){dep='1A'}}ouvre(dep)})();</script>
 <footer><div class="wrap">
-  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste · <a href="synthese-promotion.html">Espace enseignant</a></p>
+  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste · <a href="glossaire.html">Glossaire et notations</a> · <a href="synthese-promotion.html">Espace enseignant</a></p>
  
 </div></footer>
 <div id="lightbox" hidden><img alt=""><button aria-label="Fermer">×</button></div>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=2"></script>
 </body>
 </html>

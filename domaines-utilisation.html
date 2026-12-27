@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Domaines d'utilisation · Mémo ingénieur</title>
 <meta name="description" content="Domaines d&#x27;utilisation : Les applications courantes des robots industriels.">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body>
 <div class="topbar"><div class="wrap">
@@ -14,12 +14,12 @@
   <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html" class="active">Robotique</a><a href="test-positionnement.html">Test de positionnement</a><a href="exercices.html">Exercices</a></nav>
 </div></div>
 <main>
-<header class="page-head"><div class="hero-img" style="background-image:url('https://static.wixstatic.com/media/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg/v1/fit/w_1800,h_1800,q_85/e84b39_391df9e99b434729af1caf9589a7ac28~mv2.jpg')"></div>
+<header class="page-head"><div class="hero-img" style="background-image:url('assets/accueil-robotique.webp?v=1')"></div>
   <div class="page-head-text"><p class="kicker"><a href="robotique.html">Robotique</a></p>
   <h1>Domaines d'utilisation</h1><p class="lead">Les applications courantes des robots industriels.</p></div>
 </header>
 <div class="layout">
-  <aside class="toc rub"><nav aria-label="Robotique"><p class="toc-title"><a href="robotique.html">Robotique</a></p><ul><li><a href="domaines-utilisation.html" aria-current="page">Domaines d'utilisation</a></li><li><a href="architectures-robots.html">Les différentes architectures</a></li><li><a href="cobotique.html">La cobotique</a></li><li><a href="effecteurs.html">Les effecteurs robotiques</a></li></ul><p class="toc-title">Modules interactifs</p><ul><li><a href="denavit-hartenberg.html" class="interactif">Denavit-Hartenberg<span class="vh"> (interactif)</span></a></li><li><a href="jacobien.html" class="interactif">Jacobien<span class="vh"> (interactif)</span></a></li><li><a href="securite.html" class="interactif">Sécurité 3D<span class="vh"> (interactif)</span></a></li></ul></nav></aside>
+  <aside class="toc rub"><nav aria-label="Robotique"><p class="toc-title"><a href="robotique.html">Robotique</a></p><ul><li><a href="domaines-utilisation.html" aria-current="page">Domaines d'utilisation</a><ul class="sous"><li><a href="#des-applications-nombreuses" class="interactif">Des applications nombreuses<span class="vh"> (interactif)</span></a></li><li><a href="#a-quoi-servent-les-robots-industriels" class="interactif">À quoi servent les robots industriels ?<span class="vh"> (interactif)</span></a></li></ul></li><li><a href="architectures-robots.html">Les différentes architectures</a></li><li><a href="cobotique.html">La cobotique</a></li><li><a href="effecteurs.html">Les effecteurs robotiques</a></li></ul><p class="toc-title">Modules interactifs</p><ul><li><a href="denavit-hartenberg.html" class="interactif">Denavit-Hartenberg<span class="vh"> (interactif)</span></a></li><li><a href="jacobien.html" class="interactif">Jacobien<span class="vh"> (interactif)</span></a></li><li><a href="securite.html" class="interactif">Sécurité 3D<span class="vh"> (interactif)</span></a></li></ul></nav></aside>
   <!-- rtete --><!-- s3:debut --><style>
 .s3{--b:#1f5fa8;margin:14px 0}.s3 .vue{position:relative;height:560px;background:linear-gradient(#f4f7fb,#dbe4ee);border-radius:8px 8px 0 0;overflow:hidden}.s3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.s3 canvas+canvas{cursor:grab;touch-action:pan-y}
 .s3 .rg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.s3 button{font-family:inherit;font-size:15px;font-weight:500;line-height:1.2;min-height:42px;padding:7px 13px;border:1px solid #b9c5d3;border-radius:8px;background:#fff;color:#1b2430;cursor:pointer}.s3 button:hover{border-color:var(--b);color:var(--b)}.s3 button.go,.s3 button[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}.s3 :focus-visible{outline:3px solid var(--b);outline-offset:2px}
@@ -27,7 +27,7 @@
 .s3 .pr{display:grid;grid-template-columns:1fr 1fr;gap:14px 32px;margin:14px 0}.s3 label{display:block;font-size:15px}.s3 label b{color:var(--c)}.s3 label output{float:right;font-weight:600;font-variant-numeric:tabular-nums}.s3 input{width:100%;height:28px;margin:2px 0 0;accent-color:var(--c);display:block}
 .s3 .tx{background:#eef3f8;border-top:1px solid #cbd5e1;border-radius:0 0 8px 8px;padding:10px 14px;font-variant-numeric:tabular-nums}.s3 .tx p{margin:3px 0;color:#1b2430;font-size:16px}.s3 .tx b,.s3 .tx strong{color:var(--c)}.s3 .tx span{white-space:nowrap}.s3 .tx strong{white-space:nowrap}.s3 small{display:block;color:#5d6b7c;font-size:14px;line-height:1.5}
 @media(max-width:700px){.s3 .vue{height:380px}.s3 .pr{grid-template-columns:1fr}}@media print{.s3 button,.s3 input{display:none}}
-</style><script>window.S3D_PRET=f=>window.S3D?f():(window.S3Q=window.S3Q||[]).push(f)</script><script src="assets/scene3d.js?v=10"></script><!-- s3:fin --><style>.barh{margin:1.2em 0;padding:0;display:grid;gap:12px}.barh div{display:grid;grid-template-columns:minmax(150px,14em) 1fr;gap:4px 14px;align-items:center}.barh i{display:block;height:26px;border-radius:0 4px 4px 0;background:#1f5fa8}.barh .v{display:flex;align-items:center;gap:9px;font-weight:600}@media(max-width:560px){.barh div{grid-template-columns:1fr}}</style><!-- rtete:fin --><article class="prose">
+</style><script>window.S3D_PRET=f=>window.S3D?f():(window.S3Q=window.S3Q||[]).push(f)</script><script src="assets/scene3d.js?v=10"></script><!-- s3:fin --><style>.barh{margin:1.2em 0;padding:0;display:grid;gap:12px}.barh div{display:grid;grid-template-columns:minmax(150px,14em) 1fr;gap:4px 14px;align-items:center}.barh i{display:block;height:26px;border-radius:0 4px 4px 0;background:#1f5fa8}.barh .v{display:flex;align-items:center;gap:9px;font-weight:600}@media(max-width:560px){.barh div{grid-template-columns:1fr}}</style><!-- rtete:fin --><article class="prose"><!-- ped:debut --><section class="ped" aria-label="Objectifs"><h2>À la fin de cette page, vous saurez</h2><ul><li>citer les grands domaines d’emploi des robots ;</li><li>associer une application à un besoin ;</li><li>distinguer robot industriel et robot de service.</li></ul></section><section class="ped qst" aria-label="Question de départ"><h2>Avant de commencer</h2><p>Pourquoi confier la peinture à un robot ?</p><details><summary>Voir la réponse</summary><p>Pour garder une distance et une vitesse constantes, donc une épaisseur régulière, et éloigner l’opérateur des solvants.</p></details></section><!-- ped:fin -->
 <div class="gallery single"><figure><a href="assets/domaines-robotique.webp?v=1" class="zoom"><img src="assets/domaines-robotique.webp?v=1" alt="Huit domaines d’utilisation des robots en 2025 : industrie 603 000 installés ; vendus : logistique 117 500, accueil et restauration 56 000, nettoyage 45 000, agriculture 17 000, médical 15 300, inspection et maintenance 6 000 ; exploration hors statistiques"></a></figure></div><p class="caption">Source des volumes : <a href="https://ifr.org/worldrobotics/">Fédération internationale de robotique, World Robotics 2026</a>, chiffres de 2025.</p><!-- rapp:debut --><h2 id="des-applications-nombreuses">Des applications nombreuses</h2>
 <p>En industrie, un même robot change de métier en changeant d'outil. L'animation montre quatre applications courantes.</p>
 <div class="s3" id="rsa"></div>
@@ -35,13 +35,13 @@
 <p>Répartition des robots industriels installés en 2025, par application.</p>
 <div class="barh" role="img" aria-label="Manutention et chargement de machines 59 %, soudage et brasage 16 %, autres 25 %"><div><span>Manutention et chargement de machines</span><span class="v"><i style="width:80%;"></i>59&nbsp;%</span></div><div><span>Soudage et brasage</span><span class="v"><i style="width:22%;"></i>16&nbsp;%</span></div><div><span>Autres : assemblage, collage, peinture, découpe…</span><span class="v"><i style="width:34%;background:#9fb0c3"></i>25&nbsp;%</span></div></div>
 <p class="caption">Source : Fédération internationale de robotique, World Robotics 2026, chiffres repris par <a href="https://insideai.news/news/robotics/industrial-robot-fleet/13595/">Inside AI</a>. La part « Autres » est obtenue par différence.</p>
-<script src="assets/robots.js?v=2"></script><script src="assets/robots-scenes.js?v=4"></script><script>S3D_PRET(()=>SCENE_APP("#rsa"))</script><!-- rapp:fin --><nav class="suite" aria-label="Pages voisines"><span></span><a class="nx" href="architectures-robots.html"><small>Suivant</small>Les différentes architectures</a></nav>
+<script src="assets/robots.js?v=2"></script><script src="assets/robots-scenes.js?v=4"></script><script>S3D_PRET(()=>SCENE_APP("#rsa"))</script><!-- rapp:fin --><!-- ped:debut --><section class="ped ret" aria-label="À retenir"><h2>À retenir</h2><ul><li>Le robot est choisi pour la répétabilité, la cadence, la charge ou la pénibilité.</li><li>Soudage, manutention, peinture et palettisation sont les usages industriels classiques.</li><li>Un robot de service travaille hors de la production industrielle.</li><li>Automatiser demande des pièces et un poste stables.</li></ul><a class="btn" href="exercices.html#m10">S’entraîner : Robotique et sécurité</a></section><!-- ped:fin --><nav class="suite" aria-label="Pages voisines"><span></span><a class="nx" href="architectures-robots.html"><small>Suivant</small>Les différentes architectures</a></nav>
 </article>
 </div></main>
 <footer><div class="wrap">
-  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste</p>
+  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste · <a href="glossaire.html">Glossaire et notations</a></p>
 </div></footer>
 <div id="lightbox" hidden><img alt=""><button aria-label="Fermer">×</button></div>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=2"></script>
 </body>
 </html>

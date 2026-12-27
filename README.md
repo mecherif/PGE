@@ -1,7 +1,6 @@
 # Mémo pour l'ingénieur généraliste
 
-Site statique (HTML/CSS/JS, sans framework) migré depuis
-`ingenieur2022.wixsite.com/memo`, prêt pour **GitHub Pages**.
+Site statique (HTML/CSS/JS, sans framework), publié avec **GitHub Pages**.
 
 ## Contenu
 
@@ -10,13 +9,14 @@ Site statique (HTML/CSS/JS, sans framework) migré depuis
 | `index.html` | Accueil |
 | `conception.html`, `fabrication.html`, `robotique.html` | Sommaires des trois rubriques |
 | `vocabulaire-technique.html`, `dessin-technique.html`, `cotation-fonctionnelle.html`, `cours-ajustements.html`, `roulements.html`, `paliers-lisses.html`, `etancheite.html` | Fiches de conception |
-| `usinage.html`, `fraisage.html`, `tournage.html`, `percage.html`, `alesage.html`, `taraudage.html` | Fiches de fabrication |
+| `usinage.html`, `fraisage.html`, `fraisage-outils.html`, `fraisage-machines.html`, `tournage.html`, `percage.html`, `alesage.html`, `taraudage.html` | Fiches de fabrication |
 | `domaines-utilisation.html`, `architectures-robots.html`, `cobotique.html`, `effecteurs.html` | Fiches de robotique |
 | `defauts-piece.html`, `tolerances-geometriques.html`, `rectitude.html`, `planeite.html`, `ajustements.html`, `etats-de-surface.html` | Modules interactifs de conception |
 | `assets/style.css` | Mise en page (responsive, impression) |
 | `assets/gps.css` | Mise en page des modules interactifs de conception |
 | `assets/site.js` | Zoom des images, surlignage du sommaire |
-| `outils/rapatrier_images.py` | Copie locale des images Wix |
+| `glossaire.html` | Glossaire et notations |
+| `outils/index_recherche.py` | Construit `assets/recherche.js`, l'index de la recherche : à relancer après une modification de texte |
 
 ## Mise en ligne
 
@@ -33,17 +33,4 @@ Site statique (HTML/CSS/JS, sans framework) migré depuis
 
 ## Images
 
-Les ~150 images sont pour l'instant chargées depuis les serveurs de Wix.
-Si le site Wix est supprimé, elles disparaîtront. Pour les intégrer au dépôt :
-
-```bash
-python3 outils/rapatrier_images.py
-git add . && git commit -m "Images locales" && git push
-```
-
-## Non repris de Wix
-
-- Formulaire « Un petit commentaire ? » : GitHub Pages n'exécute pas de code serveur.
-  Alternative : un service comme Formspree ou un lien `mailto:`.
-- Pages « Mentions légales », « Cookies », « Confidentialité », « CGU » : c'étaient
-  des modèles Wix non remplis.
+Toutes les images et tous les modèles 3D sont dans `assets/`. Aucune page ne dépend de l'ancien site.
