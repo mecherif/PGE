@@ -15,7 +15,7 @@ a{color:var(--accent)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none}
 .logo{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--accent);color:#fff;font-size:16px}
 .mainnav{margin-left:auto;display:flex;gap:4px}
-.mainnav a{padding:8px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
+.mainnav a{white-space:nowrap;padding:8px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
 .mainnav a:hover{background:var(--bg);color:var(--ink)}
 .mainnav a.active{background:var(--accent-soft);color:var(--accent)}
 .menu-btn{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:8px;font-size:20px;padding:4px 10px;cursor:pointer}
@@ -125,3 +125,5 @@ footer p{margin:.2em 0}
 .page-head h1{font-size:clamp(1.75rem,5.4vw,3.7rem);margin:.2em 0}
 .prose h2.titre-page{font-size:clamp(1.5rem,4vw,2.6rem);margin:.1em 0 .7em;padding:0;border:0}
 .page-head .subnav{justify-content:center}
+
+@media (min-width:901px) and (max-width:1040px){.mainnav{gap:0}.mainnav a{padding:8px 9px;font-size:.95rem}}
