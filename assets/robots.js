@@ -27,6 +27,7 @@ fk(q){const m1=M(T(0,0,16),RZ(q[0]*G)),m2=M(m1,T(0,0,18),RY(q[1]*G)),m3=M(m2,T(0
 carte:{ax:[['X','portique',-700,700,'mm',-200,450],['Y','chariot',-420,420,'mm',-100,300],['Z','colonne porte-outil',0,500,'mm',150,220]],cam:{c:[0,0,66],d:560,y:-.6,p:.34},
 fk(q){const a=T(q[0]/10,0,0),b=M(a,T(0,q[1]/10,0)),c=M(b,T(0,0,-q[2]/10));return{c:{l0:M(),l1:a,l2:b,l3:c},t:ap(c,[-20,0,59.7]),f:[[M(a,T(0,-65,128)),'x',30,0,1],[M(b,T(-12,0,146)),'y',22,0,1],[M(c,T(-20,0,172)),'-z',22,0,1]]}},env:'boite'}};
 const nf=v=>(abs(v)<.5?0:round(v)).toLocaleString('fr-FR').replace('-','−');
+window.RBD={RB,CO};
 window.ROBOT=(sel,k,o={})=>{const D=RB[k],n=D.ax.length,R=document.querySelector(sel);let q=D.ax.map(a=>a[5]),act=-1,en=!!o.enveloppe,tr=true,TR=[],dem=null,rq=0,last=0;const cles={};
 const src=[['assets/robots/'+k+'.js?v=1','ROB_'+k]];
 const lie=i=>{D.lien&&D.lien(q,i);D.ax.forEach((a,j)=>q[j]=cl(q[j],a[2],a[3]))};
