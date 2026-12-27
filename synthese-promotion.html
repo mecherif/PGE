@@ -96,7 +96,7 @@
 <div class="tp-tabs" role="tablist" aria-label="Version du test"><button type="button" role="tab" data-v="1A" aria-controls="res"><strong>Promotion 1A</strong><span></span></button><button type="button" role="tab" data-v="2A" aria-controls="res"><strong>Promotion 2A</strong><span></span></button></div>
 <div class="tp pf" id="res" role="tabpanel"></div>
 </main>
-<script src="assets/positionnement.js?v=3"></script>
+<script src="assets/positionnement.js?v=4"></script>
 <script>(()=>{const{MT,VER,SUR,L,NV,fr,toile,cherche}=PGET,$=s=>document.querySelector(s),K='pge-synthese-3',CO=['#b5461b','#1f5fa8','#24734a'],es=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),pc=(a,b)=>b?Math.round(a/b*100):0;
 let T=[],demo=0,A='1A',G='';const cle=e=>(e.A+'|'+e.nom+'|'+e.pre).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),garde=()=>{if(!demo)try{localStorage.setItem(K,JSON.stringify(T.map(e=>e.code)))}catch(e){}};
 try{T=(JSON.parse(localStorage.getItem(K)||'[]')).map(PGET.dec).filter(Boolean)}catch(e){}
