@@ -60,6 +60,7 @@
 @media print{.topbar,.page-head,.tp-tabs,footer,.tp-act,.tp-np{display:none!important}.tp{padding:0;max-width:none}.tp-m,.tp details{break-inside:avoid}body{background:#fff;font-size:12pt}.tp-to,.tp-to *{print-color-adjust:exact;-webkit-print-color-adjust:exact;break-inside:avoid}}
 </style>
 <style>
+.pf .cle{max-width:440px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}.pf .cle h2{margin:0 0 6px}.pf .cle label{font-weight:600}.pf .cle input{font:inherit;width:100%;margin-top:4px;min-height:46px;padding:9px 12px;border:1px solid #b9c5d3;border-radius:8px;background:#fff;color:var(--ink)}
 .pf section{margin-top:34px}.pf h2{font-size:1.35rem;margin:0 0 10px}
 .pf .zone{border:2px dashed #b9c5d3;border-radius:var(--radius);background:var(--paper);padding:18px 20px}.pf .zone.sur{border-color:var(--accent);background:var(--accent-soft)}
 .pf .zone textarea{min-height:110px;margin-top:8px}
@@ -88,13 +89,15 @@
 <header class="page-head"><div class="page-head-text"><p class="kicker"><a href="test-positionnement.html">Test de positionnement</a></p>
   <h1>Synthèse de la promotion</h1><p class="lead">Page enseignant : rassemblez les tests reçus par mail et situez la promotion, module par module.</p></div>
 </header>
-<div class="tp pf" style="padding-bottom:0"><div class="tp-np"><div class="zone"><h2>Ajouter des tests</h2><p>Dans votre messagerie, cherchez « Test positionnement ». Collez ici le texte d'un ou plusieurs mails, ou déposez les fichiers des mails (.eml, .msg) ou un tableau CSV déjà téléchargé.</p>
+<div class="tp pf" id="verrou"><form class="cle"><h2>Accès enseignant</h2><p>Saisissez le mot de passe pour ouvrir la synthèse.</p><label for="mdp">Mot de passe</label><input type="password" id="mdp" autocomplete="current-password" required><p id="mr" role="alert" class="n0" style="margin:8px 0 0;min-height:1.5em"></p><div class="tp-act" style="margin-top:6px"><button class="tp-b f">Ouvrir</button></div></form></div>
+<div id="prive" hidden><div class="tp pf" style="padding-bottom:0"><div class="tp-np"><div class="zone"><h2>Ajouter des tests</h2><p>Dans votre messagerie, cherchez « Test positionnement ». Collez ici le texte d'un ou plusieurs mails, ou déposez les fichiers des mails (.eml, .msg) ou un tableau CSV déjà téléchargé.</p>
 <label for="tx">Texte des mails</label><textarea id="tx"></textarea><input type="file" id="fi" multiple accept=".eml,.msg,.txt,.csv" hidden>
 <div class="tp-act" style="margin-top:12px"><button class="tp-b f" id="aj">Ajouter</button><button class="tp-b" id="ch">Choisir des fichiers</button><button class="tp-b" id="ex">Voir un exemple fictif</button></div><p id="im" role="status" style="margin:12px 0 0"></p></div>
 <p style="margin:12px 0 0;color:var(--muted);font-size:.95rem">Les tests restent dans ce navigateur, sur cet ordinateur. Rien n'est envoyé au site. Téléchargez le tableau pour en garder une copie.</p></div>
 <p class="demo" id="dm" hidden>Exemple fictif : ces élèves n'existent pas. Il disparaît dès que vous ajoutez un vrai test.</p></div>
 <div class="tp-tabs" role="tablist" aria-label="Version du test"><button type="button" role="tab" data-v="1A" aria-controls="res"><strong>Promotion 1A</strong><span></span></button><button type="button" role="tab" data-v="2A" aria-controls="res"><strong>Promotion 2A</strong><span></span></button></div>
 <div class="tp pf" id="res" role="tabpanel"></div>
+<div class="tp pf tp-np" style="padding-top:0"><button class="tp-b" id="ve">Verrouiller la page</button></div></div>
 </main>
 <script src="assets/positionnement.js?v=4"></script>
 <script>(()=>{const{MT,VER,SUR,L,NV,fr,toile,cherche}=PGET,$=s=>document.querySelector(s),K='pge-synthese-3',CO=['#b5461b','#1f5fa8','#24734a'],es=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),pc=(a,b)=>b?Math.round(a/b*100):0;
@@ -131,7 +134,13 @@ const g=$('#gr');if(g)g.onchange=()=>{G=g.value;rend()};B.querySelectorAll('.x')
 const e0=$('#eff');let cf=0;if(e0)e0.onclick=()=>{if(!cf){cf=1;e0.textContent='Confirmer : effacer les '+T.length+' tests ?';return}T=[];garde();rend();$('#im').textContent='Tous les tests sont effacés de ce navigateur.'};
 /* le CSV contient le code : on peut le déposer plus tard pour tout retrouver */
 $('#csv').onclick=()=>{const q=x=>{x=String(x);if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'},t=[['Version','Nom','Prénom','Groupe','Date','Passage',...C.map(c=>MT[c.i].n),...C.map(c=>'Certitude '+MT[c.i].n),'Total','Question ouverte','Code'],...E.map(e=>[e.A,e.nom,e.pre,e.grp,new Date(e.t).toLocaleDateString('fr-FR'),e.ess,...e.C.map(c=>c.n),...e.C.map(c=>fr(c.c)),e.tot,e.o,e.code])].map(l=>l.map(q).join(';')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='positionnement-'+A+(G?'-'+G.replace(/[^\w-]/g,''):'')+'.csv';a.click()}}
-if(T.length&&!T.some(e=>e.A=='1A'))A='2A';rend()})();</script>
+if(T.length&&!T.some(e=>e.A=='1A'))A='2A';
+/* verrou d'accès : dissuasif seulement. La page ne contient aucun test, ils restent dans le navigateur de l'enseignant */
+const PV=$('#prive'),VR=$('#verrou'),J='pge-enseignant',ouvre=()=>{VR.hidden=true;PV.hidden=false;rend()},ouvert=()=>{try{return sessionStorage.getItem(J)=='1'}catch(e){return false}};
+const essai=async m=>{const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(m),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('ebbd3193476d323cd9c6e92d'),iterations:200000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')=='7d299c5b7abb84168c4a2899ddd295544d4eff05f01ceb9f5f25ea10b4dea9d1'};
+VR.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const c=$('#mdp'),r=$('#mr');r.textContent='Vérification…';if(await essai(c.value.trim())){try{sessionStorage.setItem(J,'1')}catch(e){}c.value='';r.textContent='';ouvre()}else{r.textContent='Mot de passe incorrect.';c.select()}};
+$('#ve').onclick=()=>{try{sessionStorage.removeItem(J)}catch(e){}location.reload()};
+if(ouvert())ouvre();else $('#mdp').focus()})();</script>
 <footer><div class="wrap">
   <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste</p>
  

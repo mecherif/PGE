@@ -109,7 +109,7 @@ const choix=(a,h=1)=>{if(h)history.replaceState(null,'','#'+a);ouvre(a)};TB.forE
 const dh=()=>VER[location.hash.slice(1).toUpperCase()]?location.hash.slice(1).toUpperCase():null;addEventListener('hashchange',()=>{const a=dh();if(a&&a!=A)ouvre(a)});
 let dep=dh();if(!dep){try{dep=localStorage.getItem(K0+'-1A')||!localStorage.getItem(K0+'-2A')?'1A':'2A'}catch(e){dep='1A'}}ouvre(dep)})();</script>
 <footer><div class="wrap">
-  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste</p>
+  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste · <a href="synthese-promotion.html">Espace enseignant</a></p>
  
 </div></footer>
 <div id="lightbox" hidden><img alt=""><button aria-label="Fermer">×</button></div>
