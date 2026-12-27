@@ -25,11 +25,12 @@
 .tp-reg li{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
 .tp-bar{position:sticky;top:62px;z-index:5;background:var(--bg);padding:12px 0;margin-bottom:20px;border-bottom:1px solid var(--line)}
 .tp-bar div{display:flex;justify-content:space-between;gap:16px;font-size:.95rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.tp-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(20px,1fr));gap:5px;margin-top:8px}
+.tp-seg{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin-top:8px}
 .tp-seg button{height:26px;padding:9px 0;border:0;background:none;cursor:pointer}
 .tp-seg i{display:block;height:8px;border-radius:4px;background:#cfd8e3;overflow:hidden}.tp-seg i b{display:block;height:100%;background:var(--accent)}
 .tp-seg button[aria-current] i{outline:2px solid var(--ink);outline-offset:2px}
 .tp-plan{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:10px;margin:0 0 24px}.tp-plan img{display:block;width:100%;height:auto}
+.tp-plan.f img{max-width:760px;margin:0 auto}
 .tp-plan figcaption{font-size:.9rem;color:var(--muted);padding:6px 6px 0}
 .tp-q{border:1px solid var(--line);background:var(--paper);border-radius:var(--radius);padding:20px 22px;margin:0 0 18px;min-width:0}
 .tp-q legend{float:left;width:100%;font-weight:650;padding:0;margin-bottom:12px}.tp-q legend+*{clear:both}
@@ -51,7 +52,7 @@
 .tp-al{border:1px solid #e2b08f;background:#fdf3ec;border-radius:var(--radius);padding:16px 20px;margin:22px 0}.tp-al p{margin:0 0 6px}.tp-al ul{margin:0;padding-left:20px}
 .tp details{border:1px solid var(--line);background:var(--paper);border-radius:8px;margin-top:8px}.tp summary{padding:11px 16px;cursor:pointer}.tp details>div{padding:0 16px 14px}.tp details p{margin:0 0 6px}
 .tp-v{font-weight:650}
-@media(max-width:600px){.tp-tabs{padding:18px 16px 0}.tp-tabs button{padding:10px 12px}.tp-to{padding:12px 8px 16px}.tp-to p{padding:0 8px}.tp{padding:24px 16px 60px}.tp-q{padding:16px}.tp-m{grid-template-columns:1fr}.tp-act .r{margin-left:0}.tp-plan{overflow-x:auto}.tp-plan img{width:680px;max-width:none}}
+@media(max-width:600px){.tp-tabs{padding:18px 16px 0}.tp-tabs button{padding:10px 12px}.tp-to{padding:12px 8px 16px}.tp-to p{padding:0 8px}.tp{padding:24px 16px 60px}.tp-q{padding:16px}.tp-m{grid-template-columns:1fr}.tp-act .r{margin-left:0}.tp-plan{overflow-x:auto}.tp-plan img{width:680px;max-width:none}.tp-plan.f img{width:100%}}
 @media print{.topbar,.page-head,.tp-tabs,footer,.tp-act,.tp-np{display:none!important}.tp{padding:0;max-width:none}.tp-m,.tp details{break-inside:avoid}body{background:#fff;font-size:12pt}.tp-to,.tp-to *{print-color-adjust:exact;-webkit-print-color-adjust:exact;break-inside:avoid}}
 </style>
 <style>
@@ -91,24 +92,24 @@
 <div class="tp-tabs" role="tablist" aria-label="Version du test"><button type="button" role="tab" data-v="1A" aria-controls="res"><strong>Promotion 1A</strong><span></span></button><button type="button" role="tab" data-v="2A" aria-controls="res"><strong>Promotion 2A</strong><span></span></button></div>
 <div class="tp pf" id="res" role="tabpanel"></div>
 </main>
-<script src="assets/positionnement.js?v=1"></script>
-<script>(()=>{const{MT,VER,L,NV,fr,toile,cherche}=PGET,$=s=>document.querySelector(s),K='pge-synthese-1',CO=['#b5461b','#1f5fa8','#24734a'],es=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),pc=(a,b)=>b?Math.round(a/b*100):0;
+<script src="assets/positionnement.js?v=2"></script>
+<script>(()=>{const{MT,VER,L,NV,fr,toile,cherche}=PGET,$=s=>document.querySelector(s),K='pge-synthese-2',CO=['#b5461b','#1f5fa8','#24734a'],es=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),pc=(a,b)=>b?Math.round(a/b*100):0;
 let T=[],demo=0,A='1A',G='';const cle=e=>(e.A+'|'+e.nom+'|'+e.pre).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),garde=()=>{if(!demo)try{localStorage.setItem(K,JSON.stringify(T.map(e=>e.code)))}catch(e){}};
 try{T=(JSON.parse(localStorage.getItem(K)||'[]')).map(PGET.dec).filter(Boolean)}catch(e){}
 /* un seul test par élève et par version : le premier passage, non influencé par la correction */
-function ajoute(tx){if(demo){demo=0;T=[]}const r=cherche(tx);let nv=0,db=0;for(const e of r.bons){const i=T.findIndex(x=>cle(x)==cle(e));if(i<0){T.push(e);nv++}else{db++;if(e.ess<T[i].ess||(e.ess==T[i].ess&&e.t<T[i].t))T[i]=e}}garde();return{nv,db,ma:r.mauvais}}
-const dit=(r,n)=>{const p=[];p.push(r.nv?`${r.nv} test${r.nv>1?'s':''} ajouté${r.nv>1?'s':''}.`:'Aucun nouveau test.');if(r.db)p.push(`${r.db} déjà présent${r.db>1?'s':''} ou refait${r.db>1?'s':''} : le premier passage est conservé.`);if(r.ma)p.push(`${r.ma} code${r.ma>1?'s':''} abîmé${r.ma>1?'s':''} ou modifié${r.ma>1?'s':''} : demandez un nouvel envoi à l’élève.`);if(!r.nv&&!r.db&&!r.ma)p.push('Aucun code trouvé : il commence par [[PGE1 et se trouve à la fin du mail de l’élève.');$('#im').textContent=p.join(' ')};
+function ajoute(tx){if(demo){demo=0;T=[]}const r=cherche(tx);let nv=0,db=0;for(const e of r.bons){const i=T.findIndex(x=>cle(x)==cle(e));if(i<0){T.push(e);nv++}else{db++;if(e.ess<T[i].ess||(e.ess==T[i].ess&&e.t<T[i].t))T[i]=e}}garde();return{nv,db,ma:r.mauvais,an:r.anciens}}
+const dit=(r,n)=>{const p=[];p.push(r.nv?`${r.nv} test${r.nv>1?'s':''} ajouté${r.nv>1?'s':''}.`:'Aucun nouveau test.');if(r.db)p.push(`${r.db} déjà présent${r.db>1?'s':''} ou refait${r.db>1?'s':''} : le premier passage est conservé.`);if(r.ma)p.push(`${r.ma} code${r.ma>1?'s':''} abîmé${r.ma>1?'s':''} ou modifié${r.ma>1?'s':''} : demandez un nouvel envoi à l’élève.`);if(r.an)p.push('Un code vient de l’ancienne version du test, plus courte : il ne peut pas être ajouté.');if(!r.nv&&!r.db&&!r.ma&&!r.an)p.push('Aucun code trouvé : il commence par [[PGE2 et se trouve à la fin du mail de l’élève.');$('#im').textContent=p.join(' ')};
 /* fichiers de messagerie : .eml, .msg, .txt, .csv */
 const b64=s=>{try{const b=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))}catch(e){return''}},qp=s=>{const o=[];s=s.replace(/=\r?\n/g,'');for(let i=0;i<s.length;i++){const h=s[i]=='='&&/^[0-9A-F]{2}$/i.test(s.substr(i+1,2));if(h){o.push(parseInt(s.substr(i+1,2),16));i+=2}else o.push(...new TextEncoder().encode(s[i]))}return new TextDecoder().decode(new Uint8Array(o))};
 async function lit(f){const u=new Uint8Array(await f.arrayBuffer()),t=new TextDecoder().decode(u);let o=t;if(/\.eml$/i.test(f.name)||/Content-Transfer-Encoding/i.test(t)){o+='\n'+qp(t);for(const m of t.matchAll(/Content-Transfer-Encoding:\s*base64[\s\S]*?\r?\n\r?\n([A-Za-z0-9+/=\r\n]+)/gi))o+='\n'+b64(m[1])}if(/\.msg$/i.test(f.name)||(u[0]==0xD0&&u[1]==0xCF)){for(const d of[0,1])o+='\n'+new TextDecoder('utf-16le').decode(u.slice(d,u.length-(u.length-d)%2))}return o}
 /* une fois les variantes d'encodage lues, seuls les codes valides comptent ; un code abîmé n'est signalé que si aucun n'est valide */
-async function fichiers(F){let s={nv:0,db:0,ma:0};for(const f of F){const tx=await lit(f),z=cherche(tx),r=ajoute(z.bons.map(e=>e.code).join('\n'));s.nv+=r.nv;s.db+=r.db;if(!z.bons.length&&z.mauvais)s.ma++}dit(s);rend()}
+async function fichiers(F){let s={nv:0,db:0,ma:0,an:0};for(const f of F){const tx=await lit(f),z=cherche(tx),r=ajoute(z.bons.map(e=>e.code).join('\n'));s.nv+=r.nv;s.db+=r.db;if(!z.bons.length&&z.anciens)s.an++;if(!z.bons.length&&z.mauvais)s.ma++}dit(s);rend()}
 const Z=$('.zone');['dragover','dragenter'].forEach(k=>Z.addEventListener(k,e=>{e.preventDefault();Z.classList.add('sur')}));['dragleave','drop'].forEach(k=>Z.addEventListener(k,()=>Z.classList.remove('sur')));Z.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)fichiers([...e.dataTransfer.files]);else{const t=e.dataTransfer.getData('text');if(t){dit(ajoute(t));rend()}}});
 $('#aj').onclick=()=>{dit(ajoute($('#tx').value));$('#tx').value='';rend()};$('#fi').onchange=e=>{fichiers([...e.target.files]);e.target.value=''};$('#ch').onclick=()=>$('#fi').click();
 $('#ex').onclick=()=>{demo=1;T=exemple();$('#im').textContent='';rend()};
 document.querySelectorAll('.tp-tabs button').forEach((b,i,B)=>{b.onclick=()=>{A=b.dataset.v;G='';rend()};b.onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){e.preventDefault();B[1-i].focus();B[1-i].click()}}});
 /* promotion fictive, calculée avec une graine fixe */
-function exemple(){let g=11;const al=()=>(g=(g*16807)%2147483647)/2147483647,N=['Alpha','Bravo','Charlie','Delta','Echo','Foxtrot','Golf','Hotel','India','Juliett','Kilo','Lima','Mike','November'],dif=[.86,.6,.45,.62,.66,.52,.72,.34],O=[];for(const a of['1A','2A'])N.slice(0,a=='1A'?14:10).forEach((n,k)=>{const S={v:{},s:{},nom:n,pre:'Élève',grp:'G'+(1+k%2),fin:1.7982e12+k*36e5,ess:1,o:k%4==0?'Le symbole de battement':''},f=.75+al()*.5;for(let i=0;i<VER[a].n*3;i++){const p=dif[i/3|0]*f,r=MT[i/3|0].q[i%3].r,x=al();S.v[i]=x<p?r:x<p+(1-p)*.45?4:(r+1+(al()*3|0))%4;if(S.v[i]!=4&&al()<(S.v[i]==r?.62:.25))S.s[i]=1}O.push(PGET.dec(PGET.enc(S,a)))});return O}
+function exemple(){let g=11;const al=()=>(g=(g*16807)%2147483647)/2147483647,N=['Alpha','Bravo','Charlie','Delta','Echo','Foxtrot','Golf','Hotel','India','Juliett','Kilo','Lima','Mike','November'],dif=[.86,.6,.45,.62,.66,.52,.55,.5,.62,.72,.34],O=[];for(const a of['1A','2A'])N.slice(0,a=='1A'?14:10).forEach((n,k)=>{const S={v:{},s:{},nom:n,pre:'Élève',grp:'G'+(1+k%2),fin:1.7982e12+k*36e5,ess:1,o:k%4==0?'Le symbole de battement':''},f=.75+al()*.5;for(let i=0;i<VER[a].n*3;i++){const p=dif[i/3|0]*f,r=MT[i/3|0].q[i%3].r,x=al();S.v[i]=x<p?r:x<p+(1-p)*.45?4:(r+1+(al()*3|0))%4;if(S.v[i]!=4&&al()<(S.v[i]==r?.62:.25))S.s[i]=1}O.push(PGET.dec(PGET.enc(S,a)))});return O}
 function rend(){document.querySelectorAll('.tp-tabs button').forEach(b=>{const o=b.dataset.v==A,n=T.filter(e=>e.A==b.dataset.v).length;b.setAttribute('aria-selected',o);b.tabIndex=o?0:-1;b.querySelector('span').textContent=n+' test'+(n>1?'s':'')});
 const B=$('#res'),V=T.filter(e=>e.A==A),gs=[...new Set(V.map(e=>e.grp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})),E=V.filter(e=>!G||e.grp==G),N=VER[A].n,n=E.length;$('#dm').hidden=!demo;
 if(!n){B.innerHTML=`<p>Aucun test ${A} pour l’instant. Ajoutez des mails ci-dessus, ou affichez l’exemple.</p>`;return}
