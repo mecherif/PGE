@@ -80,4 +80,48 @@ if(id=='or'){C.ti('L’ordre des références','Même pièce, même trou, deux p
 if(u>2.6){C.et(lg?'Appui complet sur A':'Appui sur A',lg?.20:.24,y,pr(-46,-18,0),VI,a(2.8));for(const[q,t]of[[pr(-71.5,-18,.8),3],[pr(12.4,-18,.8),5.8]]){C.X.globalAlpha=a(t);C.X.beginPath();C.X.arc(...q,lg?9:7,0,7);C.X.strokeStyle=RO;C.X.lineWidth=3;C.X.stroke()}C.X.globalAlpha=1}
 if(u>5.4){C.et(lg?'Appui complet sur B':'Appui sur B',lg?.52:.76,lg?.30:.80,pr(12.2,-18,24),BB,a(5.6));const h1=pt(z.m1,[32,-18.4,22]),h2=pt(z.m2,[32,-18.4,22]),d1=S3D.ap(z.m1,[32,-18.4,22]),d2=S3D.ap(z.m2,[32,-18.4,22]);C.X.globalAlpha=a(7);C.fl([d1[0],-19,d1[2]-6],[d1[0],-19,0],RO,2.6);C.fl([d2[0],-19,d2[2]-6],[d2[0],-19,0],RO,2.6);C.X.globalAlpha=1;if(u>7.2){for(const[d,o,al]of[[d1,7,a(7.2)],[d2,7,a(7.6)]]){const q=pr(d[0]+4,-19,d[2]*.42);C.X.globalAlpha=al;C.tx(String(Math.round(d[2]*10)/10).replace('.',','),q[0],q[1],RO,'left',lg?17:13);C.X.globalAlpha=1}C.et(lg?'Le trou n’est plus à la même hauteur':'Trou plus haut',lg?.66:.48,lg?.92:.93,pr(d2[0],-19,1),RO,a(8))}}}
 if(id=='cy'){C.ti('Un plan et un cylindre',u<3?'Le flasque se pose sur A':u<6.4?'B grossit et centre la pièce':'Il reste une rotation autour de l’axe');cadre(C,['⌖','Ø0,2','A','B'],u<3?0:u<6.4?1:2);lettre(C,'A',pr(-46,-42,2),VI);if(u>4)lettre(C,'B',pr(0,0,46),BB,a(4));if(u>8)C.ar([0,0,30],[1,0,0],[0,1,0],-2.4,.9,lg?31:31,RO,lg?5:4);const W=lg?238:206;const n=u<3?6:u<6.4?3:1;C.ca(lg?C.W-W-16:(C.W-W)/2,lg?C.H-112:C.H*.82,W,[['Translations libres',String(u<3?3:u<6.4?2:0),'#4a5768'],['Rotations libres',String(u<3?3:1),'#4a5768'],['Mouvements restants',String(n),OR]].slice(lg?0:1));C.et(lg?'Cylindre associé à l’alésage':'Cylindre associé',lg?.20:.26,lg?.26:.32,pr(-9,-9,32),BB,a(6.6))}}});
-Object.assign(window.GPS=window.GPS||{},{reference,systeme});})();
+/* ===================== ÉQUERRE ONDULÉE : la même face, primaire ou secondaire */
+const E3=[
+{id:'e0',n:'L’équerre réelle',d:9,v:.6,x:'<b>Les deux faces sont ondulées et l’angle n’est pas droit.</b> Aucune ne peut servir directement de repère. On va construire deux plans parfaits, et leur ordre dans le cadre change le résultat.'},
+{id:'e1',n:'A primaire',d:13,v:.9,x:'<b>Le plan primaire A s’oriente librement.</b> Il cherche seul la meilleure position : extérieur à la matière, somme des carrés des écarts minimale. Il s’appuie sur trois points au moins, ici deux lignes de crête.'},
+{id:'e2',n:'B secondaire',d:13,v:.9,x:'<b>Le plan secondaire B n’a plus le choix de son orientation.</b> Il doit rester à 90° de A. Il avance jusqu’à toucher la face, sur deux points au moins, ici une seule crête. Il ne suit donc pas la pente de la face B.'},
+{id:'e3',n:'Ordre inverse : B primaire',d:15,v:.92,x:'<b>Avec B en premier, c’est B qui s’oriente librement.</b> Il s’appuie sur deux crêtes et suit la pente de sa face. A passe en second : il reste à 90° de B et ne touche plus qu’une crête.'},
+{id:'e4',n:'Même face, deux plans',d:12,v:.85,x:'<b>La même face B donne deux références différentes.</b> Primaire, le plan suit la face. Secondaire, il suit A. L’écart d’angle se reporte sur toutes les cotes prises depuis B. Choisissez comme primaire la face qui oriente la pièce dans le mécanisme.'}];
+const EQ=(()=>{const N=120,L=92,H=66,Y=22,ep=17,pa=[],pb=[],tl=Math.tan(.075);
+const fa=x=>-1.9*cos(2*PI*(x-22)/45)+.35*sin(x*.05),fb=z=>-z*tl-1.8*cos(2*PI*(z-13)/27);
+for(let i=0;i<=N;i++){pa.push([L*i/N,fa(L*i/N)]);pb.push([fb(H*i/N),H*i/N])}
+const x0=pb[0][0],z0=pa[0][1];/* coin commun, arrondi de raccord */pb.forEach(p=>{const k=exp(-p[1]/3);p[0]=p[0]*(1-k)+1.5*k});pa.forEach(p=>{const k=exp(-p[0]/3);p[1]=p[1]*(1-k)+1.5*k});pa[0]=[2,1.5];pb[0]=[1.5,2];
+/* appui d'un plan de normale sortante n : distance du point le plus saillant */
+const ap=(P,n)=>{let m=-1e9,q=0;P.forEach((p,i)=>{const v=p[0]*n[0]+p[1]*n[1];if(v>m){m=v;q=i}});return[m,q]};
+const som=(P,n)=>{const m=ap(P,n)[0];return P.reduce((a,p)=>a+(m-p[0]*n[0]-p[1]*n[1])**2,0)};
+const na=t=>[sin(t),-cos(t)],nb=t=>[-cos(t),-sin(t)];/* t : rotation de l'équerre de référence */
+const opt=(P,n)=>{let a=-.3,b=.3;for(let i=0;i<80;i++){const c=a+(b-a)/3,d=b-(b-a)/3;som(P,n(c))<som(P,n(d))?b=d:a=c}return(a+b)/2};
+const con=(P,n,tol)=>{const m=ap(P,n)[0],o=[];let g=null;P.forEach((p,i)=>{const e=m-p[0]*n[0]-p[1]*n[1];if(e<tol){if(g&&i-g.i<=6){if(e<g.e)g.e=e,g.p=p;g.i=i}else o.push(g={p,e,i})}});return o.map(g=>g.p)};
+const ta=opt(pa,na),tb=opt(pb,nb);
+const C=[...pa,[L,ep],[ep+4,ep],[ep,ep+4],[ep-H*tl,H],...pb.slice().reverse()];
+const G=prisme(C,-Y,Y),n=C.length,co=new Set([N,N+1,N+2,N+3,N+4,N+5]);G.e=C.flatMap((_,i)=>G.e.slice(i*18,i*18+(co.has(i)?18:12)));
+return{pa,pb,ap,na,nb,ta,tb,con,G,Y,ca1:con(pa,na(ta),.05),cb2:con(pb,nb(ta),.02),cb1:con(pb,nb(tb),.05),ca2:con(pa,na(tb),.02)}})();
+const equerre=sel=>window.__eq=app(sel,{src,note:'Glissez sur la vue pour la tourner. Ondulations et angle fortement exagérés, identiques sur toute la profondeur. Plan primaire : critère [GE] d’ISO 5459:2024, calculé sur ce profil, sans le filtrage prévu par la norme.',etapes:E3,aria:'Équerre aux faces ondulées : plan de référence primaire orienté librement, plan secondaire maintenu à 90 degrés, puis ordre inverse, en 3D.',ratio:.76,trans:1,ha:.34,lum:{c:[40,0,30],r:120,dir:[-.45,-.8,.75]},
+camera(e,u,C){const l=C.lg;return{c:[38,0,28],d:l?272:300,y:-.30,p:.17,sx:0,sy:l?.075:.05}},
+scene(e,u,C){const D={s:EQ.G},O=[{b:'s',co:AC}],t=[],id=e.id,z={},{Y}=EQ;
+const dalle=(k,P,n,g,a,b,co,al)=>{if(al<.02)return;const h=EQ.ap(P,n)[0]+g+.05,d=[-n[1],n[0]],q=(s,r)=>[n[0]*r+d[0]*s,n[1]*r+d[1]*s];/* n puis d : sens direct */D[k]=prisme([q(a,h),q(a,h+2.4),q(b,h+2.4),q(b,h)],-Y-10,Y+10,6);O.push({b:k,co,al,nl:1});z[k]={h,n,d,q}};
+/* A : d = (cos, sin) ; B : d = (sin, -cos) */const A=(t,g,al=.62,k='a')=>dalle(k,EQ.pa,EQ.na(t),g,-14,104,PA,al),B=(t,g,al=.62,k='b',c=PB)=>dalle(k,EQ.pb,EQ.nb(t),g,-78,12,c,al);
+const os=(u,a)=>.13*(1-es(u,a+2.2,a+4.2))*cos((u-a)*2.1);
+if(id=='e1')A(EQ.ta+os(u,.6),lp(24,0,es(u,.6,3.2)));
+if(id=='e2'){A(EQ.ta,0);B(EQ.ta,lp(26,0,es(u,1.2,5)))}
+if(id=='e3'){B(EQ.tb+os(u,.6),lp(24,0,es(u,.6,3.2)));if(u>6)A(EQ.tb,lp(24,0,es(u,6.2,9)),.62*es(u,6,6.5))}
+if(id=='e4'){A(EQ.ta,0,.35);B(EQ.ta,0,.5,'b',PC_);B(EQ.tb,0,.62*es(u,1.4,2),'b1',PB)}
+return{o:O,dyn:D,t,...z}},
+dessus(e,u,C,z){const{pr,lg,X}=C,id=e.id,Y=EQ.Y,a=(x,y=99)=>es(u,x,x+.4)*(1-es(u,y-.4,y)),P=(p,y=-Y)=>pr(p[0],y,p[1]);
+const cont=(L,al)=>{if(al<.02)return;X.globalAlpha=al;for(const p of L){C.tr([P(p),P(p,Y)],RO,lg?2.2:1.8,[5,4]);X.beginPath();X.arc(...P(p),lg?8:6,0,7);X.fillStyle='#fff';X.fill();X.strokeStyle=RO;X.lineWidth=3;X.stroke()}X.globalAlpha=1};
+const ecart=(L,k,al)=>{if(al<.02)return;X.globalAlpha=al;const{h,n}=z[k];for(let i=6;i<L.length;i+=9){const p=L[i],d=h-p[0]*n[0]-p[1]*n[1];if(d>.5)C.tr([P(p),P([p[0]+n[0]*d,p[1]+n[1]*d])],OR,lg?3:2.2)}X.globalAlpha=1};
+const nom=(k,t,s,c,al)=>{if(z[k])lettre(C,t,P(z[k].q(s,z[k].h+1.2),k=='b'?Y+10:-Y-10),c,al)};
+const droit=al=>{if(al<.02)return;const A=z.a,B=z.b,q=(i,j)=>{/* coin des deux plans */const x=A.n[0]*(A.h-i)+B.n[0]*(B.h-j),y=A.n[1]*(A.h-i)+B.n[1]*(B.h-j);return P([x,y],-Y-10)};X.globalAlpha=al;C.tr([q(9,0),q(9,9),q(0,9)],VE,lg?3.4:2.6);X.globalAlpha=1;return q(9,9)};
+const cad=(L,k)=>cadre(C,['⌖','Ø0,2',...L],k);
+if(id=='e0'){C.ti('Une équerre très déformée','Deux faces ondulées, un angle ouvert');C.et('Face A, ondulée',lg?.60:.60,lg?.92:.90,P(EQ.pa[70]),VI,a(.8));C.et('Face B, ondulée',lg?.16:.24,lg?.34:.30,P(EQ.pb[80]),BB,a(1.6));C.et(lg?'Angle réel : plus de 90°':'Plus de 90°',lg?.66:.66,lg?.44:.46,P([19,19]),GR,a(2.6))}
+if(id=='e1'){C.ti('A en premier : orientation libre',u<4.8?'Le plan bascule et cherche sa position':'Il touche deux crêtes : trois points au moins');cad(['A','B'],1);nom('a','A',98,VI,1);cont(EQ.ca1,a(4.8));ecart(EQ.pa,'a',a(6.2));if(u>5)C.et(lg?'Crêtes en contact':'Contact',lg?.28:.26,lg?.93:.92,P(EQ.ca1[0]),RO,a(5.2));if(u>6.6)C.et(lg?'Écarts d : Σ d² minimale':'Σ d² minimale',lg?.66:.68,lg?.93:.92,P(EQ.pa[69]),OR,a(6.8))}
+if(id=='e2'){C.ti('B ensuite : orientation imposée',u<5?'Il avance en restant à 90° de A':'Il touche une seule crête : deux points au moins');cad(['A','B'],2);nom('a','A',98,VI,1);nom('b','B',-46,BB,1);const q=droit(a(.6));if(q)C.et('90° imposés',lg?.62:.64,lg?.50:.50,q,VE,a(1));cont(EQ.cb2,a(5));if(u>5.4)C.et(lg?'Une crête en contact':'Contact',lg?.52:.54,lg?.22:.33,P(EQ.cb2[0]),RO,a(5.4));ecart(EQ.pb,'b',a(6.6));if(u>7)C.et(lg?'L’écart grandit vers le bas':'Écart',lg?.15:.17,lg?.86:.80,P(EQ.pb[28]),OR,a(7.2))}
+if(id=='e3'){C.ti('B en premier : tout change',u<4.8?'B bascule et cherche sa position':u<9?'A arrive, à 90° de B':'B touche deux crêtes, A une seule');cad(['B','A'],u<6?1:2);nom('b','B',-46,BB,1);cont(EQ.cb1,a(4.8));if(u>5)C.et(lg?'Deux crêtes en contact':'Contact',lg?.16:.20,lg?.62:.60,P(EQ.cb1[0]),RO,a(5));if(z.a){nom('a','A',98,VI,a(6.2));const q=droit(a(9));if(q)C.et('90° imposés',lg?.62:.64,lg?.50:.50,q,VE,a(9.2));cont(EQ.ca2,a(9));ecart(EQ.pa,'a',a(10));C.et(lg?'Une crête en contact':'Contact',lg?.74:.66,lg?.93:.92,P(EQ.ca2[0]),RO,a(9.6))}}
+if(id=='e4'){C.ti('La face B, deux références','Même pièce, même face');nom('a','A',98,VI,1);cont(EQ.cb2,a(.6));if(z.b1)cont(EQ.cb1,a(2));C.et('B secondaire : 90° de A',lg?.16:.27,lg?.80:.75,P(z.b.q(-10,z.b.h+1.2),-Y-10),OR,a(.8));if(z.b1)C.et('B primaire : suit la face',lg?.62:.62,lg?.24:.30,P(z.b1.q(-74,z.b1.h+1.2),-Y-10),BB,a(2.2));const d=abs(EQ.ta-EQ.tb)*180/PI,W=lg?262:214;if(u>3){X.globalAlpha=a(3);C.ca(lg?C.W-W-16:(C.W-W)/2,lg?C.H*.40:C.H*.83,W,[['Écart entre les deux plans',d.toFixed(1).replace('.',',')+'°',RO],['Soit, sur 50 mm',(50*Math.tan(d*PI/180)).toFixed(1).replace('.',',')+' mm',RO]]);X.globalAlpha=1}}
+}});
+Object.assign(window.GPS=window.GPS||{},{reference,systeme,equerre,EQ});})();
