@@ -1,4 +1,4 @@
-# Mémo pour l'ingénieur généraliste
+# Mémo pour l'ingénieur
 
 Site statique (HTML/CSS/JS, sans framework), publié avec **GitHub Pages**.
 

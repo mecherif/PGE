@@ -12,7 +12,7 @@
 <meta property="og:title" content="Modélisation de Denavit-Hartenberg · Mémo ingénieur">
 <meta property="og:description" content="Cours interactif sur la convention de Denavit-Hartenberg : matrices homogènes, matrice DH, animation 3D.">
 <meta property="og:url" content="https://mecherif.github.io/PGE/denavit-hartenberg.html">
-<meta property="og:image" content="https://mecherif.github.io/PGE/assets/apercu.jpg">
+<meta property="og:image" content="https://mecherif.github.io/PGE/assets/apercu.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1100,7 +1100,7 @@ const go = () => { apply1(); apply2(0); requestAnimationFrame(loop); };
 </div>
 <!-- apr:debut --><div class="pw"><section class="vq" data-ok="3" aria-label="Vérifiez"><p class="vt">Vérifiez</p><p><b>Quel paramètre varie pour une articulation rotoïde ?</b></p><div class="vo"><button type="button">d</button><button type="button">a</button><button type="button">α</button><button type="button">θ</button></div><template>Les trois autres sont fixés par la géométrie du robot.</template><p class="vr" aria-live="polite"></p></section><section class="vq" data-ok="2" aria-label="Vérifiez"><p class="vt">Vérifiez</p><p><b>Quel paramètre varie pour une articulation prismatique ?</b></p><div class="vo"><button type="button">θ</button><button type="button">a</button><button type="button">d</button><button type="button">α</button></div><template>L’articulation fait glisser le segment le long de son axe.</template><p class="vr" aria-live="polite"></p></section><section class="vq" data-ok="3" aria-label="Vérifiez"><p class="vt">Vérifiez</p><p><b>Quelle est la dernière ligne d’une matrice homogène de changement de repère ?</b></p><div class="vo"><button type="button">0 0 0 0</button><button type="button">1 1 1 1</button><button type="button">1 0 0 0</button><button type="button">0 0 0 1</button></div><template>Elle permet de traiter rotation et translation en un seul produit de matrices.</template><p class="vr" aria-live="polite"></p></section><section class="ped err" aria-label="Erreurs fréquentes"><h2>Erreurs fréquentes</h2><ul><li><b>Mesurer α autour de z.</b> θ se mesure autour de z, α autour de x.</li><li><b>Inverser l’ordre des produits de matrices.</b> Le produit de matrices n’est pas commutatif.</li></ul></section></div><!-- apr:fin --><!-- ped:debut --><div class="pw"><section class="ped ret" aria-label="À retenir"><h2>À retenir</h2><ul><li>Quatre mouvements, toujours dans le même ordre : θ et d sur z, a et α sur x.</li><li>Une liaison rotoïde fait varier θ, une prismatique d.</li><li>L’ordre des produits de matrices compte.</li><li>Un même robot peut avoir plusieurs tableaux corrects, selon le placement des repères.</li></ul><a class="btn" href="exercices.html#m11">S’entraîner : Modélisation des robots</a></section></div><!-- ped:fin --></main>
 <footer><div class="wrap">
-  <p>© 2026 Fischer · Mémo pour l'ingénieur généraliste · <a href="glossaire.html">Glossaire et notations</a> · Une erreur, une question : <a href="mailto:mehdi.cherif@ensam.eu?subject=M%C3%A9mo%20ing%C3%A9nieur">mehdi.cherif@ensam.eu</a></p>
+  <p>© 2026 Fischer · Mémo pour l'ingénieur · <a href="glossaire.html">Glossaire et notations</a> · Une erreur, une question : <a href="mailto:mehdi.cherif@ensam.eu?subject=M%C3%A9mo%20ing%C3%A9nieur">mehdi.cherif@ensam.eu</a></p>
 </div></footer>
 <script src="assets/site.js?v=2"></script>
 <script src="assets/apprendre.js?v=1"></script>
