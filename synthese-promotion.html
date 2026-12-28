@@ -110,7 +110,7 @@
 <div class="tp pf" id="res" role="tabpanel"></div>
 <div class="tp pf tp-np" style="padding-top:0"><button class="tp-b" id="ve">Verrouiller la page</button></div></div>
 </main>
-<script src="assets/positionnement.js?v=6"></script><script src="assets/positionnement-ancien.js?v=1"></script>
+<script src="assets/positionnement.js?v=7"></script><script src="assets/positionnement-ancien.js?v=1"></script>
 <script>(()=>{const{VER,SUR,L,NV,NP,part,fr,toile,cherche}=PGET,$=s=>document.querySelector(s),K='pge-synthese-3',CO=['#b5461b','#1f5fa8','#24734a'],es=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),pc=(a,b)=>b?Math.round(a/b*100):0;
 let T=[],demo=0,A='C',G='';const cle=e=>(e.A+'|'+e.nom+'|'+e.pre).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),garde=()=>{if(!demo)try{localStorage.setItem(K,JSON.stringify(T.map(e=>e.code)))}catch(e){}};
 try{T=(JSON.parse(localStorage.getItem(K)||'[]')).map(PGET.dec).filter(Boolean)}catch(e){}
