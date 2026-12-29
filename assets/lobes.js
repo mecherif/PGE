@@ -4,9 +4,8 @@
 const MAT={al:{n:'Aluminium 7075',Kt:796,Kr:.21},ti:{n:'TA6V',Kt:1800,Kr:.33},ac:{n:'Acier',Kt:2000,Kr:.35}};
 /* poutre encastrée en carbure, diamètre équivalent 0,8 D, montée sur un attachement souple */
 const outil=(D,L,KB=25000)=>{const d=.8*D,E=6e5,I=PI*d**4/64,S=PI*d*d/4,rho=14.5e-9,k0=3*E*I/L**3,k=1/(1/k0+1/KB),f0=3.516/(2*PI)*sqrt(E*I/(rho*S))/L**2;return{k,f:f0*sqrt(k/k0),k0}};
-/* voile encastré en bas, long devant sa hauteur, effort ponctuel au bord libre : flèche = 0,168 F H²/D (Jaramillo) */
-const MP={al:{n:'aluminium',E:71000,rho:2.8e-9,nu:.33},ti:{n:'TA6V',E:114000,rho:4.43e-9,nu:.34},ac:{n:'acier',E:210000,rho:7.85e-9,nu:.3}};
-const voile=(e,H,m='al')=>{const p=MP[m],Dp=p.E*e**3/(12*(1-p.nu**2));return{k:Dp/(.168*H*H),f:3.516/(2*PI)*sqrt(Dp/(p.rho*e))/H**2}};
+/* voile : plaque en éléments finis (plaque.js), largeur B, raideur vue par la charge */
+const voile=(e,H,m='al',B=80)=>{const r=PLAQUE.calcul(e,H,B,m);return{k:r.k,f:r.f}};
 const engag=(D,ae,av)=>{const g=acos(max(-1,1-2*ae/D));return av?[PI-g,PI]:[0,g]};
 /* coefficients directionnels moyennés le long de l'arête : primitives sur un pas de denture */
 const direc=(q)=>{const [a,b]=engag(q.D,q.ae,q.av),Kr=q.Kr,M=720,G=[0,1,2,3].map(()=>new Float64Array(M+1));for(let i=0;i<M;i++){for(let s=0;s<4;s++){const p=(i+(s+.5)/4)*2*PI/M;if(p<a||p>b)continue;const S=sin(2*p),C=cos(2*p),w=.25;G[0][i+1]+=w*-(S+Kr*(1-C));G[1][i+1]+=w*-((1+C)+Kr*S);G[2][i+1]+=w*((1-C)-Kr*S);G[3][i+1]+=w*(S-Kr*(1+C))}}for(const g of G)for(let i=0;i<M;i++)g[i+1]+=g[i];
@@ -21,4 +20,4 @@ const ordre0=(q,kmax=90)=>{const dir=direc({...q,N:1,be:0}),M=720;let S=[0,0,0,0
 /* simulation temporelle avec perte de contact : déplacement normal à la paroi, en mm */
 const temps=(q,n,ap,tours=30,fz=.05)=>{const T=60/(n*q.N),wn=2*PI*q.f,wd=wn*sqrt(1-q.z*q.z),m=max(60,min(1200,ceil(T*q.f*40))),dt=T/m,E=exp(-q.z*wn*dt),c=cos(wd*dt),s=sin(wd*dt),a11=E*(c+q.z*wn/wd*s),a12=E*s/wd,a21=-E*wn*wn/wd*s,a22=E*(c-q.z*wn/wd*s),b1=(1-a11)/q.k,b2=-a21/q.k,NB=m*q.N,H=max(1,min(24,ceil(ap/.8))),da=ap/H,ra=q.D/2,R=[];for(let h=0;h<H;h++)R.push(new Float64Array(NB));const dec=Array.from({length:H},(_,h)=>round((h+.5)*da*tan(q.be)/(q.D/2)/(2*PI)*NB)),si=[],co=[],ok=[];for(let i=0;i<NB;i++){const p=2*PI*i/NB;si.push(sin(p));co.push(cos(p));ok.push(q.av?p>PI*.55&&p<=PI:p<PI*.45)}
 let x=0,y=0,vx=0,vy=0;const N=NB*tours,ys=new Float32Array(N),Fs=new Float32Array(N);for(let t=0;t<N;t++){const xm=x+vx*dt/2,ym=y+vy*dt/2;let Fx=0,Fy=0;for(let j=0;j<q.N;j++)for(let h=0;h<H;h++){const i=((t+j*m-dec[h])%NB+NB)%NB;if(!ok[i])continue;/* matière restante devant l'arête, déplacement compris */const ca=abs(co[i]),p=xm*si[i]+ym*co[i],g=fz*si[i],e=min(p+g-R[h][i],(ra*ca+(q.av?-ym:ym)-ra+q.ae)/ca);if(e>0){const Ft=q.Kt*da*e,Fr=q.Kr*Ft;Fx+=-Ft*co[i]-Fr*si[i];Fy+=Ft*si[i]-Fr*co[i];R[h][i]=p}else R[h][i]-=g}ys[t]=y;Fs[t]=hypot(Fx,Fy);const sx=q.sx??1,x1=sx*(a11*x+a12*vx+b1*Fx),v1=sx*(a21*x+a22*vx+b2*Fx),y1=a11*y+a12*vy+b1*Fy,w1=a21*y+a22*vy+b2*Fy;x=x1;vx=v1;y=y1;vy=w1;/* au-delà de la passe ae, le modèle n'a plus de sens : on arrête */if(abs(y)>q.ae||abs(x)>q.ae)return{y:ys.subarray(0,t+1),F:Fs.subarray(0,t+1),dt,m,NB,div:1}}return{y:ys,F:Fs,dt,m,NB}};
-window.LOBES={MAT,MP,voile,outil,engag,direc,rayon,ordre0,temps}})();
+window.LOBES={MAT,MP:PLAQUE.MP,voile,outil,engag,direc,rayon,ordre0,temps}})();
