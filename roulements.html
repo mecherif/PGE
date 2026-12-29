@@ -40,16 +40,18 @@
 .rl table{border-collapse:collapse;width:100%;margin:10px 0}.rl th,.rl td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid #dfe6ee}.rl td{font-variant-numeric:tabular-nums}.rl thead th{color:#16324f;border-bottom:2px solid #1b2430}.rl i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
 .rl small{display:block;color:#5d6b7c;font-size:14px;line-height:1.5}
 .rl #rlh{margin:14px 0 6px}
+.rl .vue{border-radius:8px 8px 0 0}.rl .nav3 .gd{display:inline;font-style:normal;margin:0;width:auto;height:auto}.nav3{background:#e3e9f1;border-top:1px solid #cfd9e4;border-radius:0 0 8px 8px;padding:6px 14px 8px}.rl .nav3 input{display:block;height:30px;cursor:pointer}.nav3 .rep{position:relative;height:20px;margin:0 8px;font-size:13.5px;color:#45566a}.nav3 .rep span{position:absolute;transform:translateX(-50%);white-space:nowrap}.nav3 .rep span:first-child{transform:translateX(-8px)}.nav3 .rep span:last-child{transform:translateX(calc(-100% + 8px))}
+@media(max-width:700px){.nav3 .rep{font-size:11.5px}.nav3 .rep .gd{display:none!important}}
 @media(max-width:700px){.rl .vue{height:330px}.rl #rlt{min-height:11em}.rl table{font-size:14px}}@media print{.rl button,.rl input{display:none}}
 </style>
 <div class="rl" id="roulement-3d">
 <div class="rg" role="group" aria-label="Type de roulement" id="rlk"></div>
 <h3 id="rlh"></h3>
 <div class="vue"><canvas id="rl1" aria-hidden="true"></canvas><canvas id="rl2" tabindex="0" role="img" aria-label="Roulement en 3D. Flèches du clavier pour tourner la vue."></canvas></div>
+<div class="nav3"><input type="range" id="rls" aria-label="Avancement de l'animation" min="0" max="1" step="0.002" value="0"><div class="rep" aria-hidden="true"><span style="left:0">Éclaté</span><span style="left:22%">Montage</span><span style="left:44.5%">Assemblé</span><span style="left:75%">Coupe<i class="gd"> et effort</i></span><span style="left:100%">Rotation</span></div></div>
 <div class="rg"><button id="rlp" class="go">Lire l'animation</button><button id="rla">Éclaté</button><button id="rlb">Assemblé</button><button id="rld">Coupe et effort</button><button id="rlc">Rotation</button></div>
-<p id="rlt" aria-live="polite"></p>
-<label for="rls"><span>Avancement</span><input type="range" id="rls" min="0" max="1" step="0.002" value="0"></label>
 <label for="rln"><span>Vitesse de l'arbre</span><output id="rlo"></output><input type="range" id="rln" min="0" max="3000" step="100" value="1500"></label>
+<p id="rlt" aria-live="polite"></p>
 <table><thead><tr><th>Élément</th><th>Vitesse</th><th>Tours affichés</th></tr></thead><tbody id="rlv"></tbody></table>
 <small>Mouvement ralenti 150 fois. Dimensions supposées. Vitesse des cages calculée sans glissement. L'ordre de montage est simplifié. Dans la coupe, l'effort est ramené aux éléments roulants situés dans le plan de coupe. Glissez sur la figure pour tourner la vue.</small>
 </div>
