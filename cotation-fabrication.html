@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La cotation de fabrication · Mémo ingénieur</title>
+<meta name="description" content="Du jeu fonctionnel au réglage de la machine : chaînes de cotes, dispersions et petits déplacements, en 3D.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mémo ingénieur">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="La cotation de fabrication · Mémo ingénieur">
+<meta property="og:description" content="Du jeu fonctionnel au réglage de la machine : chaînes de cotes, dispersions et petits déplacements, en 3D.">
+<meta property="og:url" content="https://mecherif.github.io/PGE/cotation-fabrication.html">
+<meta property="og:image" content="https://mecherif.github.io/PGE/assets/apercu.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/style.css?v=10">
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">M</span>Mémo ingénieur</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html">Conception</a><a href="fabrication.html">Fabrication</a><a href="robotique.html">Robotique</a><a href="test-positionnement.html">Test de positionnement</a><a href="exercices.html">Exercices</a></nav>
+</div></div>
+<main>
+<header class="page-head"><div class="hero-img" style="background-image:url('assets/bandeau-flasque.webp?v=3')"></div><div class="page-head-text"><p class="kicker">Fabrication</p><h1>La cotation de fabrication</h1><p class="lead">D’un jeu dans un mécanisme au réglage d’une machine, en trois outils.</p></div></header>
+<div class="wrap" style="max-width:1000px;padding-top:28px;padding-bottom:40px"><article class="prose"><p>Un jeu impose une cote sur une pièce. Cette cote impose un choix de gamme. La gamme impose un montage. On suit ce fil sur <a href="fil-rouge.html">l’arbre 8</a> du motoréducteur, puis sur <a href="fil-rouge-flasque.html">le flasque</a>.</p>
+<h2 id="animation">Du jeu au montage, en 10 étapes</h2><style>
+.s3{--b:#1f5fa8;margin:14px 0}.s3 .vue{position:relative;height:560px;background:linear-gradient(#f4f7fb,#dbe4ee);border-radius:8px 8px 0 0;overflow:hidden}.s3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.s3 canvas+canvas{cursor:grab;touch-action:pan-y}
+.s3 .rg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.s3 button{font-family:inherit;font-size:15px;font-weight:500;line-height:1.2;min-height:42px;padding:7px 13px;border:1px solid #b9c5d3;border-radius:8px;background:#fff;color:#1b2430;cursor:pointer}.s3 button:hover{border-color:var(--b);color:var(--b)}.s3 button.go,.s3 button[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}.s3 :focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.s3 .cu{background:#e3eaf2;padding:6px 14px;border-top:1px solid #cbd5e1;--c:#1f5fa8}.s3 .cu input{margin:0;cursor:pointer}.s3 [hidden]{display:none!important}.s3 .et button{min-height:36px;padding:5px 10px;font-size:14px}.s3 .vue p{position:absolute;left:12px;top:10px;margin:0;font-size:15px;font-weight:600;background:rgba(255,255,255,.92);border-radius:6px;padding:4px 10px;color:#c2410c}
+.s3 .pr{display:grid;grid-template-columns:1fr 1fr;gap:14px 32px;margin:14px 0}.s3 label{display:block;font-size:15px}.s3 label b{color:var(--c)}.s3 label output{float:right;font-weight:600;font-variant-numeric:tabular-nums}.s3 input{width:100%;height:28px;margin:2px 0 0;accent-color:var(--c);display:block}
+.s3 .tx{background:#eef3f8;border-top:1px solid #cbd5e1;border-radius:0 0 8px 8px;padding:10px 14px;font-variant-numeric:tabular-nums}.s3 .tx p{margin:3px 0;color:#1b2430;font-size:16px}.s3 .tx b,.s3 .tx strong{color:var(--c)}.s3 .tx span{white-space:nowrap}.s3 .tx strong{white-space:nowrap}.s3 small{display:block;color:#5d6b7c;font-size:14px;line-height:1.5}
+@media(max-width:700px){.s3 .vue{height:380px}.s3 .pr{grid-template-columns:1fr}}@media print{.s3 button,.s3 input{display:none}}
+
+.sim .cu,.sim .rg,.sim .et,.sim .tx{display:none!important}.sim .vue{height:460px;border-radius:8px}.reg .pr{grid-template-columns:repeat(3,1fr)}@media(max-width:700px){.sim .vue{height:340px}.reg .pr{grid-template-columns:1fr 1fr}}
+</style><div class="s3" id="cof"></div>
+<h2 id="chaine">1. La chaîne de cotes</h2><p>Elle part d’un bord du jeu et va de contact en contact jusqu’à l’autre bord. Chaque pièce n’y apporte qu’une cote.</p><div class="fo"><p>Jeu maximal = cotes qui l’augmentent, au maximum − cotes qui le réduisent, au minimum</p><p>IT du jeu = somme des IT de la chaîne</p></div>
+<p><b>À retenir :</b> plus la chaîne est courte, plus chaque tolérance peut être large.</p>
+<h2 id="dispersions">2. La méthode des dispersions Δl</h2><p>Dans le repère de la machine, chaque surface occupe une position un peu différente d’une pièce à l’autre. L’étendue de cette variation est notée Δl. La gamme convient pour une cote si :</p><div class="fo"><p>Σ Δl ≤ IT</p></div>
+<div class="tb-w" tabindex="0" role="region" aria-label="Règles de lecture"><table class="tb pil"><thead><tr><th scope="col">Situation</th><th scope="col">Dispersions à compter</th></tr></thead><tbody><tr><th scope="row">Deux surfaces de la même phase</th><td data-l="Dispersions à compter">celles des deux surfaces ; l’appui n’intervient pas</td></tr><tr><th scope="row">Une surface usinée et l’appui de la phase</th><td data-l="Dispersions à compter">celle de la surface et celle de l’appui</td></tr><tr><th scope="row">Deux surfaces de phases différentes</th><td data-l="Dispersions à compter">les précédentes, plus celles de l’appui quand il a été usiné</td></tr></tbody></table></div>
+<p>La méthode est due à P. Bourdet. Les valeurs de l’animation (0,04 ; 0,03 ; 0,30) sont des valeurs d’exercice : on les mesure sur une série de pièces, machine par machine.</p>
+<h2 id="torseur">3. Le torseur des petits déplacements</h2><p>Une somme suivant un axe ignore les inclinaisons. Pour les traiter, on décrit l’écart de position d’une pièce indéformable par trois translations (u, v, w) et trois rotations (α, β, γ) très petites :</p><div class="fo"><p>D(M) = D(O) + Ω ∧ OM</p><p>suivant x : u + βz − γy</p><p>suivant y : v + γx − αz</p><p>suivant z : w + αy − βx</p></div>
+<p>Six contacts donnent six équations, donc un seul torseur. Le Δl est le cas particulier où l’on néglige les rotations.</p>
+<h2 id="simulateur">Le simulateur du flasque</h2><p>L’origine est au centre de la face A. Les appuis sont au rayon 90, les pions au rayon 100. Un écart positif repousse la pièce. Le rayon de B est réglé par son écart à la valeur moyenne.</p><div id="simu"></div>
+<p class="caption">La localisation affichée ne compte pas l’erreur propre de la machine. Le contact 6 est supposé parfait.</p>
+<section class="vq" data-ok="2" aria-label="Vérifiez"><p class="vt">Vérifiez</p><p><b>Le diamètre B est au maximum de sa tolérance. Que devient l’alésage ?</b></p><div class="vo"><button type="button">Il est incliné</button><button type="button">Il est trop grand</button><button type="button">Il est décalé</button><button type="button">Rien ne change</button></div><template>Les deux pions repoussent la pièce de la même quantité : l’axe se décale sans s’incliner. C’est la localisation qui se dégrade, pas la perpendicularité.</template><p class="vr" aria-live="polite"></p></section>
+<h2 id="limites">Ce que le modèle ignore</h2><ul><li>Les défauts de forme des surfaces d’appui.</li><li>La déformation de la pièce sous le bridage et l’effort de coupe.</li><li>La dilatation : environ 2 µm par degré sur un diamètre de 200 mm en fonte.</li><li>Les écarts de la machine elle-même, sauf la valeur forfaitaire du budget.</li></ul>
+<h2 id="sources">Sources</h2><ul><li>P. Bourdet, <a href="http://webserv.lurpa.ens-paris-saclay.fr/files/bourdet/doc_poly_diaporamas/Poly-Cotation.pdf">Chaînes de cotes unidirectionnelles</a>, LURPA.</li><li>P. Bourdet, <a href="http://webserv.lurpa.ens-paris-saclay.fr/files/bourdet/doc_poly_diaporamas/Diapo_3_concepts-tol_ISO.pdf">Tolérancement géométrique, torseurs d’écarts</a>, LURPA.</li></ul>
+</article></div></main>
+<script src="assets/scene3d.js?v=11"></script><script src="assets/rev3d.js?v=1"></script><script src="assets/cotation-fab.js?v=1"></script><script>COF.anim('#cof');COF.sim('#simu')</script>
+<footer><div class="wrap">
+  <p>© 2026 Fischer · Mémo pour l'ingénieur · <a href="glossaire.html">Glossaire et notations</a> · Une erreur, une question : <a href="mailto:mehdi.cherif@ensam.eu?subject=M%C3%A9mo%20ing%C3%A9nieur">mehdi.cherif@ensam.eu</a></p>
+ 
+</div></footer>
+<div id="lightbox" hidden><img alt=""><button aria-label="Fermer">×</button></div>
+<script src="assets/site.js?v=2"></script>
+<script src="assets/apprendre.js?v=1"></script>
+</body>
+</html>
