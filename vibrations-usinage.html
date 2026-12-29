@@ -42,6 +42,7 @@
 </style><script>window.S3D_PRET=f=>window.S3D?f():(window.S3Q=window.S3Q||[]).push(f)</script><script src="assets/scene3d.js?v=12"></script><script src="assets/trous.js?v=1"></script><script src="assets/rev3d.js?v=1"></script><!-- s3:fin -->
 <h2 id="vibrations-en-3d" style="margin-top:0;border-top:0;padding-top:0">Les vibrations en contournage en 3D</h2>
 <p>L’animation suit l’ordre de la fiche : le contournage, la flexion de l’outil puis du voile en éléments finis, trois cas de souplesse, effet régénératif, puis lobes de stabilité.</p>
+<style>/* animation réduite à 80 % sur grand écran, dessin et textes compris */@media(min-width:701px){#s3b{max-width:80%;margin-left:auto;margin-right:auto}#s3b .vue{zoom:.8}#s3b .tx p{font-size:15px}}</style>
 <div class="s3" id="s3b"></div>
 <script>S3D_PRET(()=>{const c=(u,f)=>{const e=document.createElement('script');e.src=u;e.onload=f;document.head.append(e)};c('assets/plaque.js?v=1',()=>c('assets/outil-ef.js?v=1',()=>c('assets/lobes.js?v=4',()=>c('assets/vibrations.js?v=6',()=>{VIBCONT('#s3b');VIBSTAT('#vs1','#vs2');VIBLOBES('#vlo')}))))})</script>
 <h2 id="deux-vibrations">Deux sortes de vibrations</h2>
