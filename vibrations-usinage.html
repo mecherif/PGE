@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les vibrations en contournage · Mémo ingénieur</title>
+<meta name="description" content="Outil souple ou voile mince : flexion, broutement et lobes de stabilité.">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mémo ingénieur">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Les vibrations en contournage · Mémo ingénieur">
+<meta property="og:description" content="Outil souple ou voile mince : flexion, broutement et lobes de stabilité.">
+<meta property="og:url" content="https://mecherif.github.io/PGE/vibrations-usinage.html">
+<meta property="og:image" content="https://mecherif.github.io/PGE/assets/apercu.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/style.css?v=10">
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">M</span>Mémo ingénieur</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <nav class="mainnav"><a href="index.html">Accueil</a><a href="conception.html">Conception</a><a href="fabrication.html" class="active">Fabrication</a><a href="robotique.html">Robotique</a><a href="test-positionnement.html">Test de positionnement</a><a href="exercices.html">Exercices</a></nav>
+</div></div>
+<main>
+<header class="page-head"><div class="hero-img" style="background-image:url('assets/accueil-fabrication.webp?v=1')"></div>
+  <div class="page-head-text"><p class="kicker"><a href="fabrication.html">Fabrication</a></p>
+  <h1>Les vibrations en contournage</h1><p class="lead">Outil souple ou voile mince : flexion, broutement et lobes de stabilité.</p></div>
+</header>
+<div class="layout">
+  <aside class="toc rub"><nav aria-label="Fabrication"><p class="toc-title"><a href="fabrication.html">Fabrication</a></p><ul><li><a href="usinage.html">Les procédés d'usinage</a></li><li><a href="fraisage.html">Le fraisage</a></li><li><a href="vibrations-usinage.html" aria-current="page">Les vibrations en contournage</a><ul class="sous"><li><a href="#vibrations-en-3d" class="interactif">Les vibrations en 3D<span class="vh"> (interactif)</span></a></li><li><a href="#deux-vibrations">Deux sortes de vibrations</a></li><li><a href="#outil" class="interactif">L’outil souple<span class="vh"> (interactif)</span></a></li><li><a href="#voile" class="interactif">Le voile mince<span class="vh"> (interactif)</span></a></li><li><a href="#trois-cas">Les trois cas</a></li><li><a href="#lobes">Les lobes de stabilité</a></li><li><a href="#simulateur" class="interactif">Simulateur de lobes<span class="vh"> (interactif)</span></a></li><li><a href="#mesurer">Trouver la fréquence</a></li><li><a href="#remedes">Les remèdes</a></li><li><a href="#sources">Sources</a></li></ul></li><li><a href="tournage.html">Le tournage</a></li><li><a href="percage.html">Perçage et alésage</a></li><li><a href="percage-vibratoire.html">Le perçage vibratoire</a></li><li><a href="alesage.html">Réalisation d'un alésage</a></li><li><a href="taraudage.html">Réalisation d'un taraudage</a></li><li><a href="fluides-de-coupe.html">Les fluides de coupe</a></li><li><a href="programmation.html">Programmation et Code G</a></li></ul></nav></aside>
+  <article class="prose"><section class="ped" aria-label="Objectifs"><h2>À la fin de cette page, vous saurez</h2><ul><li>calculer la flèche d’un outil et celle d’un voile mince ;</li><li>relier raideur, fréquence propre et vibration ;</li><li>distinguer trois cas : tout rigide, outil souple, pièce souple ;</li><li>lire un diagramme de lobes et choisir une vitesse ;</li><li>choisir un remède selon l’élément souple.</li></ul></section><section class="ped qst" aria-label="Question de départ"><h2>Avant de commencer</h2><p>Une finition broute à 12 500 tr/min. Faut-il toujours ralentir ?</p><details><summary>Voir la réponse</summary><p>Non. Selon la fréquence propre, accélérer peut supprimer le broutement au même ap. C’est ce que montrent les lobes de stabilité.</p></details></section>
+<!-- s3:debut --><style>
+.s3{--b:#1f5fa8;margin:14px 0}.s3 .vue{position:relative;height:560px;background:linear-gradient(#f4f7fb,#dbe4ee);border-radius:8px 8px 0 0;overflow:hidden}.s3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.s3 canvas+canvas{cursor:grab;touch-action:pan-y}
+.s3 .rg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.s3 button{font-family:inherit;font-size:15px;font-weight:500;line-height:1.2;min-height:42px;padding:7px 13px;border:1px solid #b9c5d3;border-radius:8px;background:#fff;color:#1b2430;cursor:pointer}.s3 button:hover{border-color:var(--b);color:var(--b)}.s3 button.go,.s3 button[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}.s3 :focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.s3 .cu{background:#e3eaf2;padding:6px 14px;border-top:1px solid #cbd5e1;--c:#1f5fa8}.s3 .cu input{margin:0;cursor:pointer}.s3 [hidden]{display:none!important}.s3 .et button{min-height:36px;padding:5px 10px;font-size:14px}.s3 .vue p{position:absolute;left:12px;top:10px;margin:0;font-size:15px;font-weight:600;background:rgba(255,255,255,.92);border-radius:6px;padding:4px 10px;color:#c2410c}
+.s3 .pr{display:grid;grid-template-columns:1fr 1fr;gap:14px 32px;margin:14px 0}.s3 label{display:block;font-size:15px}.s3 label b{color:var(--c)}.s3 label output{float:right;font-weight:600;font-variant-numeric:tabular-nums}.s3 input{width:100%;height:28px;margin:2px 0 0;accent-color:var(--c);display:block}
+.s3 .tx{background:#eef3f8;border-top:1px solid #cbd5e1;border-radius:0 0 8px 8px;padding:10px 14px;font-variant-numeric:tabular-nums}.s3 .tx p{margin:3px 0;color:#1b2430;font-size:16px}.s3 .tx b,.s3 .tx strong{color:var(--c)}.s3 .tx span{white-space:nowrap}.s3 .tx strong{white-space:nowrap}.s3 small{display:block;color:#5d6b7c;font-size:14px;line-height:1.5}
+@media(max-width:700px){.s3 .vue{height:380px}.s3 .pr{grid-template-columns:1fr}}@media print{.s3 button,.s3 input{display:none}}
+</style><script>window.S3D_PRET=f=>window.S3D?f():(window.S3Q=window.S3Q||[]).push(f)</script><script src="assets/scene3d.js?v=11"></script><script src="assets/trous.js?v=1"></script><script src="assets/rev3d.js?v=1"></script><!-- s3:fin -->
+<h2 id="vibrations-en-3d" style="margin-top:0;border-top:0;padding-top:0">Les vibrations en contournage en 3D</h2>
+<p>L’animation suit l’ordre de la fiche : flexion de l’outil, flexion du voile, trois cas de souplesse, effet régénératif, puis lobes de stabilité.</p>
+<div class="s3" id="s3b"></div>
+<script>S3D_PRET(()=>{const c=(u,f)=>{const e=document.createElement('script');e.src=u;e.onload=f;document.head.append(e)};c('assets/lobes.js?v=1',()=>c('assets/vibrations.js?v=1',()=>{VIBCONT('#s3b');VIBSTAT('#vs1','#vs2');VIBLOBES('#vlo')}))})</script>
+<h2 id="deux-vibrations">Deux sortes de vibrations</h2>
+<div class="tb-w" tabindex="0" role="region" aria-label="Tableau"><table class="tb pil"><thead><tr><th scope="col">Type</th><th scope="col">Cause</th><th scope="col">Fréquence</th><th scope="col">Remède</th></tr></thead><tbody><tr><th scope="row">Forcée</th><td data-l="Cause">chocs répétés des dents</td><td data-l="Fréquence">celle du passage des dents, N × z / 60, et ses multiples</td><td data-l="Remède">changer la vitesse, réduire l’effort, éviter la résonance</td></tr><tr><th scope="row">Auto-entretenue, ou broutement</th><td data-l="Cause">chaque dent coupe la vague laissée par la précédente</td><td data-l="Fréquence">proche d’une fréquence propre de l’outil ou de la pièce</td><td data-l="Remède">réduire ap, choisir une vitesse stable, raidir</td></tr></tbody></table></div>
+<p>Le broutement est le plus gênant. Il s’amplifie seul, marque la paroi, casse les arêtes et fatigue la broche.</p>
+<h2 id="outil">Partie 1 : l’outil souple</h2>
+<h3 id="outil-statique">En statique : diamètre et longueur de sortie</h3>
+<p>On modélise la fraise comme une poutre encastrée dans l’attachement, avec l’effort en bout.</p>
+<div class="fo"><p>flèche = F × L³ / (3 × E × I)</p><p>I = π × d⁴ / 64, avec d ≈ 0,8 × D pour la partie taillée</p></div>
+<p>F : effort, en N. L : longueur de sortie, en mm. E : module, environ 600 000 MPa pour le carbure. I : moment quadratique, en mm⁴.</p>
+<div class="tb-w" tabindex="0" role="region" aria-label="Tableau"><table class="tb pil"><thead><tr><th scope="col">Changement</th><th scope="col">Flèche</th><th scope="col">Exemple, 300 N</th></tr></thead><tbody><tr><th scope="row">Sortie de 36 à 72 mm, Ø 12</th><td data-l="Flèche">× 8</td><td data-l="Exemple, 300 N">19 → 150 µm</td></tr><tr><th scope="row">Diamètre de 8 à 16 mm, L = 48 mm</th><td data-l="Flèche">÷ 16</td><td data-l="Exemple, 300 N">225 → 14 µm</td></tr><tr><th scope="row">Acier au lieu de carbure</th><td data-l="Flèche">× 3 environ</td><td data-l="Exemple, 300 N">E passe de 600 à 210 GPa</td></tr></tbody></table></div>
+<p>Le premier réglage à revoir est donc la sortie d’outil. Gagner 20 % sur L divise la flèche par 2.</p>
+<div class="s3" id="vs1"></div>
+<p>L’attachement fléchit aussi. Le calcul lui donne 25 N/µm, valeur supposée. Quand l’outil est court et gros, c’est lui qui limite la raideur.</p>
+<h3 id="outil-dynamique">En dynamique : fréquence propre et amortissement</h3>
+<div class="fo"><p>f = 0,56 × √(E × I / m) / L², avec m la masse par longueur</p></div>
+<ul><li>La fréquence propre varie comme <b>D / L²</b>. Un outil long vibre à fréquence basse.</li><li>L’amortissement est faible : 2 à 5 % dans des mesures publiées. Une petite excitation à la bonne fréquence donne une grande amplitude.</li><li>Pour un Ø 12 sorti de 60 mm, le modèle donne environ 2 250 Hz. Une étude relève 2 255 Hz et 2 % d’amortissement sur une fraise réelle (<a href="https://doi.org/10.3390/machines10040222">fraisage du TA6V, 2022</a>) : c’est le même ordre de grandeur.</li></ul>
+<h2 id="voile">Partie 2 : la pièce souple, un voile mince</h2>
+<h3 id="voile-statique">En statique : épaisseur et hauteur</h3>
+<p>Le voile est encastré à sa base. L’effort s’applique au bord libre, loin des extrémités.</p>
+<div class="fo"><p>flèche = 0,168 × F × H² / Df</p><p>Df = E × e³ / (12 × (1 − ν²))</p></div>
+<p>e : épaisseur, en mm. H : hauteur, en mm. Df : rigidité de flexion de la plaque, en N·mm. ν : coefficient de Poisson.</p>
+<div class="tb-w" tabindex="0" role="region" aria-label="Tableau"><table class="tb pil"><thead><tr><th scope="col">Voile en aluminium, 50 N</th><th scope="col">Flèche</th><th scope="col">Rapport</th></tr></thead><tbody><tr><th scope="row">e = 4 mm, H = 40 mm</th><td data-l="Flèche">32 µm</td><td data-l="Rapport">1</td></tr><tr><th scope="row">e = 2 mm, H = 40 mm</th><td data-l="Flèche">255 µm</td><td data-l="Rapport">× 8</td></tr><tr><th scope="row">e = 2 mm, H = 60 mm</th><td data-l="Flèche">570 µm</td><td data-l="Rapport">× 18</td></tr></tbody></table></div>
+<ul><li>L’épaisseur est le facteur principal, et elle <b>diminue pendant l’usinage</b>.</li><li>Le voile s’écarte de l’outil en haut et revient après le passage : la paroi finie est <b>plus épaisse en haut</b>.</li><li>Près des extrémités libres du voile, la flèche est encore plus grande.</li></ul>
+<div class="s3" id="vs2"></div>
+<h3 id="voile-dynamique">En dynamique : une fréquence qui change</h3>
+<div class="fo"><p>f = 0,56 × √(Df / (ρ × e)) / H²</p></div>
+<p>La fréquence varie comme <b>e / H²</b>. En passant de 4 à 2 mm, elle est divisée par 2, et la raideur par 8. Un voile en aluminium de 2 × 40 mm vibre vers 1 100 Hz.</p>
+<p>Conséquence : la bonne vitesse au début de la passe peut être mauvaise à la fin. Il faut raisonner <b>avec l’épaisseur du moment</b>. L’amortissement est aussi plus faible que celui de l’outil ; le calcul prend 1 %.</p>
+<section class="vq" data-ok="2" aria-label="Vérifiez"><p class="vt">Vérifiez</p><p><b>On amincit un voile de 4 à 2 mm, même hauteur. Que devient sa raideur ?</b></p><div class="vo"><button type="button">Elle est divisée par 2</button><button type="button">Elle est divisée par 4</button><button type="button">Elle est divisée par 8</button><button type="button">Elle ne change pas</button></div><template>La raideur varie comme le cube de l’épaisseur.</template><p class="vr" aria-live="polite"></p></section>
+<h2 id="trois-cas">Les trois cas comparés</h2>
+<p>Mêmes conditions : aluminium, fraise Ø 12 à 4 dents, 12 500 tr/min, ap = 10 mm, ae = 0,5 mm, 0,05 mm par dent.</p>
+<div class="tb-w" tabindex="0" role="region" aria-label="Tableau"><table class="tb pil"><thead><tr><th scope="col">Cas</th><th scope="col">Raideur</th><th scope="col">Fréquence propre</th><th scope="col">Résultat du calcul</th></tr></thead><tbody><tr><th scope="row">Pièce rigide, outil rigide</th><td data-l="Raideur">très grande</td><td data-l="Fréquence propre">très haute</td><td data-l="Résultat du calcul">stable, cote juste</td></tr><tr><th scope="row">Pièce rigide, outil souple (L = 60 mm)</th><td data-l="Raideur">3,1 N/µm</td><td data-l="Fréquence propre">2 250 Hz</td><td data-l="Résultat du calcul">broutement, environ 125 µm crête à crête</td></tr><tr><th scope="row">Voile souple (3 × 40 mm), outil rigide</th><td data-l="Raideur">0,7 N/µm</td><td data-l="Fréquence propre">1 620 Hz</td><td data-l="Résultat du calcul">broutement, amplitude supérieure à la passe ae</td></tr></tbody></table></div>
+<p>Pour savoir qui vibre, comparez les raideurs. L’élément <b>le plus souple</b> commande. S’ils sont proches, il faut traiter les deux ensemble : cette fiche ne le fait pas.</p>
+<h2 id="lobes">Les lobes de stabilité</h2>
+<h3 id="regeneratif">D’où viennent-ils</h3>
+<p>Une dent laisse une surface ondulée. La dent suivante la coupe en vibrant elle aussi.</p>
+<ul><li>Si les deux ondes sont <b>en phase</b>, l’épaisseur de copeau reste constante. L’effort aussi : la vibration s’éteint.</li><li>Si elles sont <b>décalées</b>, l’épaisseur varie. L’effort varie et entretient la vibration.</li></ul>
+<p>Le décalage dépend du temps entre deux dents, donc de la rotation. C’est pourquoi la limite de stabilité monte et descend avec la vitesse.</p>
+<div class="fo"><p>n = 60 × f / (k × z), avec k = 1, 2, 3…</p></div>
+<p>n : rotation favorable, en tr/min. f : fréquence propre de l’élément souple, en Hz. z : nombre de dents. k : numéro du lobe.</p>
+<h3 id="lire">Comment lire le diagramme</h3>
+<ul><li><b>Sous la courbe</b> : stable. <b>Au-dessus</b> : broutement.</li><li><b>La passe toujours stable</b>, en tirets, est la plus petite limite : on peut l’utiliser à toute vitesse.</li><li><b>Entre deux lobes</b>, une poche autorise un ap bien plus grand.</li><li>À basse vitesse, les lobes se resserrent : les poches deviennent inutilisables.</li></ul>
+<h3 id="simulateur">Simulateur de lobes</h3>
+<p>Choisissez l’élément souple et le matériau. Touchez le diagramme pour placer le point bleu : le signal du bas montre la vibration à ces conditions.</p>
+<div class="s3" id="vlo"></div>
+<p><b>À essayer.</b> Allongez la sortie de 60 à 72 mm. Passez au TA6V. Amincissez le voile de 3 à 2 mm. Comparez avalant et opposition sur le voile.</p>
+<section class="ax" aria-label="Exemple résolu"><p class="vt">Exemple résolu : choisir la rotation</p><p>Outil à 4 dents, fréquence propre f = 2 250 Hz. Broche limitée à 24 000 tr/min.</p><ol><li>k = 1 : n = 60 × 2 250 / 4 = 33 750 tr/min, trop rapide</li><li>k = 2 : n = 33 750 / 2 = <b>16 875 tr/min</b>, retenu</li><li>k = 3 : n = 33 750 / 3 = 11 250 tr/min, poche plus étroite</li></ol><form novalidate><p class="vt">À vous</p><p>Voile de fréquence propre 1 600 Hz, fraise à 3 dents. Rotation pour k = 1 et k = 2.</p><div class="vc"><label><span>k = 1</span><input type="text" inputmode="text" autocomplete="off" data-v="32000" data-t="0.01"> <span>tr/min</span> <em></em></label><label><span>k = 2</span><input type="text" inputmode="text" autocomplete="off" data-v="16000" data-t="0.01"> <span>tr/min</span> <em></em></label></div><button class="btn" type="submit">Vérifier</button><p class="vr" aria-live="polite"></p></form></section>
+<h3 id="limites">Trois limites à connaître</h3>
+<ul><li><b>Bonne vitesse et résonance.</b> Au sommet d’une poche, les dents frappent à la fréquence propre ou à un sous-multiple. La coupe est stable, mais la vibration forcée peut être forte et décaler la cote. En finition, on se place souvent un peu à côté du sommet.</li><li><b>Faible engagement radial.</b> En finition, la coupe est très hachée. Il apparaît des lobes supplémentaires, dits de doublement de période (<a href="https://www.mm.bme.hu/~insperger/j2005_CIRP.pdf">Insperger et Stépán, 2005</a>). La formule classique d’Altintas et Budak ne les prévoit pas.</li><li><b>TA6V et aciers durs.</b> La vitesse de coupe est basse, donc les grands lobes sont hors d’atteinte. On travaille sous la passe toujours stable. Le talonnage de l’outil aide un peu à basse vitesse ; ce calcul ne le compte pas.</li></ul>
+<h2 id="mesurer">Trouver la fréquence propre</h2>
+<ul><li><b>Essai au marteau</b> : on frappe l’outil monté, ou le voile, et on mesure la réponse avec un accéléromètre. C’est la méthode de référence.</li><li><b>Analyse du son</b> : on enregistre une passe qui broute. Le pic qui n’est pas un multiple de N × z / 60 est proche de la fréquence propre.</li><li><b>Essais de coupe</b> : on augmente ap par paliers à plusieurs vitesses et on trace la limite observée.</li></ul>
+<p>On refait la mesure si l’on change l’outil, la sortie, l’attachement ou la broche.</p>
+<h2 id="remedes">Les remèdes</h2>
+<div class="tb-w" tabindex="0" role="region" aria-label="Tableau"><table class="tb pil"><thead><tr><th scope="col">Levier</th><th scope="col">Outil souple</th><th scope="col">Voile souple</th></tr></thead><tbody><tr><th scope="row">Raidir</th><td data-l="Outil souple">réduire la sortie, augmenter D, attachement court et serré</td><td data-l="Voile souple">garder de la matière : descendre par paliers en alternant les deux faces ; soutenir ou remplir</td></tr><tr><th scope="row">Réduire l’effort</th><td data-l="Outil souple">baisser ap en premier ; arête vive</td><td data-l="Voile souple">baisser ae et ap ; arête vive, petit rayon</td></tr><tr><th scope="row">Vitesse</th><td data-l="Outil souple">viser une poche des lobes</td><td data-l="Voile souple">viser une poche, puis corriger quand e diminue</td></tr><tr><th scope="row">Rompre le rythme</th><td data-l="Outil souple">pas ou hélice variables</td><td data-l="Voile souple">pas ou hélice variables, moins de dents</td></tr><tr><th scope="row">Amortir</th><td data-l="Outil souple">attachement ou porte-outil amorti</td><td data-l="Voile souple">appuis, mousse, cire, masse ajoutée</td></tr><tr><th scope="row">Compenser la flèche</th><td data-l="Outil souple">passe de finition légère, passe à vide</td><td data-l="Voile souple">trajectoire corrigée, passes équilibrées</td></tr></tbody></table></div>
+<p><b>Règle des paliers.</b> Pour un voile, on finit une bande en haut sur les deux faces avant de descendre. Le bas encore épais sert de support. Usiner toute une face, puis l’autre, laisse le voile seul face à la dernière passe.</p>
+<p>Les fraises à pas ou hélice variables augmentent nettement la passe limite dans plusieurs essais (<a href="https://www.researchgate.net/publication/309846823_Stability_of_milling_with_non-uniform_pitch_and_variable_helix_Tools">exemple sur acier</a>). Le gain dépend de la vitesse : l’outil est conçu pour une plage.</p>
+<section class="vq" data-ok="1" aria-label="Vérifiez"><p class="vt">Vérifiez</p><p><b>Un voile broute en fin d’usinage alors que le début était propre. Quelle est la cause la plus probable ?</b></p><div class="vo"><button type="button">L’outil s’est raccourci</button><button type="button">Le voile s’est aminci : raideur et fréquence ont baissé</button><button type="button">La broche a ralenti</button><button type="button">Le copeau est trop épais</button></div><template>La raideur suit le cube de l’épaisseur. Le réglage du début n’est plus dans une poche stable.</template><p class="vr" aria-live="polite"></p></section>
+<section class="ped err" aria-label="Erreurs fréquentes"><h2>Erreurs fréquentes</h2><ul><li><b>Baisser fz pour arrêter le broutement.</b> Dans le modèle, fz ne change pas la limite de stabilité. On agit d’abord sur ap et sur la vitesse.</li><li><b>Ralentir par réflexe.</b> Accélérer peut suffire, si l’outil et la matière le permettent.</li><li><b>Raidir l’outil quand c’est la pièce qui vibre.</b> Il faut traiter l’élément le plus souple.</li><li><b>Garder un diagramme après avoir changé la sortie.</b> Tout le diagramme se décale.</li></ul></section>
+<section class="ped ret" aria-label="À retenir"><h2>À retenir</h2><ul><li>Outil : flèche en L³ / D⁴, fréquence en D / L².</li><li>Voile : flèche en H² / e³, fréquence en e / H².</li><li>Le broutement vient de la vague laissée par la dent précédente.</li><li>Rotations favorables : n = 60 × f / (k × z).</li><li>La fréquence de l’outil est stable, celle du voile change pendant l’usinage.</li></ul></section>
+<h2 id="sources">Sources et hypothèses</h2>
+<ul><li>Lobes : <a href="https://www.researchgate.net/publication/223283875_Analytical_Prediction_of_Stability_Lobes_in_Milling">Altintas et Budak, 1995</a> ; <a href="https://www.osti.gov/servlets/purl/1659597">synthèse d’Altintas et al.</a> ; faible engagement : <a href="https://www.mm.bme.hu/~insperger/j2005_CIRP.pdf">Insperger et Stépán, 2005</a>.</li><li>Critère de stabilité et lobes en fraisage : <a href="https://sam.ensam.eu/bitstream/handle/10985/8820/LABOMAP_MUGV_2014_SELMI.pdf?sequence=1">Selmi et al., Arts et Métiers, 2014</a>.</li><li>Efforts spécifiques : <a href="https://www.mdpi.com/2076-3417/6/3/76">aluminium 7075, 796 N/mm²</a> ; <a href="https://www.mdpi.com/2504-4494/10/5/162">TA6V, 1 800 N/mm²</a>. Acier : 2 000 N/mm², supposé.</li><li>Outils à pas et hélice variables : <a href="https://www.researchgate.net/publication/309846823_Stability_of_milling_with_non-uniform_pitch_and_variable_helix_Tools">essais sur acier</a>.</li></ul>
+<details><summary>Hypothèses du calcul</summary><ul><li>Un seul mode de vibration par élément. Outil amorti à 2 %, voile à 1 %. Hélice de 40°.</li><li>Stabilité calculée pas à pas dans le temps, avec le retard d’une dent. Le résultat a été comparé à la formule d’Altintas et Budak : l’écart est de quelques pour cent en rainurage. Il augmente à faible engagement, comme attendu.</li><li>Voile long devant sa hauteur, encastrement parfait, effort au bord libre, épaisseur constante.</li><li>Ces valeurs donnent des ordres de grandeur. Elles ne remplacent pas un essai au marteau.</li></ul></details>
+<p>Les remèdes relèvent des connaissances courantes du métier.</p>
+<nav class="suite" aria-label="Pages voisines"><a href="fraisage.html"><small>Précédent</small>Le fraisage</a><a class="nx" href="tournage.html"><small>Suivant</small>Le tournage</a></nav>
+</article>
+</div></main>
+<footer><div class="wrap">
+  <p>© 2026 Fischer · Mémo pour l'ingénieur · <a href="glossaire.html">Glossaire et notations</a> · Une erreur, une question : <a href="mailto:mehdi.cherif@ensam.eu?subject=M%C3%A9mo%20ing%C3%A9nieur">mehdi.cherif@ensam.eu</a></p>
+ 
+</div></footer>
+<div id="lightbox" hidden><img alt=""><button aria-label="Fermer">×</button></div>
+<script src="assets/site.js?v=2"></script>
+<script src="assets/apprendre.js?v=1"></script>
+</body>
+</html>
