@@ -3,7 +3,7 @@
 À relancer après chaque modification de texte : python3 outils/index_recherche.py"""
 import html, json, pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent
-EXCLUES = {"404.html", "cotation-fabrication.html", "synthese-promotion.html", "index.html", "exercices.html", "test-positionnement.html"}
+EXCLUES = {"404.html", "synthese-promotion.html", "index.html", "exercices.html", "test-positionnement.html"}
 net = lambda t: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
 I = []
 for f in sorted(R.glob("*.html")):
